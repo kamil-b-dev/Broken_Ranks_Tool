@@ -124,7 +124,9 @@ const OptimizerSettingsPanel = ({ settings, onChange, section = "all", disabled 
     if (reorganize || (!showChoice && !showOptions)) return null;
     return (
         <section className="optimizer-settings-strip" hidden={reorganize}>
-            <h3>{t(section === "choice" ? "Sposób doboru drifów" : "Ustawienia")}</h3>
+            <h3 className={section === "options" ? "sr-only" : undefined}>
+                {t(section === "choice" ? "Tryb doboru" : "Ustawienia")}
+            </h3>
             <div className="optimizer-settings-options">
                 {advisory && showOptions && (
                     <label className="flex items-center gap-3 text-[11px] text-stone-400">

@@ -36,6 +36,7 @@ const OptimizerLocksColumn = ({
     onToggleSlot,
     onToggleDrif,
     exclusions,
+    compactHeading = false,
 }) => {
     const { t } = useTranslation();
 
@@ -61,15 +62,21 @@ const OptimizerLocksColumn = ({
             className={`optimizer-workspace-column optimizer-lock-column ${active ? "flex" : "hidden"} flex-col lg:flex`}
             aria-labelledby="optimizer-locks-heading"
         >
-            <header className="optimizer-column-heading">
-                <div>
-                    <span className="optimizer-heading-icon" aria-hidden="true">
-                        ◈
-                    </span>
-                    <h3 id="optimizer-locks-heading">{t("Blokady buildu")}</h3>
-                    <HelpHint kind="locks" label="Blokady" />
-                </div>
-            </header>
+            {compactHeading ? (
+                <h3 id="optimizer-locks-heading" className="sr-only">
+                    {t("Blokady buildu")}
+                </h3>
+            ) : (
+                <header className="optimizer-column-heading">
+                    <div>
+                        <span className="optimizer-heading-icon" aria-hidden="true">
+                            ◈
+                        </span>
+                        <h3 id="optimizer-locks-heading">{t("Blokady buildu")}</h3>
+                        <HelpHint kind="locks" label="Blokady" />
+                    </div>
+                </header>
+            )}
             {exclusions && (
                 <div
                     className="optimizer-lock-filters"

@@ -14,6 +14,7 @@ import OptimizerRunAction from "./OptimizerRunAction";
 import { useOptimizerWorkspace } from "./useOptimizerWorkspace";
 import { OptimizerLabelContext } from "./optimizerLabelContext";
 import HelpButton from "../help/HelpButton";
+import HelpHint from "../help/HelpHint";
 import AnalysisArchive from "./archive/AnalysisArchive";
 import AdvisorExclusions from "./advisor/AdvisorExclusions";
 import { useProfessionOptimizerSettings } from "./useProfessionOptimizerSettings";
@@ -296,23 +297,27 @@ const OptimizerPanel = ({
                                 />
                             </section>
                         )}
-                        <button
-                            type="button"
-                            className="optimizer-locks-disclosure"
-                            aria-expanded={showLocks}
-                            aria-controls={locksId}
-                            onClick={() => {
-                                setLocksOpen(!showLocks);
-                                if (activeMobileColumn === "slots")
-                                    setActiveMobileColumn("priorities");
-                            }}
-                        >
-                            <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
-                            {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
-                            {lockCount})
-                        </button>
+                        <div className="optimizer-lock-toolbar">
+                            <button
+                                type="button"
+                                className="optimizer-locks-disclosure"
+                                aria-expanded={showLocks}
+                                aria-controls={locksId}
+                                onClick={() => {
+                                    setLocksOpen(!showLocks);
+                                    if (activeMobileColumn === "slots")
+                                        setActiveMobileColumn("priorities");
+                                }}
+                            >
+                                <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
+                                {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
+                                {lockCount})
+                            </button>
+                            <HelpHint kind="locks" label="Blokady" />
+                        </div>
                         <div id={locksId} className="optimizer-locks-region" hidden={!showLocks}>
                             <OptimizerLocksColumn
+                                compactHeading
                                 active
                                 slots={requestData.slots}
                                 items={data.items}

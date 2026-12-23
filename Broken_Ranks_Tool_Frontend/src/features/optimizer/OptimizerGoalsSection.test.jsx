@@ -157,7 +157,17 @@ describe("OptimizerGoalsSection", () => {
 
         expect(screen.getByText("Osiągnięty")).toBeInTheDocument();
         expect(screen.getByText("3 / 2–4")).toBeInTheDocument();
-        expect(screen.getByText("Bez kary")).toBeInTheDocument();
+        expect(screen.getByText("Bez kary")).toHaveClass("sr-only");
+    });
+
+    it("keeps a nonzero penalty visible, rather than describing every zero penalty", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[goal]}
+                currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 15 }]}
+            />
+        );
+        expect(screen.getByText("−15%")).not.toHaveClass("sr-only");
     });
 
     it("evaluates negative-cap goals in the inverse direction", () => {

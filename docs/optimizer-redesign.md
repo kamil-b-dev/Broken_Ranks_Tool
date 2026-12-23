@@ -33,6 +33,11 @@ i rozmiar. Raport pokazuje cel obok wyniku oraz licznik osiągniętych celów
 wyliczony z istniejących statusów prezentacji (także po zmianie wariantu).
 Liczba kamieni, brak kary i informacje techniczne pozostają dostępne; status
 osiągnięcia celu jest oznaczony tekstem, symbolem i kolorem.
+Powtarzające się tytuły sekcji nie zajmują drugiego wiersza, ale zachowują
+nazwy dostępne dla czytników ekranu. Pomoc blokad pozostaje bezpośrednio
+obok ich przełącznika; zerowa kara i opis wariantu głównego nie obciążają
+widoku. Opisy trzech zadań są skrócone, a ostrzeżenia związane z działaniem
+optymalizatora nadal widoczne.
 
 ## Granice zmian
 

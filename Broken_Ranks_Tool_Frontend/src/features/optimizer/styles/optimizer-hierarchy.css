@@ -322,3 +322,52 @@
 .mobile-app .mobile-optimizer .optimizer-goal-row .optimizer-goal-count > span {
     font-size: 0.79rem;
 }
+
+/* Each visible panel needs one title, not a second title for the same region.
+   The nested region labels are kept for assistive technology. */
+.optimizer-console .optimizer-workflow-intro-caption > .optimizer-workflow-kicker {
+    display: none;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-strip {
+    display: block;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-strip > h3.sr-only {
+    padding: 0;
+    margin: -1px;
+    border: 0;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-strip h3 {
+    flex-basis: 5.5rem;
+}
+.optimizer-console .optimizer-lock-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border: 1px solid #795434;
+    background: #19130e;
+}
+.optimizer-console .optimizer-lock-toolbar .optimizer-locks-disclosure {
+    border: 0;
+    min-width: 0;
+    padding: 0.6rem;
+}
+.optimizer-console .optimizer-lock-toolbar > .help-hint {
+    margin-inline: 0.35rem;
+}
+.optimizer-console .optimizer-lock-toolbar + .optimizer-locks-region .optimizer-lock-list {
+    padding-top: 0.3rem;
+}
+/* The phone already has short section links, so phase numbers and repeated
+   introductory prose need not be visible above every form. */
+.mobile-app .mobile-optimizer .optimizer-phase-heading .optimizer-phase-number,
+.mobile-app .mobile-optimizer .optimizer-phase-heading .optimizer-phase-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.mobile-app .mobile-optimizer .optimizer-phase-heading {
+    padding: 0.4rem 0.6rem;
+}

@@ -1628,5 +1628,10 @@
     "Cel analizy": "Analysis goal",
     "Wybrane cele: {0}": "Selected goals: {0}",
     "Śledź obliczenia": "View calculation progress",
-    "Osiągnięte cele: {0}/{1}": "Goals achieved: {0}/{1}"
+    "Osiągnięte cele: {0}/{1}": "Goals achieved: {0}/{1}",
+    "Dodaj bonus i ustaw priorytet oraz limity.": "Add a bonus and set its priority and limits.",
+    "Tryb doboru": "Selection mode",
+    "Nowy układ drifów": "New drif setup",
+    "Popraw aktualny build": "Improve current build",
+    "Wykorzystaj posiadane drify": "Use owned drifs"
 }

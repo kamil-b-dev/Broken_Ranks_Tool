@@ -48,16 +48,9 @@ const OptimizerGoalsColumn = ({
             className={`optimizer-workspace-column optimizer-goals-column ${["bonuses", "priorities"].includes(activeMobileColumn) ? "flex" : "hidden"} flex-col lg:flex`}
             aria-labelledby="optimizer-goals-heading"
         >
-            <header className="optimizer-column-heading optimizer-goals-heading">
-                <div>
-                    <span className="optimizer-heading-icon" aria-hidden="true">
-                        ◉
-                    </span>
-                    <h3 id="optimizer-goals-heading">
-                        {t(settings.mode === "REORGANIZE" ? "Zadanie" : "Cele optymalizacji")}
-                    </h3>
-                </div>
-            </header>
+            <h3 id="optimizer-goals-heading" className="sr-only">
+                {t(settings.mode === "REORGANIZE" ? "Zadanie" : "Cele optymalizacji")}
+            </h3>
             {settings.mode === "ADVISOR" ? (
                 <AdvisorGoalsPanel
                     section={advisorSection}
@@ -109,9 +102,7 @@ const OptimizerGoalsColumn = ({
                         />
                         {priorityCount === 0 && (
                             <p className="optimizer-flow-empty-goals">
-                                {t(
-                                    "Wybierz bonus z katalogu, aby dodać pierwszy cel. Następnie ustaw jego ważność i wymagania."
-                                )}
+                                {t("Dodaj bonus i ustaw priorytet oraz limity.")}
                             </p>
                         )}
                         <OptimizerPriorityList

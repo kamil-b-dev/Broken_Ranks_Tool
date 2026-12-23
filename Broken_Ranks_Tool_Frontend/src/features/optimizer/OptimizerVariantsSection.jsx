@@ -42,15 +42,15 @@ const OptimizerVariantsSection = ({
                                                   : formatText(variant.bonusName)
                                         )}
                                     </strong>
-                                    <small>
-                                        {t(
-                                            advisory
-                                                ? `${formatNumber(variant.finalValue, locale)}% → ${formatNumber(variant.variantValue, locale)}% · poprawa +${formatNumber(variant.advisorGain ?? variant.gain, locale)} p.p.`
-                                                : variant.main
-                                                  ? "Konfiguracja bazowa optymalizatora"
-                                                  : `Zysk +${formatNumber(variant.gain, locale)} · strata ${formatNumber(variant.totalLoss, locale)}`
-                                        )}
-                                    </small>
+                                    {(advisory || !variant.main) && (
+                                        <small>
+                                            {t(
+                                                advisory
+                                                    ? `${formatNumber(variant.finalValue, locale)}% → ${formatNumber(variant.variantValue, locale)}% · poprawa +${formatNumber(variant.advisorGain ?? variant.gain, locale)} p.p.`
+                                                    : `Zysk +${formatNumber(variant.gain, locale)} · strata ${formatNumber(variant.totalLoss, locale)}`
+                                            )}
+                                        </small>
+                                    )}
                                 </span>
                                 <span className="optimizer-variant-score">
                                     {advisory ? (

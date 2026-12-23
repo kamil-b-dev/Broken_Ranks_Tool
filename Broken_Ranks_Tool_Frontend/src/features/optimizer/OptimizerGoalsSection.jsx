@@ -56,7 +56,7 @@ const GoalCard = ({ goal, current, result }) => {
             <div className="optimizer-goal-target">
                 <small>{t("Cel")}</small>
                 <span>{t(goal.targetLabel || "Maksimum")}</span>
-                <small>
+                <small className={current?.penaltyPercent > 0 ? undefined : "sr-only"}>
                     {t(
                         current?.penaltyPercent > 0
                             ? `−${current.penaltyPercent.toFixed(0)}%`

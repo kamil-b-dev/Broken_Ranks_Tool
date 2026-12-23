@@ -99,6 +99,7 @@ describe("OptimizerPanel", () => {
         const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (2)" });
         expect(disclosure).toHaveAttribute("aria-expanded", "true");
         expect(screen.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Pomoc: Blokady" })).toBeVisible();
         await user.click(disclosure);
         expect(disclosure).toHaveAttribute("aria-expanded", "false");
         expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
