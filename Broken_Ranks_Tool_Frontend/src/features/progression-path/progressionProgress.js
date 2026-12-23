@@ -58,7 +58,7 @@ export const progressionPlanKey = async (report) => {
     );
 };
 
-const valid = (value) =>
+export const isValidProgressionProgress = (value) =>
     value?.version === 1 &&
     typeof value.inputKey === "string" &&
     value.inputKey.length <= 500_000 &&
@@ -82,7 +82,7 @@ export function readProgressionProgress(storage) {
         const raw = storage.getItem(PROGRESSION_PROGRESS_KEY);
         if (raw == null) return { progress: null, warning: null };
         const progress = JSON.parse(raw);
-        if (!valid(progress)) throw new Error("invalid progress");
+        if (!isValidProgressionProgress(progress)) throw new Error("invalid progress");
         return { progress, warning: null };
     } catch {
         return {
@@ -110,7 +110,7 @@ export function writeProgressionProgress(value, storage) {
     try {
         storage ??= localStorage;
         const record = { version: 1, ...value };
-        if (!valid(record)) return false;
+        if (!isValidProgressionProgress(record)) return false;
         const previous = readProgressionProgress(storage);
         if (previous.warning) {
             const raw = storage.getItem(PROGRESSION_PROGRESS_KEY);
