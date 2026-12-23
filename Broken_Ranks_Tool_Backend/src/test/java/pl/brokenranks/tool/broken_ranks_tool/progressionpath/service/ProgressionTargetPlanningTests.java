@@ -80,6 +80,104 @@ class ProgressionTargetPlanningTests {
                         .anyMatch(drif -> drif.templateId() == stone.getId()));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"ring1", "ring2", "necklace"})
+    void reservedStartingSlotReusesPhysicalDrifAndOrbInTarget(String reserved) {
+        var startingItem =
+                items.findAll().stream()
+                        .filter(
+                                item ->
+                                        item.getName()
+                                                .equals(
+                                                        reserved.equals("necklace")
+                                                                ? "Danthum"
+                                                                : "Oko"))
+                        .findFirst()
+                        .orElseThrow();
+        var goal =
+                items.findAll().stream()
+                        .filter(item -> item.getName().equals("Oko"))
+                        .findFirst()
+                        .orElseThrow();
+        var drif =
+                drifs.findAll().stream()
+                        .filter(
+                                stone ->
+                                        stone.getBonusType() == DRIF_BONUS_TYPE.CRITICAL_CHANCE
+                                                && stone.getSize() == DRIF_SIZE.SUBDRIF)
+                        .findFirst()
+                        .orElseThrow();
+        var orb =
+                orbs.findAll().stream()
+                        .filter(
+                                stone ->
+                                        stone.getCategory() == ORB_CATEGORY.UTILITY
+                                                && stone.getSize() == ORB_SIZE.SUBORB)
+                        .findFirst()
+                        .orElseThrow();
+        String destination = reserved.equals("ring1") ? "ring2" : "ring1";
+        var start = equipment(reserved, startingItem.getId(), 1);
+        var target = equipment(destination, goal.getId(), 1);
+        for (var slot :
+                List.of(start.getSlots().get(reserved), target.getSlots().get(destination))) {
+            slot.setDrifIds(List.of(drif.getId()));
+            slot.setDrifLevels(Map.of("0", 1));
+            slot.setOrbIds(List.of(orb.getId()));
+            slot.setOrbLevels(List.of(1));
+        }
+        target.getSlots().put(reserved, ProgressionEquipmentSequence.emptySlot());
+        var result =
+                service.plan(
+                        new ProgressionTargetRequest(
+                                CHARACTER_CLASS.ARCHER,
+                                140,
+                                target,
+                                Set.of(reserved),
+                                false,
+                                0,
+                                new ProgressionTargetRequest.StartingPoint(65, start, List.of()),
+                                List.of()));
+        assertEquals(start, result.stages().getFirst().stage().equipment());
+        assertEquals(target, result.stages().getLast().stage().equipment());
+        assertTrue(
+                result.stages().stream()
+                        .skip(1)
+                        .allMatch(
+                                stage -> {
+                                    var slot = stage.stage().equipment().getSlots().get(reserved);
+                                    return slot == null || slot.getItemId() == null;
+                                }));
+        for (var operations :
+                List.of(
+                        result.stages().stream()
+                                .flatMap(stage -> stage.actions().stream())
+                                .toList(),
+                        result.stages().stream()
+                                .flatMap(stage -> stage.orbActions().stream())
+                                .toList())) {
+            assertTrue(operations.stream().noneMatch(action -> action.type().equals("ACQUIRE")));
+            var detach =
+                    operations.stream()
+                            .filter(
+                                    action ->
+                                            action.type().equals("MOVE")
+                                                    && action.from() != null
+                                                    && action.from().slot().equals(reserved)
+                                                    && action.to() == null)
+                            .findFirst()
+                            .orElseThrow();
+            assertTrue(
+                    operations.stream()
+                            .anyMatch(
+                                    action ->
+                                            action.type().equals("MOVE")
+                                                    && action.to() != null
+                                                    && action.to().slot().equals(destination)
+                                                    && action.instanceId()
+                                                            .equals(detach.instanceId())));
+        }
+    }
+
     @Test
     void reusesAnOwnedBackpackItemAndItsStoneWithoutBuyingEitherAgain() {
         var goal =
