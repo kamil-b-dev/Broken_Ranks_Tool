@@ -93,6 +93,10 @@ public final class ProgressionEquipmentSequence {
                     characterStats(target.getCharacterStats(), input.targetLevel(), level));
             for (var entry : target.getSlots().entrySet()) {
                 var data = emptySlot();
+                if (input.resSlots() != null && input.resSlots().contains(entry.getKey())) {
+                    equipment.getSlots().put(entry.getKey(), data);
+                    continue;
+                }
                 var route = routes.get(entry.getKey());
                 var selected = route == null ? null : route.floorEntry(level);
                 var owned =

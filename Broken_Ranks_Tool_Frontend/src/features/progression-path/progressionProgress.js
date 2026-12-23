@@ -44,10 +44,12 @@ export const progressionInputKey = (project) => {
 export const progressionPlanKey = async (report) => {
     const bytes = new TextEncoder().encode(
         canonical({
-            stages: report.stages.map(({ stage, actions, orbActions }) => ({
+            stages: report.stages.map(({ stage, actions, orbActions, ownedItemStars }) => ({
                 stage: { characterLevel: stage.characterLevel, equipment: stage.equipment },
                 actions,
                 orbActions: orbActions ?? [],
+                // Preserve previous hashes only when no owned-item metadata affects instructions.
+                ...(Object.keys(ownedItemStars ?? {}).length ? { ownedItemStars } : {}),
             })),
             resSlots: report.resSlots ?? [],
         })

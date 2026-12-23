@@ -20,6 +20,67 @@ import pl.brokenranks.tool.broken_ranks_tool.progressionpath.planning.Progressio
 @SpringBootTest
 class ProgressionTargetPlanningTests {
     @Test
+    void freesReservedStartingRingWithoutLosingItsPhysicalDrif() {
+        var ring =
+                items.findAll().stream()
+                        .filter(item -> item.getName().equals("Oko"))
+                        .findFirst()
+                        .orElseThrow();
+        var helmet =
+                items.findAll().stream()
+                        .filter(item -> item.getName().equals("Miłość Morany"))
+                        .findFirst()
+                        .orElseThrow();
+        var stone =
+                drifs.findAll().stream()
+                        .filter(
+                                drif ->
+                                        drif.getBonusType() == DRIF_BONUS_TYPE.CRITICAL_CHANCE
+                                                && drif.getSize() == DRIF_SIZE.SUBDRIF)
+                        .findFirst()
+                        .orElseThrow();
+        var start = equipment("ring1", ring.getId(), 1);
+        start.getSlots().get("ring1").setDrifIds(List.of(stone.getId()));
+        start.getSlots().get("ring1").setDrifLevels(Map.of("0", 1));
+        var target = equipment("helmet", helmet.getId(), 1);
+        var slots = new LinkedHashMap<>(target.getSlots());
+        slots.put("ring1", new EquipmentRequest.SlotData());
+        target.setSlots(slots);
+        var result =
+                service.plan(
+                        new ProgressionTargetRequest(
+                                CHARACTER_CLASS.ARCHER,
+                                140,
+                                target,
+                                Set.of("ring1"),
+                                false,
+                                0,
+                                new ProgressionTargetRequest.StartingPoint(65, start, List.of()),
+                                List.of()));
+        assertEquals(start, result.stages().getFirst().stage().equipment());
+        assertTrue(
+                result.stages().stream()
+                        .skip(1)
+                        .allMatch(
+                                stage -> {
+                                    var slot = stage.stage().equipment().getSlots().get("ring1");
+                                    return slot == null || slot.getItemId() == null;
+                                }));
+        assertTrue(
+                result.stages().stream()
+                        .flatMap(stage -> stage.actions().stream())
+                        .anyMatch(
+                                action ->
+                                        action.type().equals("MOVE")
+                                                && action.from() != null
+                                                && action.from().slot().equals("ring1")
+                                                && action.to() == null));
+        assertTrue(
+                result.remainingDrifs().stream()
+                        .anyMatch(drif -> drif.templateId() == stone.getId()));
+    }
+
+    @Test
     void reusesAnOwnedBackpackItemAndItsStoneWithoutBuyingEitherAgain() {
         var goal =
                 items.findAll().stream()
