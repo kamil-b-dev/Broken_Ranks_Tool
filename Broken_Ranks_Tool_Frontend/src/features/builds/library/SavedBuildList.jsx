@@ -17,6 +17,7 @@ const formatSavedAt = (value, locale) => {
 
 const SavedBuildList = ({
     builds,
+    filtered = false,
     selectedIds,
     onToggleComparison,
     onLoad,
@@ -43,7 +44,16 @@ const SavedBuildList = ({
     if (builds.length === 0)
         return (
             <div className="build-library-empty">
-                <strong>{t("Brak lokalnych buildów")}</strong>
+                <strong>
+                    {t(filtered ? "Brak pasujących buildów" : "Brak lokalnych buildów")}
+                </strong>
+                <p>
+                    {t(
+                        filtered
+                            ? "Zmień lub wyczyść wyszukiwanie."
+                            : "Zapisz build w kreatorze, aby pojawił się tutaj."
+                    )}
+                </p>
             </div>
         );
 
@@ -85,6 +95,9 @@ const SavedBuildList = ({
                                 {t(" ")}
                                 {t(summary.hasStats ? "statystyki zapisane" : "bez statystyk")}
                             </span>
+                            {!!build.tags?.length && (
+                                <span className="saved-build-tags">{build.tags.join(" · ")}</span>
+                            )}
                         </div>
                         <time dateTime={build.updatedAt || build.savedAt}>
                             {t(formatSavedAt(build.updatedAt || build.savedAt, locale))}
@@ -102,6 +115,8 @@ const SavedBuildList = ({
                             <button type="button" onClick={() => onExport(build.id)}>
                                 {t("Eksportuj JSON")}
                             </button>
+                        </div>
+                        <div className="saved-build-actions saved-build-management">
                             <button
                                 type="button"
                                 onClick={() => runPendingAction("overwrite", build.id, onOverwrite)}
@@ -123,6 +138,11 @@ const SavedBuildList = ({
                                         : "Usuń"
                                 )}
                             </button>
+                            {pendingAction?.endsWith(`:${build.id}`) && (
+                                <button type="button" onClick={() => setPendingAction(null)}>
+                                    {t("Anuluj")}
+                                </button>
+                            )}
                         </div>
                         {renderTools?.(build)}
                     </article>

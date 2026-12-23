@@ -42,6 +42,7 @@
     margin-top: 0.9rem;
 }
 .home-task {
+    position: relative;
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
     align-items: center;
@@ -61,7 +62,7 @@
         background-color 140ms ease,
         border-color 140ms ease;
 }
-.home-task:hover:not(:disabled) {
+.home-task:hover:not(:has(button:disabled)) {
     border-color: #b89860;
     background-color: #38281b;
 }
@@ -75,7 +76,7 @@
         inset 3px 0 #d3a764,
         inset 0 1px #e6bc7944;
 }
-.home-task-primary:hover:not(:disabled) {
+.home-task-primary:hover:not(:has(button:disabled)) {
     border-color: #f3cf96;
     background-color: #513b21;
 }
@@ -105,10 +106,24 @@
     min-width: 0;
     gap: 0.25rem;
 }
-.home-task-copy strong {
+.home-task-copy .home-task-button,
+.mobile-app .home-task-copy .home-task-button {
+    min-height: 0;
     font-size: 1.05rem;
     line-height: 1.25;
     font-weight: 700;
+    text-align: left;
+    color: inherit;
+}
+/* The description is outside the accessible name; the native button still
+   covers the entire card via a stretched hit target. */
+.home-task-button::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+.home-task-button:focus-visible {
+    outline: none;
 }
 .home-task-copy > span {
     color: #c9bfb1;
@@ -120,12 +135,12 @@
     line-height: 1;
     color: #e6bc79;
 }
-.home-task:disabled,
+.home-task:has(button:disabled),
 .home-recent button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
 }
-.home-task:focus-visible,
+.home-task:has(button:focus-visible),
 .home-recent button:focus-visible {
     outline: 2px solid #f3cd85;
     outline-offset: 3px;

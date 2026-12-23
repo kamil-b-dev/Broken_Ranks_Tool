@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     readAnalysisArchive,
     saveAnalysis,
@@ -31,6 +31,17 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
     const [selected, setSelected] = useState(null);
     const [variant, setVariant] = useState(0);
     const [saving, setSaving] = useState(false);
+    const [mode, setMode] = useState("");
+    const [pendingDelete, setPendingDelete] = useState(null);
+    const previewHeading = useRef(null);
+    const previewTrigger = useRef(null);
+    useEffect(() => {
+        if (selected) previewHeading.current?.focus();
+    }, [selected]);
+    const visibleEntries = state.entries
+        .filter((record) => !mode || record.document.status.mode === mode)
+        .slice()
+        .reverse();
     const perform = async (operation) => {
         setSaving(true);
         try {
@@ -59,7 +70,9 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                     <button
                         type="button"
                         className="analysis-archive-action analysis-archive-save"
-                        disabled={busy || saving || !document?.status || !document?.input}
+                        disabled={
+                            state.damaged || busy || saving || !document?.status || !document?.input
+                        }
                         onClick={() => perform(() => saveAnalysis(document))}
                     >
                         {t("Zapisz pełną analizę")}
@@ -70,6 +83,40 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                         </span>
                     )}
                 </div>
+                <p className="analysis-archive-hint">
+                    {t(
+                        "Analizy są zapisane lokalnie. Otwórz wynik lub pobierz go jako osobny plik."
+                    )}
+                </p>
+                {!state.damaged && state.entries.length > 0 && (
+                    <div className="analysis-archive-filters">
+                        <label>
+                            {t("Tryb analizy")}
+                            <select
+                                value={mode}
+                                onChange={(event) => {
+                                    setMode(event.target.value);
+                                    setSelected(null);
+                                    setVariant(0);
+                                    setPendingDelete(null);
+                                }}
+                            >
+                                <option value="">{t("Wszystkie")}</option>
+                                {Object.entries(modeLabels).map(([key, label]) => (
+                                    <option key={key} value={key}>
+                                        {t(label)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <span aria-live="polite">
+                            {t("Widoczne: {0} z {1}", [
+                                visibleEntries.length,
+                                state.entries.length,
+                            ])}
+                        </span>
+                    </div>
+                )}
                 {state.error && (
                     <div className="analysis-archive-error" role="alert">
                         <p>{t(state.error)}</p>
@@ -101,13 +148,14 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                 )}
                 <div className={`analysis-archive-layout ${entry ? "has-preview" : ""}`}>
                     <ul className="analysis-archive-list">
-                        {state.entries.map((record) => (
+                        {visibleEntries.map((record) => (
                             <li className="analysis-archive-record" key={record.id}>
                                 <button
                                     type="button"
                                     className="analysis-archive-select"
                                     aria-pressed={record.id === selected}
-                                    onClick={() => {
+                                    onClick={(event) => {
+                                        previewTrigger.current = event.currentTarget;
                                         setSelected(record.id);
                                         setVariant(0);
                                     }}
@@ -118,6 +166,14 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                     <time dateTime={record.savedAt}>
                                         {formatDate(record.savedAt)}
                                     </time>
+                                    <span className="analysis-archive-preview-label">
+                                        {t(
+                                            record.id === selected
+                                                ? "Otwarty wynik"
+                                                : "Otwórz wynik"
+                                        )}{" "}
+                                        →
+                                    </span>
                                 </button>
                                 <div className="analysis-archive-actions">
                                     <button
@@ -136,20 +192,61 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                         type="button"
                                         className="analysis-archive-action analysis-archive-delete"
                                         disabled={saving}
-                                        onClick={() => perform(() => removeAnalysis(record.id))}
+                                        onClick={() => {
+                                            if (pendingDelete !== record.id) {
+                                                setPendingDelete(record.id);
+                                                return;
+                                            }
+                                            setPendingDelete(null);
+                                            perform(() => removeAnalysis(record.id));
+                                        }}
                                     >
-                                        {t("Usuń analizę")}
+                                        {t(
+                                            pendingDelete === record.id
+                                                ? "Potwierdź usunięcie"
+                                                : "Usuń analizę"
+                                        )}
                                     </button>
+                                    {pendingDelete === record.id && (
+                                        <button
+                                            type="button"
+                                            className="analysis-archive-action"
+                                            onClick={() => setPendingDelete(null)}
+                                        >
+                                            {t("Anuluj")}
+                                        </button>
+                                    )}
                                 </div>
                             </li>
                         ))}
                     </ul>
-                    {!state.entries.length && !state.damaged && (
-                        <p className="analysis-archive-empty">{t("Brak zapisanych analiz.")}</p>
+                    {!visibleEntries.length && !state.damaged && (
+                        <p className="analysis-archive-empty">
+                            {t(
+                                state.entries.length
+                                    ? "Brak analiz w tym trybie."
+                                    : "Brak zapisanych analiz."
+                            )}
+                        </p>
                     )}
                     {entry && (
                         <section className="analysis-archive-preview">
-                            <h3>{t("Zapisany wynik analizy")}</h3>
+                            <div className="analysis-archive-preview-heading">
+                                <h3 ref={previewHeading} tabIndex={-1}>
+                                    {t("Zapisany wynik analizy")}
+                                </h3>
+                                <button
+                                    type="button"
+                                    className="analysis-archive-action"
+                                    onClick={() => {
+                                        setSelected(null);
+                                        setVariant(0);
+                                        previewTrigger.current?.focus();
+                                    }}
+                                >
+                                    {t("Zamknij podgląd")}
+                                </button>
+                            </div>
                             <details className="analysis-archive-input">
                                 <summary>{t("Build wejściowy")}</summary>
                                 {SLOTS.flatMap(({ key, label }) => {

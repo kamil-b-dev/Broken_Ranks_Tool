@@ -354,3 +354,173 @@
     margin-left: auto;
     color: #9b6565;
 }
+
+/* Search and comparison controls keep the saved list actionable at any length. */
+.build-library-heading .build-library-storage {
+    color: #d7ba8c;
+    font-weight: 600;
+}
+
+.build-library-matches,
+.build-library-filters label,
+.build-library-comparison-summary {
+    color: #c4b8a6;
+    font-size: 0.8rem;
+}
+
+.build-library-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--library-line-soft);
+}
+
+.build-library-filters label {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.build-library-filters :is(input, select) {
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--library-line);
+    border-radius: 0;
+    color: var(--library-text);
+    background-color: #080707;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.build-library-filters input::placeholder {
+    color: #b6aa99;
+}
+
+.build-library-comparison-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--library-line-soft);
+}
+
+.build-library-jump {
+    min-height: 44px;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--library-line);
+    border-radius: 0;
+    color: var(--library-gold);
+    background: var(--library-control);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.build-library-jump:hover:not(:disabled) {
+    border-color: var(--library-gold);
+    background: var(--library-active);
+}
+
+.build-library-jump:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.build-library-return {
+    margin-top: 0.5rem;
+}
+
+.build-library-theme :is(h3[tabindex], button):focus-visible {
+    outline: 2px solid var(--library-gold);
+    outline-offset: 3px;
+}
+
+.build-library-theme :is(h3[tabindex]) {
+    scroll-margin-top: 4rem;
+}
+
+.build-library-manage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+.build-library-manage h3,
+.build-library-backup h3 {
+    color: var(--library-gold);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.build-library-backup > h3 {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--library-line);
+    border-bottom: 0;
+    background: var(--library-panel);
+}
+
+.saved-build-card .saved-build-index {
+    border-radius: 0;
+    align-self: start;
+}
+.saved-build-card .saved-build-copy strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+}
+
+.saved-build-card .saved-build-copy :is(small, span),
+.saved-build-card time {
+    font-size: 0.75rem;
+}
+
+.saved-build-card .saved-build-tags {
+    overflow-wrap: anywhere;
+    color: #d7ba8c;
+}
+
+.saved-build-card .saved-build-compare {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.saved-build-card .saved-build-actions button {
+    min-height: 44px;
+    font-size: 0.75rem;
+}
+
+.saved-build-card .saved-build-actions .is-primary {
+    flex-grow: 1;
+}
+
+.saved-build-card .saved-build-management {
+    margin-top: 0;
+    font-weight: 400;
+    border-top: 1px solid var(--library-line-soft);
+    padding-top: 0.4rem;
+}
+
+.saved-build-card .saved-build-management .is-danger {
+    margin-left: 0;
+}
+
+@media (max-width: 620px) {
+    .build-library-list-panel .saved-build-card time {
+        display: block;
+        grid-column: 2;
+        grid-row: auto;
+        white-space: normal;
+    }
+
+    .build-library-layout .build-library-list .saved-build-card {
+        grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+}

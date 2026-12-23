@@ -11,6 +11,8 @@ const OptimizerVariantsSection = ({
     onSelect,
     onApply,
     advisory = false,
+    preview,
+    applyDisabled = false,
 }) => {
     const { t, locale } = useTranslation();
 
@@ -25,6 +27,7 @@ const OptimizerVariantsSection = ({
                             <button
                                 type="button"
                                 key={`${variant.bonusName}-${variantIndex}`}
+                                aria-pressed={activeIndex === variantIndex}
                                 onClick={() => onSelect(variant, variantIndex)}
                                 className={`optimizer-variant-card ${activeIndex === variantIndex ? "is-active" : ""}`}
                             >
@@ -76,10 +79,12 @@ const OptimizerVariantsSection = ({
                             </button>
                         ))}
                     </div>
+                    {preview}
                     {onApply && (
                         <button
                             type="button"
                             className="optimizer-apply-variant"
+                            disabled={applyDisabled}
                             onClick={() => onApply(variants[activeIndex], activeIndex)}
                         >
                             {t("Zastosuj wybrany wariant")}

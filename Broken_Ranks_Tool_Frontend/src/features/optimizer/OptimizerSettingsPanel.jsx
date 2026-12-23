@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
 const MODES = [
@@ -6,23 +7,41 @@ const MODES = [
     ["REORGANIZE", "Reorganizacja"],
 ];
 
+/** Keep the visible description separate from the button's accessible name.
+ * The native button covers the entire option through the stretched hit target. */
+const ModeChoice = ({ className, label, description, onClick, current, pressed }) => {
+    const descriptionId = useId();
+    return (
+        <div className={className}>
+            <button
+                className="optimizer-mode-choice-button"
+                type="button"
+                aria-current={current ? "page" : undefined}
+                aria-pressed={pressed}
+                aria-describedby={descriptionId}
+                onClick={onClick}
+            >
+                <strong>{label}</strong>
+            </button>
+            <small id={descriptionId}>{description}</small>
+        </div>
+    );
+};
+
 /** Switches between the optimizer and advisor workspaces. */
 export const OptimizerModeNavigation = ({ settings, onChange }) => {
     const { t } = useTranslation();
     return (
         <nav className="optimizer-mode-navigation" aria-label={t("Tryb optymalizatora")}>
             {MODES.map(([value, label]) => (
-                <button
+                <ModeChoice
                     key={value}
-                    type="button"
                     className="optimizer-mode-window"
-                    aria-current={settings.mode === value ? "page" : undefined}
-                    aria-label={t(label)}
+                    current={settings.mode === value}
+                    label={t(label)}
+                    description={t(OPTIMIZER_MODE_COPY[value])}
                     onClick={() => onChange({ ...settings, mode: value })}
-                >
-                    <strong>{t(label)}</strong>
-                    <small>{t(OPTIMIZER_MODE_COPY[value])}</small>
-                </button>
+                />
             ))}
         </nav>
     );
@@ -108,17 +127,16 @@ const OptimizerSettingsPanel = ({ settings, onChange }) => {
                                 ["SIMPLE", "Prosty"],
                                 ["ADVANCED", "Zaawansowany"],
                             ].map(([value, label]) => (
-                                <button
+                                <ModeChoice
                                     key={value}
-                                    type="button"
-                                    aria-pressed={configurationMode === value}
+                                    pressed={configurationMode === value}
+                                    label={t(label)}
+                                    description={t(OPTIMIZER_MODE_COPY[value])}
                                     onClick={() =>
                                         onChange({ ...settings, configurationMode: value })
                                     }
-                                    className={`px-3 py-1 text-[10px] uppercase tracking-wider ${configurationMode === value ? "bg-purple-900 optimizer-accent-surface text-purple-100 optimizer-accent-text" : "text-stone-400"}`}
-                                >
-                                    {t(label)}
-                                </button>
+                                    className={`optimizer-settings-mode-choice ${configurationMode === value ? "bg-purple-900 optimizer-accent-surface text-purple-100 optimizer-accent-text" : "text-stone-400"}`}
+                                />
                             ))}
                         </div>
                     </div>

@@ -90,4 +90,52 @@ describe("ItemSection", () => {
         expect(handleDragLeave).toHaveBeenCalled();
         expect(handleDrop).toHaveBeenCalledWith(expect.anything(), "item");
     });
+
+    it("offers a searchable picker on desktop while retaining the direct selector", async () => {
+        const hookData = createHookData();
+        const item = { id: 7, name: "Korona", tier: "VII", rarity: "EPIC" };
+        const showModal = HTMLDialogElement.prototype.showModal;
+        const close = HTMLDialogElement.prototype.close;
+        HTMLDialogElement.prototype.showModal = function () {
+            this.open = true;
+        };
+        HTMLDialogElement.prototype.close = function () {
+            this.open = false;
+        };
+        try {
+            render(
+                <ItemSection
+                    slotKey="helmet"
+                    label="Hełm"
+                    items={[item]}
+                    hookData={hookData}
+                    dragOverZone={null}
+                    handleDragOver={vi.fn()}
+                    handleDragLeave={vi.fn()}
+                    handleDrop={vi.fn()}
+                    previewContext={{
+                        requestData: { slots: {} },
+                        slotKey: "helmet",
+                        data: { items: [item] },
+                        gameRules: {},
+                    }}
+                />
+            );
+            const opener = screen.getByRole("button", { name: "Szukaj i porównaj przedmioty" });
+            fireEvent.click(opener);
+            fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Korona" } });
+            fireEvent.click(screen.getByRole("button", { name: /Korona/ }));
+            expect(screen.getByText("Podgląd wymiany przedmiotu")).toBeInTheDocument();
+            expect(hookData.setSelectedItem).not.toHaveBeenCalled();
+            fireEvent.click(screen.getByRole("button", { name: "Wybierz przedmiot" }));
+            expect(hookData.setSelectedItem).toHaveBeenCalledWith("7");
+            expect(hookData.setItemStars).toHaveBeenCalledWith(1);
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+            expect(screen.getByLabelText("Wybierz przedmiot dla slotu Hełm")).toBeInTheDocument();
+            expect(opener).toHaveFocus();
+        } finally {
+            HTMLDialogElement.prototype.showModal = showModal;
+            HTMLDialogElement.prototype.close = close;
+        }
+    });
 });

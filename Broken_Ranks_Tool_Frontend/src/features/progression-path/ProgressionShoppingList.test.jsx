@@ -40,7 +40,7 @@ describe("shopping list", () => {
             "text/plain;charset=utf-8"
         );
         const rows = within(
-            screen.getByText("Zakupy i ulepszenia ścieżki").parentElement
+            screen.getByText("Zakupy i ulepszenia ścieżki").closest("details")
         ).getAllByRole("listitem");
         expect(rows.every((row) => !row.textContent.includes("Poziom 60"))).toBe(true);
     });

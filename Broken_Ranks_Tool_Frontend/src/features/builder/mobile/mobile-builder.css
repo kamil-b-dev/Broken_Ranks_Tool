@@ -465,3 +465,28 @@
 .mobile-app .mobile-builder h1[tabindex="-1"]:focus {
     outline: none;
 }
+
+.mobile-app .mobile-slot-navigation {
+    display: flex;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+}
+.mobile-app .mobile-slot-navigation button {
+    display: grid;
+    flex: 1;
+    gap: 0.15rem;
+    min-height: 44px;
+    min-width: 0;
+    border: 1px solid var(--mobile-border);
+    border-radius: 0;
+    padding: 0.5rem;
+    text-align: left;
+    background: #0b0b0a;
+    overflow-wrap: anywhere;
+}
+.mobile-app .mobile-slot-navigation small {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-slot-navigation strong {
+    color: var(--mobile-gold);
+}

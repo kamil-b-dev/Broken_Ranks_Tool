@@ -60,6 +60,32 @@ describe("OptimizerVariantsSection", () => {
         expect(screen.getByRole("button", { name: /Szansa na krytyk/ })).toBeInTheDocument();
         expect(variants).toEqual(original);
     });
+    it("presents the comparison between selection and explicit application and does not apply on selection", async () => {
+        const user = userEvent.setup();
+        const onSelect = vi.fn();
+        const onApply = vi.fn();
+        render(
+            <OptimizerVariantsSection
+                variants={variants}
+                activeIndex={1}
+                onSelect={onSelect}
+                onApply={onApply}
+                preview={<p>Comparison preview</p>}
+                applyDisabled
+            />
+        );
+        const selected = screen.getByRole("button", { name: /Szansa na krytyk/ });
+        const apply = screen.getByRole("button", { name: "Zastosuj wybrany wariant" });
+        expect(selected).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByText("Comparison preview").compareDocumentPosition(apply)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+        await user.click(selected);
+        expect(onSelect).toHaveBeenCalledWith(variants[1], 1);
+        expect(onApply).not.toHaveBeenCalled();
+        expect(apply).toBeDisabled();
+    });
+
     it("does not add placeholder copy when variants are unavailable", () => {
         const { container } = render(<OptimizerVariantsSection />);
 

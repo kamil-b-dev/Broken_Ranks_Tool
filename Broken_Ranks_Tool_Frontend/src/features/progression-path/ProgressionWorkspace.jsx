@@ -25,6 +25,7 @@ import {
 import ProgressionNumberInput from "./ProgressionNumberInput";
 import ProgressionResult from "./ProgressionResult";
 import ProgressionStartingControls from "./ProgressionStartingControls";
+import ProgressionRequiredItems from "./ProgressionRequiredItems";
 import useProgressionProjectStorage from "./useProgressionProjectStorage";
 import {
     progressionInputKey,
@@ -46,6 +47,7 @@ export default function ProgressionWorkspace({
     const { t } = useTranslation();
     const cooldownSeconds = useCalculationCooldown();
     const cooldownId = useId();
+    const targetHintId = useId();
     const sharedProfession = useProfession();
 
     const data = useMemo(
@@ -63,6 +65,12 @@ export default function ProgressionWorkspace({
         [storedProject, profession]
     );
     const [initialProgress] = useState(readProgressionProgress);
+    const hasAdvancedSettings = Boolean(
+        project.minItemLevelGap ||
+        project.balanceStats ||
+        project.resSlots.length ||
+        project.requiredItems?.length
+    );
     const inputKey = useMemo(() => progressionInputKey(project), [project]);
     const [progressError, setProgressError] = useState(null);
     const pendingProgress = useRef(null);
@@ -85,6 +93,8 @@ export default function ProgressionWorkspace({
     const importRevision = useRef(0);
     const fileInput = useRef(null);
     const projectInput = useRef(null);
+    const runButton = useRef(null);
+    const reportHeading = useRef(null);
 
     useEffect(
         () => () => {
@@ -98,6 +108,16 @@ export default function ProgressionWorkspace({
         revision.current++;
         transport.current?.abort();
     }, [data, inputKey]);
+
+    useEffect(() => {
+        if (
+            report &&
+            (document.activeElement === runButton.current ||
+                document.activeElement === document.body)
+        ) {
+            reportHeading.current?.focus();
+        }
+    }, [report]);
 
     const update = (change) => {
         setProgressError(null);
@@ -240,7 +260,14 @@ export default function ProgressionWorkspace({
     return (
         <main id="workspace-content" className="workbench progression-workspace">
             <header className="progression-heading">
-                <h1>{t("Ścieżka rozwoju")}</h1>
+                <div>
+                    <h1>{t("Ścieżka rozwoju")}</h1>
+                    <p>
+                        {t(
+                            "Porównaj obecny ekwipunek z celem i sprawdź, co przygotować na kolejnych poziomach."
+                        )}
+                    </p>
+                </div>
                 <div className="progression-actions">
                     <HelpButton topic="progression" />
                     <button onClick={() => downloadProject(project)}>{t("Pobierz projekt")}</button>
@@ -284,147 +311,178 @@ export default function ProgressionWorkspace({
                     </button>
                 </div>
             )}
-            <div className="progression-source">
-                <label>
-                    {t("Docelowy build")}
-                    <select
-                        value={project.target ? "target" : ""}
-                        onChange={(event) => selectSource(event.target.value)}
-                    >
-                        <option value="" disabled>
-                            {t("Wybierz źródło")}
-                        </option>
-                        {project.target && (
-                            <option value="target" hidden>
-                                {project.target.nameSource === "CURRENT_BUILD"
-                                    ? t("Aktualny build")
-                                    : project.target.name}
+            <div className="progression-sources">
+                <section className="progression-source">
+                    <h2>{t("Cel rozwoju")}</h2>
+                    <p>{t("Wybierz końcowy build, do którego chcesz dojść.")}</p>
+                    <label>
+                        {t("Docelowy build")}
+                        <select
+                            value={project.target ? "target" : ""}
+                            onChange={(event) => selectSource(event.target.value)}
+                        >
+                            <option value="" disabled>
+                                {t("Wybierz źródło")}
                             </option>
-                        )}
-                        <option value="current">{t("Aktualny kreator")}</option>
-                        {builds.length > 0 && (
-                            <optgroup label={t("Zapisane buildy")}>
-                                {builds.map((build) => (
-                                    <option key={build.id} value={`build:${build.id}`}>
-                                        {build.name}
+                            {project.target && (
+                                <option value="target" hidden>
+                                    {project.target.nameSource === "CURRENT_BUILD"
+                                        ? t("Aktualny build")
+                                        : project.target.name}
+                                </option>
+                            )}
+                            <option value="current">{t("Aktualny kreator")}</option>
+                            {builds.length > 0 && (
+                                <optgroup label={t("Zapisane buildy")}>
+                                    {builds.map((build) => (
+                                        <option key={build.id} value={`build:${build.id}`}>
+                                            {build.name}
+                                        </option>
+                                    ))}
+                                </optgroup>
+                            )}
+                            <option value="file">{t("Wczytaj z pliku…")}</option>
+                        </select>
+                    </label>
+                    <input
+                        ref={fileInput}
+                        hidden
+                        type="file"
+                        accept=".json,.txt"
+                        onChange={loadBuildFile}
+                    />
+                    <div className="progression-target-fields">
+                        <label>
+                            {t("Profesja")}
+                            <select
+                                value={project.characterClass}
+                                onChange={(event) =>
+                                    update({ ...project, characterClass: event.target.value })
+                                }
+                            >
+                                {Object.entries(PROFESSIONS).map(([key, name]) => (
+                                    <option key={key} value={key}>
+                                        {t(name)}
                                     </option>
                                 ))}
-                            </optgroup>
+                            </select>
+                        </label>
+                        {project.target && (
+                            <label>
+                                {t("Poziom celu")}
+                                <ProgressionNumberInput
+                                    min="1"
+                                    max="140"
+                                    value={project.target.characterLevel}
+                                    onCommit={(level) =>
+                                        update((previous) => {
+                                            const target = clone(previous.target);
+                                            target.characterLevel = level;
+                                            const config = target.payload.build.characterConfig;
+                                            if (config) {
+                                                config.level = level;
+                                                config.spentPoints = trimSpentPoints(
+                                                    config.spentPoints,
+                                                    totalPointsForLevel(level)
+                                                );
+                                                target.payload.build.requestData.characterStats =
+                                                    calculateCharacterStats(config.spentPoints);
+                                            }
+                                            return { ...previous, target };
+                                        })
+                                    }
+                                />
+                            </label>
                         )}
-                        <option value="file">{t("Wczytaj z pliku…")}</option>
-                    </select>
-                </label>
-                <input
-                    ref={fileInput}
-                    hidden
-                    type="file"
-                    accept=".json,.txt"
-                    onChange={loadBuildFile}
+                    </div>
+                </section>
+                <ProgressionStartingControls
+                    project={project}
+                    update={update}
+                    builds={builds}
+                    data={data}
+                    createSnapshot={createSnapshot}
                 />
             </div>
-            <ProgressionStartingControls
-                project={project}
-                update={update}
-                builds={builds}
-                data={data}
-                createSnapshot={createSnapshot}
-            />
-            <section className="progression-controls" aria-label={t("Założenia ścieżki")}>
-                <label>
-                    {t("Profesja")}
-                    <select
-                        value={project.characterClass}
-                        onChange={(event) =>
-                            update({ ...project, characterClass: event.target.value })
-                        }
+            <details className="progression-advanced">
+                <summary>
+                    <span>{t("Dodatkowe ustawienia")}</span>
+                    <span className="progression-option-status">
+                        {t(hasAdvancedSettings ? "Własne ustawienia" : "Domyślne ustawienia")}
+                    </span>
+                </summary>
+                <p>
+                    {t(
+                        "Dostosuj częstotliwość wymiany, statystyki, resy i obowiązkowe przedmioty."
+                    )}
+                </p>
+                <div className="progression-advanced-options">
+                    <label
+                        className="progression-gap"
+                        title={t(
+                            "Dotyczy każdego slotu osobno. Przedmioty docelowe, epik i legenda pozostają w planie."
+                        )}
                     >
-                        {Object.entries(PROFESSIONS).map(([key, name]) => (
-                            <option key={key} value={key}>
-                                {t(name)}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                {project.target && (
-                    <label>
-                        {t("Poziom celu")}
+                        {t("Pomijaj zmianę ekwipunku co X poziom")}
                         <ProgressionNumberInput
-                            min="1"
+                            min="0"
                             max="140"
-                            value={project.target.characterLevel}
-                            onCommit={(level) =>
-                                update((previous) => {
-                                    const target = clone(previous.target);
-                                    target.characterLevel = level;
-                                    const config = target.payload.build.characterConfig;
-                                    if (config) {
-                                        config.level = level;
-                                        config.spentPoints = trimSpentPoints(
-                                            config.spentPoints,
-                                            totalPointsForLevel(level)
-                                        );
-                                        target.payload.build.requestData.characterStats =
-                                            calculateCharacterStats(config.spentPoints);
-                                    }
-                                    return { ...previous, target };
-                                })
-                            }
+                            value={project.minItemLevelGap}
+                            onCommit={(minItemLevelGap) => update({ ...project, minItemLevelGap })}
                         />
                     </label>
-                )}
-                <label
-                    className="progression-gap"
-                    title={t(
-                        "Dotyczy każdego slotu osobno. Przedmioty docelowe, epik i legenda pozostają w planie."
-                    )}
-                >
-                    {t("Pomijaj zmianę ekwipunku co X poziom")}
-                    <ProgressionNumberInput
-                        min="0"
-                        max="140"
-                        value={project.minItemLevelGap}
-                        onCommit={(minItemLevelGap) => update({ ...project, minItemLevelGap })}
-                    />
-                </label>
-            </section>
-            <label
-                className="progression-checkbox progression-balance"
-                title={t(
-                    "Wyrównuje postęp bonusów drifów względem ich wartości w docelowym buildzie."
-                )}
-            >
-                <input
-                    type="checkbox"
-                    checked={project.balanceStats}
-                    onChange={(event) => update({ ...project, balanceStats: event.target.checked })}
-                />
-                {t("Równomierny rozwój statystyk")}
-            </label>
-            <fieldset className="progression-res">
-                <legend>{t("Blokada pod resy")}</legend>
-                {Object.entries(RES_SLOTS).map(([key, name]) => (
-                    <label className="progression-checkbox" key={key}>
+
+                    <label
+                        className="progression-checkbox progression-balance"
+                        title={t(
+                            "Wyrównuje postęp bonusów drifów względem ich wartości w docelowym buildzie."
+                        )}
+                    >
                         <input
                             type="checkbox"
-                            checked={project.resSlots.includes(key)}
+                            checked={project.balanceStats}
                             onChange={(event) =>
-                                update({
-                                    ...project,
-                                    resSlots: event.target.checked
-                                        ? [...project.resSlots, key]
-                                        : project.resSlots.filter((slot) => slot !== key),
-                                })
+                                update({ ...project, balanceStats: event.target.checked })
                             }
                         />
-                        {t(name)}
-                        {t(project.resSlots.includes(key) ? ": res" : "")}
+                        {t("Równomierny rozwój statystyk")}
                     </label>
-                ))}
-            </fieldset>
+                    <fieldset className="progression-res">
+                        <legend>{t("Blokada pod resy")}</legend>
+                        {Object.entries(RES_SLOTS).map(([key, name]) => (
+                            <label className="progression-checkbox" key={key}>
+                                <input
+                                    type="checkbox"
+                                    checked={project.resSlots.includes(key)}
+                                    onChange={(event) =>
+                                        update({
+                                            ...project,
+                                            resSlots: event.target.checked
+                                                ? [...project.resSlots, key]
+                                                : project.resSlots.filter((slot) => slot !== key),
+                                        })
+                                    }
+                                />
+                                {t(name)}
+                                {t(project.resSlots.includes(key) ? ": res" : "")}
+                            </label>
+                        ))}
+                    </fieldset>
+                </div>
+                <ProgressionRequiredItems project={project} update={update} data={data} />
+            </details>
+            {!project.target && (
+                <p id={targetHintId} className="progression-run-hint">
+                    {t("Wybierz docelowy build, aby zaplanować ścieżkę.")}
+                </p>
+            )}
             <button
+                ref={runButton}
                 className="progression-run"
                 disabled={running || !project.target || cooldownSeconds > 0}
-                aria-describedby={cooldownSeconds > 0 ? cooldownId : undefined}
+                aria-describedby={
+                    cooldownSeconds > 0 ? cooldownId : !project.target ? targetHintId : undefined
+                }
                 onClick={run}
             >
                 {t(
@@ -440,6 +498,7 @@ export default function ProgressionWorkspace({
             {report && (
                 <ProgressionResult
                     report={report}
+                    headingRef={reportHeading}
                     data={data}
                     mobile={mobile}
                     initialProgress={report.restoredProgress}

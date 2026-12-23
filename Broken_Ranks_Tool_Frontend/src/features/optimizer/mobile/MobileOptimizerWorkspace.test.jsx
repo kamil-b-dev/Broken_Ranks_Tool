@@ -75,6 +75,25 @@ describe("mobile optimizer integration", () => {
         delete HTMLDialogElement.prototype.close;
     });
 
+    it("shows the source build and the active mode's application behavior on the phone", async () => {
+        mount();
+        await screen.findByRole("heading", { name: "Optymalizator" });
+        const source = screen.getByRole("region", { name: "Konfiguracja źródłowa optymalizatora" });
+        expect(within(source).getByText("Aktualny build")).toBeVisible();
+        expect(within(source).getByText("Drify")).toBeVisible();
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /zakładany automatycznie/
+        );
+        change("Tryb optymalizatora", "ADVANCED");
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /Dodaj przynajmniej jeden cel/
+        );
+        change("Tryb optymalizatora", "ADVISOR");
+        expect(button("Analizuj build")).toHaveAccessibleDescription(/nie zmienia buildu/);
+        fireEvent.click(within(source).getByRole("button", { name: "← Edytuj ekwipunek" }));
+        expect(back).toHaveBeenCalledOnce();
+    });
+
     it("keeps advanced goals and options across sections and sends their normalized values", async () => {
         let requestBody;
         server.use(

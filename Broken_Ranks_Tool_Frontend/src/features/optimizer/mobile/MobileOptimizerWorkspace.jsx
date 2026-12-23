@@ -25,7 +25,8 @@ import { OptimizerLabelContext } from "../optimizerLabelContext";
 import HelpButton from "../../help/HelpButton";
 import AdvisorExclusions from "../advisor/AdvisorExclusions";
 import { useProfessionOptimizerSettings } from "../useProfessionOptimizerSettings";
-import { OPTIMIZER_MODE_COPY } from "../optimizerModeCopy";
+import { OPTIMIZER_MODE_COPY, optimizerRunHint } from "../optimizerModeCopy";
+import OptimizerOverviewBar from "../OptimizerOverviewBar";
 
 export default function MobileOptimizerWorkspace({
     settings: storedSettings,
@@ -39,6 +40,7 @@ export default function MobileOptimizerWorkspace({
     const { t } = useTranslation();
     const cooldownSeconds = useCalculationCooldown();
     const cooldownId = useId();
+    const hintId = useId();
 
     const model = useOptimizerWorkspace({
         optimizerSettings: settings,
@@ -76,17 +78,13 @@ export default function MobileOptimizerWorkspace({
                             )}
                         </h1>
                     </div>
-                </header>
-                <div className="help-workspace-action">
                     <HelpButton
+                        compact
                         topic={advisory ? "advisor" : reorganize ? "reorganization" : "optimizer"}
                     />
-                </div>
-                <button type="button" className="mobile-back" onClick={onBackToBuilder}>
-                    {t("← Edytuj ekwipunek")}
-                </button>
+                </header>
                 <label className="mobile-field">
-                    {t("Tryb")}
+                    {t("Co chcesz osiągnąć?")}
                     <select
                         aria-label={t("Tryb optymalizatora")}
                         aria-describedby="mobile-optimizer-mode-help"
@@ -115,6 +113,13 @@ export default function MobileOptimizerWorkspace({
                 <p id="mobile-optimizer-mode-help" className="mobile-optimizer-mode-help">
                     {t(OPTIMIZER_MODE_COPY[mode])}
                 </p>
+                <OptimizerOverviewBar
+                    mobile
+                    slots={model.requestData.slots}
+                    lockedSlots={model.lockedSlots}
+                    lockedDrifs={model.lockedDrifs}
+                    onBackToBuilder={onBackToBuilder}
+                />
                 <nav
                     className={`mobile-optimizer-sections ${advisory ? "is-advisor" : ""}`}
                     aria-label={t("Sekcje optymalizatora")}
@@ -126,65 +131,19 @@ export default function MobileOptimizerWorkspace({
                             aria-current={navigation.section === key ? "page" : undefined}
                             onClick={() => navigation.change(key)}
                         >
+                            <span aria-hidden="true" className="mobile-optimizer-step">
+                                {key === "goals"
+                                    ? "1"
+                                    : key === "changes"
+                                      ? "2"
+                                      : key === "locks"
+                                        ? "+"
+                                        : "→"}
+                            </span>
                             {t(label)}
                         </button>
                     ))}
                 </nav>
-                <div className="mobile-optimizer-actions">
-                    <button
-                        type="button"
-                        className="mobile-primary"
-                        disabled={
-                            model.isOptimizing ||
-                            cooldownSeconds > 0 ||
-                            (reorganize &&
-                                (model.reorganizationCheck?.blocked ||
-                                    model.reorganizationCheck?.alreadySatisfied)) ||
-                            (reorganize &&
-                                model.displayedStatus?.applied &&
-                                model.displayedStatus.reorganizationOptions?.task !== "ARRANGE") ||
-                            (!advisory &&
-                                !reorganize &&
-                                !simple &&
-                                !model.prioritizedBonuses.length) ||
-                            (advisory && !model.stats)
-                        }
-                        aria-describedby={cooldownSeconds > 0 ? cooldownId : undefined}
-                        onClick={model.handleOptimizeClick}
-                    >
-                        {model.isOptimizing ? (
-                            <>
-                                {t("Analiza trwa (")}
-                                <OptimizationElapsedTime
-                                    startedAt={model.optimizationStartedAt}
-                                    elapsedSeconds={model.optimizationElapsedSeconds}
-                                />
-                                {t(" ")}
-                                {t("s)")}
-                            </>
-                        ) : advisory ? (
-                            t("Analizuj build")
-                        ) : (
-                            t("Uruchom optymalizację")
-                        )}
-                    </button>
-                    <CalculationCooldownNotice id={cooldownId} seconds={cooldownSeconds} />
-                    {model.isOptimizing && advisory && (
-                        <button type="button" onClick={model.handleCancel}>
-                            {t("Zatrzymaj i pokaż znalezione plany")}
-                        </button>
-                    )}
-                    {!model.isOptimizing && model.optimizationStatus && (
-                        <div role="status">
-                            <span>{t("Obliczenia zakończone.")}</span>
-                            {navigation.section !== "result" && (
-                                <button type="button" onClick={() => navigation.change("result")}>
-                                    {t("Pokaż wynik →")}
-                                </button>
-                            )}
-                        </div>
-                    )}
-                </div>
                 <DraftSaveWarning
                     failed={model.draftSave?.saveFailed}
                     message="Nie udało się automatycznie zapisać ustawień optymalizatora. Ponów zapis lub pobierz konfigurację do pliku."
@@ -334,6 +293,75 @@ export default function MobileOptimizerWorkspace({
                 {navigation.section === "result" && (
                     <MobileOptimizerReport model={model} advisory={advisory} />
                 )}
+                <div
+                    className={`mobile-optimizer-actions ${navigation.section === "result" ? "is-result" : ""}`}
+                >
+                    <p className="optimizer-action-hint" id={hintId}>
+                        {t(
+                            optimizerRunHint({
+                                mode: settings.mode,
+                                backpackOnly: !simple && settings.backpackOnly,
+                                priorityCount:
+                                    advisory || simple || reorganize
+                                        ? 1
+                                        : model.prioritizedBonuses.length,
+                            })
+                        )}
+                    </p>
+                    <button
+                        type="button"
+                        className="mobile-primary"
+                        disabled={
+                            model.isOptimizing ||
+                            cooldownSeconds > 0 ||
+                            (reorganize &&
+                                (model.reorganizationCheck?.blocked ||
+                                    model.reorganizationCheck?.alreadySatisfied)) ||
+                            (reorganize &&
+                                model.displayedStatus?.applied &&
+                                model.displayedStatus.reorganizationOptions?.task !== "ARRANGE") ||
+                            (!advisory &&
+                                !reorganize &&
+                                !simple &&
+                                !model.prioritizedBonuses.length) ||
+                            (advisory && !model.stats)
+                        }
+                        aria-describedby={cooldownSeconds > 0 ? cooldownId : hintId}
+                        onClick={model.handleOptimizeClick}
+                    >
+                        {model.isOptimizing ? (
+                            <>
+                                {t("Analiza trwa (")}
+                                <OptimizationElapsedTime
+                                    startedAt={model.optimizationStartedAt}
+                                    elapsedSeconds={model.optimizationElapsedSeconds}
+                                />
+                                {t(" ")}
+                                {t("s)")}
+                            </>
+                        ) : advisory ? (
+                            t("Analizuj build")
+                        ) : (
+                            t("Uruchom optymalizację")
+                        )}
+                    </button>
+                    <CalculationCooldownNotice id={cooldownId} seconds={cooldownSeconds} />
+                    {model.isOptimizing && advisory && (
+                        <button type="button" onClick={model.handleCancel}>
+                            {t("Zatrzymaj i pokaż znalezione plany")}
+                        </button>
+                    )}
+                    {!model.isOptimizing &&
+                        model.optimizationStatus &&
+                        navigation.section !== "result" && (
+                            <div role="status">
+                                <span>{t("Obliczenia zakończone.")}</span>
+                                <button type="button" onClick={() => navigation.change("result")}>
+                                    {t("Pokaż wynik →")}
+                                </button>
+                            </div>
+                        )}
+                </div>
                 {!advisory && !simple && navigation.picking && (
                     <MobileBonusPicker
                         openerRef={bonusOpener}

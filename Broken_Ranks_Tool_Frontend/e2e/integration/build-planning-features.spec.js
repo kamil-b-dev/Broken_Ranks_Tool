@@ -178,6 +178,7 @@ test("plans from current equipment and keeps a manually required intermediate it
     await page
         .getByRole("combobox", { name: "Początek ścieżki", exact: true })
         .selectOption("current");
+    await page.getByText("Dodatkowe ustawienia", { exact: true }).click();
     await page.getByText("Obowiązkowe przedmioty pośrednie", { exact: true }).click();
     await page.getByRole("spinbutton", { name: "Poziom etapu", exact: true }).fill("110");
     await page
@@ -223,6 +224,7 @@ test("preserves advisor exclusions and reopens a complete saved analysis without
     await page.getByRole("checkbox", { name: "Ulepszanie drifów", exact: true }).check();
     await page.getByRole("checkbox", { name: "Zakupy drifów", exact: true }).check();
     await page.getByLabel("Maksymalna liczba działań w planie").selectOption("1");
+    await page.getByRole("button", { name: /Blokady i wykluczenia/ }).click();
     await page.getByRole("button", { name: "Wykluczenia Doradcy", exact: true }).click();
     await page
         .getByRole("combobox", { name: "Nie proponuj przedmiotu", exact: true })

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ProgressionStartingControls from "./ProgressionStartingControls";
+import ProgressionRequiredItems from "./ProgressionRequiredItems";
 import { newProject } from "./progressionProject";
 import { createBuildPayload } from "../builds/buildPayload";
 import { parseBuildFile } from "../builds/buildFile";
@@ -30,6 +31,7 @@ function Harness() {
                 data={data}
                 createSnapshot={() => ({ payload })}
             />
+            <ProgressionRequiredItems project={project} update={update} data={data} />
             <output data-testid="project">{JSON.stringify(project)}</output>
         </>
     );

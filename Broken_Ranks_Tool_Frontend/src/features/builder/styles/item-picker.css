@@ -1,0 +1,157 @@
+/* One catalogue dialog for both workspaces, built from the existing iron and leather surfaces. */
+dialog.mobile-item-picker {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(42rem, calc(100vw - 2rem));
+    max-height: min(90dvh, 60rem);
+    max-width: 100%;
+    padding: 1.15rem;
+    color: #eee7da;
+    background:
+        linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
+        url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 34rem;
+    background-blend-mode: normal, soft-light;
+    border: 1px solid #a47743;
+    border-radius: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font: 0.9rem/1.45 var(--ui-font, system-ui);
+}
+dialog.mobile-item-picker::backdrop {
+    background: #000c;
+}
+.mobile-item-picker header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #74532e;
+}
+.mobile-item-picker h2,
+.mobile-item-picker h3 {
+    font-family: var(--display-font, Georgia);
+    color: #eed3a1;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+}
+.mobile-item-picker h3 {
+    padding-block: 0.7rem 0.4rem;
+}
+.mobile-item-picker :is(button, input, select) {
+    border: 1px solid #74532e;
+    border-radius: 0;
+    background-color: #11100e;
+    color: #eee4d1;
+    padding: 0.6rem;
+    min-height: 44px;
+    min-width: 0;
+}
+.mobile-item-picker header button {
+    min-width: 44px;
+}
+.mobile-item-picker :is(button, input, select):focus-visible {
+    outline: 2px solid #dfb46b;
+    outline-offset: -2px;
+}
+.mobile-item-picker button:hover:not(:disabled) {
+    border-color: #dfb46b;
+}
+.mobile-item-picker button:disabled {
+    opacity: 0.5;
+}
+.mobile-item-picker .mobile-field {
+    display: grid;
+    gap: 0.35rem;
+    margin-block: 0.75rem;
+    color: #c3ad8b;
+    min-width: 0;
+}
+.mobile-item-picker .mobile-field :is(input, select) {
+    width: 100%;
+}
+.mobile-item-picker .picker-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+.mobile-item-picker .picker-filters .mobile-field {
+    margin-top: 0;
+}
+.mobile-item-picker .mobile-muted {
+    color: #c0b4a4;
+    margin-bottom: 0.5rem;
+}
+.mobile-item-picker .mobile-picker-results {
+    display: grid;
+    gap: 0.45rem;
+}
+.mobile-item-picker .mobile-picker-results button {
+    width: 100%;
+    display: grid;
+    text-align: left;
+    gap: 0.2rem;
+    border-radius: 0;
+    background:
+        linear-gradient(90deg, #1a1510b3, #020303d9),
+        url("../../../assets/ui/hammered-black-iron-texture.webp") center / 18rem;
+    overflow-wrap: anywhere;
+}
+.mobile-item-picker .mobile-picker-results span,
+.mobile-item-picker .picker-current {
+    color: #c7b9a2;
+    font-size: 0.82rem;
+}
+.mobile-item-picker .mobile-picker-detail dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    border-bottom: 1px solid #443724;
+    padding-block: 0.4rem;
+}
+.mobile-item-picker .mobile-picker-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+}
+.mobile-item-picker .mobile-picker-detail .mobile-primary,
+.builder-picker-open {
+    border: 1px solid #bc9159;
+    background:
+        linear-gradient(135deg, #3b2111b3, #0d0a07db),
+        url("../../../assets/ui/hammered-black-iron-texture.webp") center / 15rem;
+    color: #f0d7a6;
+    border-radius: 0;
+    font-weight: 650;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+}
+.builder-picker-open:hover {
+    border-color: #f0d7a6;
+}
+.mobile-item-picker .mobile-picker-detail .mobile-primary {
+    width: 100%;
+    margin-top: 0.9rem;
+}
+.mobile-item-picker .mobile-picker-detail .item-preview {
+    margin-block: 1rem;
+    padding: 0.75rem;
+    border-block: 1px solid #74532e;
+}
+.mobile-item-picker .item-preview h4 {
+    color: #eed3a1;
+    font-weight: 650;
+}
+.mobile-item-picker .item-preview p {
+    padding-block: 0.35rem;
+    color: #c7b9a2;
+}
+.mobile-app
+    .mobile-item-picker
+    :is(.mobile-picker-results button, .mobile-picker-pagination button, button, input, select) {
+    border-radius: 0;
+}

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useId, useState } from "react";
+import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
 import OptimizerMobileNavigation from "./OptimizerMobileNavigation";
@@ -81,11 +82,26 @@ const OptimizerPanel = ({
         handleUndoReorganization,
     } = useOptimizerWorkspace({ optimizerSettings, onOptimizerSettingsChange });
     const [activeMobileColumn, setActiveMobileColumn] = useState("priorities");
+    const [locksOpen, setLocksOpen] = useState(false);
+    const locksId = useId();
+    const { t } = useTranslation();
+    const lockCount =
+        (lockedSlots?.length ?? 0) +
+        Object.values(lockedDrifs || {}).reduce(
+            (count, indexes) => count + (indexes?.length ?? 0),
+            0
+        );
+    const showLocks = locksOpen || activeMobileColumn === "slots";
+    const advisory = optimizerSettings.mode === "ADVISOR";
     return (
         <OptimizerLabelContext.Provider value={labels}>
             <div
                 className={`optimizer-console ${optimizerSettings.mode === "REORGANIZE" ? "is-reorganization" : ""}`}
             >
+                <header className="optimizer-intent-heading">
+                    <h2>{t("Co chcesz osiągnąć?")}</h2>
+                    <p>{t("Wybierz zadanie, określ cele, a następnie sprawdź wynik.")}</p>
+                </header>
                 <OptimizerModeNavigation
                     settings={optimizerSettings}
                     onChange={onOptimizerSettingsChange}
@@ -129,28 +145,53 @@ const OptimizerPanel = ({
                     mode={optimizerSettings.mode}
                     configurationMode={optimizerSettings.configurationMode}
                 />
-                <div className="optimizer-main-grid">
-                    <OptimizerLocksColumn
-                        active={activeMobileColumn === "slots"}
-                        slots={requestData.slots}
-                        items={data.items}
-                        drifs={data.drifs}
-                        lockedSlots={lockedSlots}
-                        lockedDrifs={lockedDrifs}
-                        onToggleSlot={toggleSlotLock}
-                        onToggleDrif={toggleDrifLock}
-                        mode={optimizerSettings.mode}
-                        exclusions={
-                            optimizerSettings.mode === "ADVISOR" && (
-                                <AdvisorExclusions
-                                    settings={optimizerSettings}
-                                    onChange={onOptimizerSettingsChange}
-                                    data={data}
-                                    gameRules={gameRules}
-                                />
-                            )
-                        }
-                    />
+                <div className="optimizer-workflow-heading">
+                    <div>
+                        <h2>{t("Cele i ograniczenia")}</h2>
+                        <p>
+                            {t(
+                                "Blokady są opcjonalne. Możesz ich użyć, aby zabezpieczyć preferowane wyposażenie."
+                            )}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        className="optimizer-locks-disclosure"
+                        aria-expanded={showLocks}
+                        aria-controls={locksId}
+                        onClick={() => {
+                            setLocksOpen(!showLocks);
+                            if (activeMobileColumn === "slots") setActiveMobileColumn("priorities");
+                        }}
+                    >
+                        <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
+                        {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} ({lockCount})
+                    </button>
+                </div>
+                <div className={`optimizer-main-grid ${showLocks ? "has-locks" : "without-locks"}`}>
+                    <div id={locksId} className="optimizer-locks-region" hidden={!showLocks}>
+                        <OptimizerLocksColumn
+                            active={activeMobileColumn === "slots"}
+                            slots={requestData.slots}
+                            items={data.items}
+                            drifs={data.drifs}
+                            lockedSlots={lockedSlots}
+                            lockedDrifs={lockedDrifs}
+                            onToggleSlot={toggleSlotLock}
+                            onToggleDrif={toggleDrifLock}
+                            mode={optimizerSettings.mode}
+                            exclusions={
+                                optimizerSettings.mode === "ADVISOR" && (
+                                    <AdvisorExclusions
+                                        settings={optimizerSettings}
+                                        onChange={onOptimizerSettingsChange}
+                                        data={data}
+                                        gameRules={gameRules}
+                                    />
+                                )
+                            }
+                        />
+                    </div>
 
                     <OptimizerGoalsColumn
                         activeMobileColumn={activeMobileColumn}
@@ -245,6 +286,10 @@ const OptimizerPanel = ({
                     onRun={handleOptimizeClick}
                     onCancel={handleCancel}
                     mode={optimizerSettings.mode}
+                    backpackOnly={Boolean(
+                        optimizerSettings.backpackOnly &&
+                        optimizerSettings.configurationMode === "ADVANCED"
+                    )}
                     simple={
                         optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
                         optimizerSettings.configurationMode === "SIMPLE"

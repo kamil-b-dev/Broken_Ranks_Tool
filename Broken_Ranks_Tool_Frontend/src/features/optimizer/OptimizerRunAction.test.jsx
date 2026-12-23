@@ -75,3 +75,38 @@ it("shows a live translated countdown by the disabled action, keeps it after a m
     expect(onRun).toHaveBeenCalledTimes(1);
     expect(apiClient.post).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+    [
+        "BUILD_FROM_SCRATCH",
+        false,
+        "A valid main result is applied automatically. Alternative variants are applied manually.",
+    ],
+    [
+        "BUILD_FROM_SCRATCH",
+        true,
+        "A valid result may automatically update your working build and backpack.",
+    ],
+    [
+        "REORGANIZE",
+        false,
+        "A valid result may automatically update your working build and backpack.",
+    ],
+    ["ADVISOR", false, "The advisor does not change your build until you apply a recommendation."],
+])(
+    "warns about the existing application behavior for %s (backpack=%s)",
+    (mode, backpackOnly, description) => {
+        render(
+            <LanguageContext.Provider value={{ language: "en", setLanguage: vi.fn() }}>
+                <OptimizerRunAction
+                    mode={mode}
+                    backpackOnly={backpackOnly}
+                    priorityCount={1}
+                    lastDurationSeconds={null}
+                    onRun={vi.fn()}
+                />
+            </LanguageContext.Provider>
+        );
+        expect(screen.getByRole("button")).toHaveAccessibleDescription(description);
+    }
+);

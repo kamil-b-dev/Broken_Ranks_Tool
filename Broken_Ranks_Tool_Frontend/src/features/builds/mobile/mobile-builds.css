@@ -18,7 +18,7 @@
     max-height: none;
     padding: 1rem;
     border: 1px solid var(--mobile-border);
-    border-radius: 0.25rem;
+    border-radius: 0;
     background: var(--mobile-material-panel);
     background-blend-mode: normal, soft-light;
     box-shadow:
@@ -57,7 +57,7 @@
     width: 100%;
     padding: 0.6rem;
     border: 1px solid rgba(124, 88, 47, 0.78);
-    border-radius: 0.2rem;
+    border-radius: 0;
     color: #f0e9df;
     font-size: 1rem;
     background: var(--mobile-material-control);
@@ -67,7 +67,7 @@
     .build-library-theme
     :is(.saved-build-card, .build-comparison-hero, .build-comparison-difference-strip) {
     border-color: rgba(116, 78, 42, 0.78);
-    border-radius: 0.2rem;
+    border-radius: 0;
     background: var(--mobile-material-inset);
     background-blend-mode: normal, soft-light;
     box-shadow:
@@ -118,7 +118,7 @@
     ) {
     padding: 0.5rem;
     border: 1px solid rgba(124, 88, 47, 0.78);
-    border-radius: 0.2rem;
+    border-radius: 0;
     color: var(--mobile-muted);
     font-size: 0.875rem;
     background: var(--mobile-material-control);
@@ -136,7 +136,7 @@
         .build-comparison-toolbar button[aria-selected="true"]
     ) {
     border: 1px solid rgba(166, 116, 55, 0.9);
-    border-radius: 0.2rem;
+    border-radius: 0;
     color: #efc77e;
     font-size: 0.875rem;
     background: var(--mobile-material-active);
@@ -147,7 +147,7 @@
     min-height: 8rem;
     padding: 1.5rem 1rem;
     border: 1px solid rgba(116, 78, 42, 0.78);
-    border-radius: 0.2rem;
+    border-radius: 0;
     background: var(--mobile-material-inset);
     background-blend-mode: normal, soft-light;
 }
@@ -185,4 +185,90 @@
 .mobile-app .build-library-theme :is(input, select):focus-visible {
     outline: 2px solid var(--mobile-gold);
     outline-offset: 3px;
+}
+
+/* The shared workbench's hidden overflow would otherwise prevent the
+   comparison controls from sticking while the mobile list scrolls. */
+.mobile-app .build-library-theme .build-library-list-panel {
+    overflow: visible;
+}
+.mobile-app .build-library-theme .build-library-comparison-summary {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 4;
+    background: var(--library-panel);
+    box-shadow: 0 2px 6px #0008;
+}
+.mobile-app .build-library-theme .build-library-jump {
+    min-height: 44px;
+    border-radius: 0;
+}
+.mobile-app .build-library-theme .build-library-save-form input {
+    min-height: 44px;
+    border-bottom: 1px solid rgba(124, 88, 47, 0.78);
+}
+.mobile-app .build-library-theme .build-library-save-form select {
+    min-height: 44px;
+    border-bottom: 1px solid rgba(124, 88, 47, 0.78);
+}
+.mobile-app .build-library-theme .build-library-save-form button {
+    min-height: 44px;
+}
+.mobile-app .build-library-theme .build-comparison-hero strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Let a player reach the first saved build without wading through a tall
+   introductory panel and stacked toolbars. */
+.mobile-app .build-library-theme .build-library-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.5rem;
+    padding: 0.75rem;
+    align-items: center;
+}
+.mobile-app .build-library-theme .build-library-heading > div {
+    display: contents;
+}
+.mobile-app .build-library-theme .build-library-heading h2 {
+    font-size: 1.4rem;
+    grid-column: 1;
+    grid-row: 1;
+}
+.mobile-app .build-library-theme .build-library-heading > button {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 9rem;
+    padding-inline: 0.45rem;
+}
+.mobile-app .build-library-theme .build-library-heading p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+.mobile-app .build-library-theme .build-library-list-panel {
+    padding: 0.75rem;
+}
+.mobile-app .build-library-theme .build-library-panel-heading {
+    padding-bottom: 0.5rem;
+}
+.mobile-app .build-library-theme .build-library-filters {
+    padding-block: 0.5rem;
+    gap: 0.4rem;
+}
+.mobile-app .build-library-theme .build-library-filters label:has(select) {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+}
+.mobile-app .build-library-theme .build-library-comparison-summary {
+    gap: 0.35rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+.mobile-app .build-library-theme .build-library-comparison-summary button {
+    padding-inline: 0.45rem;
+    max-width: 9rem;
 }

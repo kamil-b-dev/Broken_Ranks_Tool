@@ -1,5 +1,6 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useId } from "react";
+import { optimizerRunHint } from "./optimizerModeCopy";
 import { useCalculationCooldown } from "../../shared/api/useCalculationCooldown";
 import CalculationCooldownNotice from "../../shared/ui/CalculationCooldownNotice";
 /** Presents optimizer progress and the primary run action. */
@@ -15,11 +16,13 @@ const OptimizerRunAction = ({
     onCancel,
     mode,
     simple,
+    backpackOnly = false,
     disabled = false,
 }) => {
     const { t } = useTranslation();
     const cooldownSeconds = useCalculationCooldown();
     const cooldownId = useId();
+    const hintId = useId();
     return (
         <div className="optimizer-run-panel">
             <div className="optimizer-run-inner">
@@ -53,7 +56,7 @@ const OptimizerRunAction = ({
                     disabled={
                         disabled || priorityCount === 0 || isOptimizing || cooldownSeconds > 0
                     }
-                    aria-describedby={cooldownSeconds > 0 ? cooldownId : undefined}
+                    aria-describedby={cooldownSeconds > 0 ? cooldownId : hintId}
                     className="optimizer-run-action"
                 >
                     {isOptimizing ? (
@@ -107,6 +110,9 @@ const OptimizerRunAction = ({
                     </button>
                 )}
             </div>
+            <p className="optimizer-action-hint" id={hintId}>
+                {t(optimizerRunHint({ mode, backpackOnly, priorityCount }))}
+            </p>
             <CalculationCooldownNotice id={cooldownId} seconds={cooldownSeconds} />
         </div>
     );

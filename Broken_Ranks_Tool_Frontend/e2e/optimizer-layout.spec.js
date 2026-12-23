@@ -55,18 +55,14 @@ const assertLayout = async (page, width) => {
     );
     expect(goalsBox.width).toBeGreaterThanOrEqual(544);
     expect(Math.abs(reportBox.x + reportBox.width - (gridBox.x + gridBox.width))).toBeLessThan(2);
-    if (width > 1350) {
-        expect(goalsBox.width).toBeGreaterThan(reportBox.width);
-        expect(Math.abs(goalsBox.y - reportBox.y)).toBeLessThan(2);
-        expect(
-            await grid.evaluate(
-                (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
-            )
-        ).toBe(3);
-    } else {
-        expect(reportBox.y).toBeGreaterThanOrEqual(goalsBox.y + goalsBox.height - 1);
-        expect(Math.abs(reportBox.width - gridBox.width)).toBeLessThan(2);
-    }
+    expect(goalsBox.width).toBeGreaterThan(reportBox.width);
+    expect(Math.abs(goalsBox.y - reportBox.y)).toBeLessThan(2);
+    expect(
+        await grid.evaluate(
+            (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
+        )
+    ).toBe(2);
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
     return goalsBox.width;
 };
 
@@ -75,6 +71,12 @@ test("advanced goals stay readable beside an empty or populated report", async (
     await page.locator(".optimizer-bonus-card").filter({ hasText: "Szansa na krytyk" }).click();
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();
+    const disclosure = page.getByRole("button", { name: /Blokady opcjonalne/ });
+    await disclosure.click();
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         emptyWidths.set(width, await assertLayout(page, width));

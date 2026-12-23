@@ -32,3 +32,13 @@ Nie duplikować formuł, zasad pojemności i priorytetów w komponentach prezent
 5. **Biblioteka**: czytelna lista i wyszukiwanie, wyraźne akcje otwarcia, porównania, eksportu i kopii. Zachowanie limitów, historii i ochrony danych lokalnych.
 
 Etapy 2–5 wymagają iteracji z użytkownikiem. Kryterium akceptacji: mniej kroków do wykonania kluczowego zadania, brak obcięcia tekstu i poziomego scrolla przy szerokości mobilnej, właściwa semantyka i alternatywne ścieżki klawiaturowe, działające istniejące testy. Pełny przebieg testów frontendu i budżet rozmiaru; przeglądarkowy test realnej nawigacji z danymi testowymi. Nie wypuścić nowego UI kosztem poprawności obliczeń.
+
+## Drugi etap – przebudowane przepływy
+
+- **Kreator:** układ ekwipunek / aktywny slot / katalog na desktopie, szybki skok do statystyk, wspólny wybór przedmiotu z wyszukiwaniem oraz filtrami tieru i poziomu. Porównanie korzysta z istniejącego mechanizmu podglądu; wyposażenie zmienia się dopiero po zatwierdzeniu. Na telefonie poprzedni/następny slot i powrót do wyposażenia bez ponownego otwierania listy.
+- **Optymalizator:** cel zadania, opis trybu i źródło buildu, widoczne cele i opcjonalne blokady, czytelna akcja uruchomienia, raport i porównanie wariantów. Wynik główny nadal aktualizuje roboczy build tak jak dotąd — informujemy o tym przed uruchomieniem; warianty i propozycje doradcy nadal wymagają jawnego zastosowania. Nie zmieniono zasad optymalizacji ani jej działania.
+- **Planer rozwoju:** najpierw cel i punkt startowy; dodatkowe ustawienia można rozwinąć bez utraty wartości. Raport wyróżnia najbliższy etap, przygotowania i operacje na kamieniach, skrót zakupów oraz pełną oś czasu. Obecne zasady zapisu i eksportu pozostają nietknięte.
+- **Biblioteka:** wyszukiwanie po nazwie, tagach i notatkach, sortowanie, licznik i nawigacja porównania, łatwy dostęp do kopii zapasowej, rozróżnienie otwarcia/eksportu i działań zmieniających zapis. Archiwum analiz: filtr trybu, otwieranie wyniku i anulowanie usunięcia. Brak zmian formatu danych.
+- **Wspólne elementy:** pasek desktopowy zawija się bez przewijania narzędzi w poziomie, zachowany herb i istniejące ikony; na telefonie kanciaste panele i czytelne akcje. Przycisk zadania ekranu startowego ma dostępny opis, a cała jego powierzchnia pozostaje klikalna.
+
+Przyszłe poprawki: przegląd z rzeczywistymi graczami na ich zapisanych buildach i urządzeniach, nie zmiana algorytmów. Przed jakimkolwiek scaleniem do `dev` należy zsynchronizować zaakceptowane poprawki bezpieczeństwa i regresji, uruchomić cały CI z nowych wspólnych źródeł i zweryfikować wynik z właścicielem.

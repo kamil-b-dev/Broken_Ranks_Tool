@@ -4,38 +4,62 @@ import { calculateEquipmentStats } from "../../../shared/api/equipmentApi";
 import { replacementRequest } from "./itemPreview";
 import "./item-preview.css";
 
-export default function ItemReplacementPreview({ requestData, slotKey, items, data, gameRules }) {
+export default function ItemReplacementPreview({
+    requestData,
+    slotKey,
+    items,
+    data,
+    gameRules,
+    fixedItem,
+}) {
     const { t, locale } = useTranslation();
-    const [selected, setSelected] = useState("");
-    const [keep, setKeep] = useState(true);
+    const [selection, setSelected] = useState("");
+    const selected = fixedItem ? String(fixedItem.id) : selection;
+    const [keepStones, setKeep] = useState(true);
+    const keep = fixedItem ? false : keepStones;
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
     const [busy, setBusy] = useState(false);
     const identity = JSON.stringify([requestData, slotKey, selected, keep]);
     const visible = result?.identity === identity ? result : null;
+    const Wrapper = fixedItem ? "section" : "details";
     return (
-        <details className="item-preview">
-            <summary>{t("Podgląd wymiany przedmiotu")}</summary>
-            <label>
-                {t("Przedmiot do porównania")}
-                <select value={selected} onChange={(event) => setSelected(event.target.value)}>
-                    <option value="">{t("Wybierz przedmiot")}</option>
-                    {items.map((item) => (
-                        <option value={item.id} key={item.id}>
-                            {item.name}
-                        </option>
-                    ))}
-                </select>
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    checked={keep}
-                    onChange={(event) => setKeep(event.target.checked)}
-                />
-                {t("Zachowaj orby i zwykłe drify, jeśli pasują")}
-            </label>
+        <Wrapper className="item-preview">
+            {fixedItem ? (
+                <h4>{t("Podgląd wymiany przedmiotu")}</h4>
+            ) : (
+                <summary>{t("Podgląd wymiany przedmiotu")}</summary>
+            )}
+            {!fixedItem && (
+                <>
+                    <label>
+                        {t("Przedmiot do porównania")}
+                        <select
+                            value={selected}
+                            onChange={(event) => setSelected(event.target.value)}
+                        >
+                            <option value="">{t("Wybierz przedmiot")}</option>
+                            {items.map((item) => (
+                                <option value={item.id} key={item.id}>
+                                    {item.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={keep}
+                            onChange={(event) => setKeep(event.target.checked)}
+                        />
+                        {t("Zachowaj orby i zwykłe drify, jeśli pasują")}
+                    </label>
+                </>
+            )}
             <p>{t("Zamiennik ma 1★. Wbudowane drify zaczynają od poziomu 1.")}</p>
+            {fixedItem && (
+                <p>{t("Podgląd bez przenoszenia orbów i zwykłych drifów; nie zmienia buildu.")}</p>
+            )}
             <button
                 type="button"
                 disabled={busy || !selected}
@@ -46,7 +70,7 @@ export default function ItemReplacementPreview({ requestData, slotKey, items, da
                         const next = replacementRequest(
                             requestData,
                             slotKey,
-                            items.find((item) => String(item.id) === selected),
+                            fixedItem || items.find((item) => String(item.id) === selected),
                             { ...data, gameRules },
                             keep
                         );
@@ -69,7 +93,7 @@ export default function ItemReplacementPreview({ requestData, slotKey, items, da
                     }
                 }}
             >
-                {t("Sprawdź zmianę")}
+                {t(busy ? "Przeliczanie..." : "Sprawdź zmianę")}
             </button>
             {error?.identity === identity && <p role="alert">{t(error.message)}</p>}
             {visible && (
@@ -100,6 +124,6 @@ export default function ItemReplacementPreview({ requestData, slotKey, items, da
                     )}
                 </dl>
             )}
-        </details>
+        </Wrapper>
     );
 }

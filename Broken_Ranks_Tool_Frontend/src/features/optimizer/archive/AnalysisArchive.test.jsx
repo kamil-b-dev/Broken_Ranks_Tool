@@ -53,6 +53,11 @@ it("saves a complete analysis, opens both variants, exports it and removes the s
     fireEvent.click(screen.getByText("Pobierz analizę"));
     expect(JSON.parse(downloadBuildText.mock.calls[0][0]).document).toEqual(document);
     fireEvent.click(screen.getByText("Usuń analizę"));
+    expect(readAnalysisArchive()).toHaveLength(1);
+    fireEvent.click(screen.getByText("Anuluj"));
+    expect(readAnalysisArchive()).toHaveLength(1);
+    fireEvent.click(screen.getByText("Usuń analizę"));
+    fireEvent.click(screen.getByText("Potwierdź usunięcie"));
     await waitFor(() => expect(readAnalysisArchive()).toEqual([]));
     expect(screen.queryByText("Zapisany wynik analizy")).not.toBeInTheDocument();
 });
@@ -84,4 +89,30 @@ it("reports a full archive without dropping existing analyses", async () => {
     fireEvent.click(screen.getByText("Zapisz pełną analizę"));
     expect(await screen.findByRole("alert")).toHaveTextContent("mieści 100 analiz");
     expect(readAnalysisArchive()).toHaveLength(100);
+});
+
+it("filters by mode, shows no-result and opens and closes archive previews", () => {
+    const records = [
+        { id: "a", savedAt: "2026-12-01", document },
+        {
+            id: "b",
+            savedAt: "2026-12-02",
+            document: { ...document, status: { ...document.status, mode: "REORGANIZE" } },
+        },
+    ];
+    localStorage.setItem(ANALYSIS_ARCHIVE_KEY, JSON.stringify({ version: 1, entries: records }));
+    render(<AnalysisArchive document={null} />);
+    const filter = screen.getByRole("combobox", { name: "Tryb analizy" });
+    fireEvent.change(filter, { target: { value: "ADVISOR" } });
+    expect(screen.queryByRole("button", { name: /Reorganizacja/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Doradca/ }));
+    expect(screen.getByText("Zapisany wynik analizy")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij podgląd" }));
+    expect(screen.queryByText("Zapisany wynik analizy")).not.toBeInTheDocument();
+    fireEvent.change(filter, { target: { value: "BUILD_FROM_SCRATCH" } });
+    expect(screen.getByText("Brak analiz w tym trybie.")).toBeVisible();
+    fireEvent.change(filter, { target: { value: "" } });
+    expect(screen.getByRole("button", { name: /Reorganizacja/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Doradca/ })).toBeVisible();
+    expect(readAnalysisArchive()).toEqual(records);
 });

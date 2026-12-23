@@ -36,7 +36,10 @@ export const useMobileBuilderRoute = () => {
             else url.searchParams.delete(key);
         }
         window.history[replace ? "replaceState" : "pushState"](
-            { ...window.history.state, mobileBuilder: !replace },
+            {
+                ...window.history.state,
+                mobileBuilder: replace ? Boolean(window.history.state?.mobileBuilder) : true,
+            },
             "",
             url
         );

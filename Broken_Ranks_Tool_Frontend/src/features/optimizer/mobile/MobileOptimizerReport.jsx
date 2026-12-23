@@ -13,6 +13,14 @@ export default function MobileOptimizerReport({ model, advisory }) {
     const { t } = useTranslation();
 
     const status = model.displayedStatus ?? model.optimizationStatus;
+    const variantPreview = (
+        <OptimizerChangesSection
+            variant={model.displayedVariant}
+            maxCaps={model.gameRules.drifMaxCaps}
+            translations={model.gameRules.bonusTranslations}
+            advisory={advisory}
+        />
+    );
     return (
         <section
             className="mobile-optimizer-report"
@@ -77,8 +85,10 @@ export default function MobileOptimizerReport({ model, advisory }) {
                                             model.handleApplyVariant(variant, index);
                                         }}
                                         advisory={advisory}
+                                        preview={variantPreview}
                                     />
                                 </fieldset>
+                                {!status.nextVariants?.length && variantPreview}
                             </>
                         )}
                         <ReorganizationReport
@@ -86,14 +96,6 @@ export default function MobileOptimizerReport({ model, advisory }) {
                             statChanges={status.reorganizationStatChanges}
                             translations={model.gameRules.bonusTranslations}
                         />
-                        {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
-                            <OptimizerChangesSection
-                                variant={model.displayedVariant}
-                                maxCaps={model.gameRules.drifMaxCaps}
-                                translations={model.gameRules.bonusTranslations}
-                                advisory={advisory}
-                            />
-                        )}
                         {Object.keys(status.itemsByDrifBonus || {}).length > 0 && (
                             <details className="mobile-card">
                                 <summary>{t("Rozmieszczenie drifów")}</summary>

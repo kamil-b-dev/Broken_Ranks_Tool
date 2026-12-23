@@ -1,5 +1,7 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import ItemReplacementPreview from "../preview/ItemReplacementPreview";
+import "../styles/item-picker.css";
 
 const PAGE_SIZE = 40;
 
@@ -10,14 +12,32 @@ export default function MobileItemPicker({
     onClose,
     openerRef,
     backpackContent,
+    currentItem,
+    previewContext,
 }) {
     const { t } = useTranslation();
 
     const [source, setSource] = useState("database");
     const dialog = useRef(null);
+    const detailHeading = useRef(null);
+    const resultButtons = useRef(new Map());
+    const previousSelection = useRef(null);
     const [query, setQuery] = useState("");
     const [selected, setSelected] = useState(null);
     const [page, setPage] = useState(0);
+    const [tier, setTier] = useState("");
+    const [levelLimit, setLevelLimit] = useState("");
+    const tiers = useMemo(
+        () => [...new Set(items.map((item) => item.tier).filter(Boolean))],
+        [items]
+    );
+    const levels = useMemo(
+        () =>
+            [
+                ...new Set(items.map((item) => Number(item.reqLevel)).filter((level) => level > 0)),
+            ].sort((a, b) => a - b),
+        [items]
+    );
     const index = useMemo(
         () =>
             items.map((item) => ({
@@ -28,8 +48,13 @@ export default function MobileItemPicker({
     );
     const visible = useMemo(() => {
         const search = query.trim().toLocaleLowerCase("pl");
-        return index.filter(({ text }) => text.includes(search));
-    }, [index, query]);
+        return index.filter(
+            ({ item, text }) =>
+                text.includes(search) &&
+                (!tier || String(item.tier) === tier) &&
+                (!levelLimit || Number(item.reqLevel) <= Number(levelLimit))
+        );
+    }, [index, query, tier, levelLimit]);
     const pageCount = Math.ceil(visible.length / PAGE_SIZE);
     const currentPage = Math.min(page, Math.max(0, pageCount - 1));
     const pageItems = visible.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
@@ -45,6 +70,15 @@ export default function MobileItemPicker({
             });
         };
     }, [openerRef]);
+    useLayoutEffect(() => {
+        if (selected) {
+            detailHeading.current?.focus();
+            dialog.current?.scrollTo?.({ top: 0 });
+        } else if (previousSelection.current) {
+            resultButtons.current.get(previousSelection.current.id)?.focus();
+        }
+        previousSelection.current = selected;
+    }, [selected]);
     return (
         <dialog
             className="mobile-item-picker"
@@ -99,11 +133,22 @@ export default function MobileItemPicker({
                     <button type="button" className="mobile-back" onClick={() => setSelected(null)}>
                         {t("← Wyniki wyszukiwania")}
                     </button>
-                    <h3>{selected.name}</h3>
+                    <h3 ref={detailHeading} tabIndex={-1}>
+                        {selected.name}
+                    </h3>
+                    {currentItem && (
+                        <p className="picker-current">
+                            {t("Obecnie wyposażony przedmiot")}: <strong>{currentItem.name}</strong>
+                        </p>
+                    )}
                     <dl>
                         <div>
                             <dt>{t("Tier")}</dt>
                             <dd>{t(selected.tier)}</dd>
+                        </div>
+                        <div>
+                            <dt>{t("Wymagany poziom")}</dt>
+                            <dd>{t(selected.reqLevel || "—")}</dd>
                         </div>
                         <div>
                             <dt>{t("Pojemność")}</dt>
@@ -116,6 +161,19 @@ export default function MobileItemPicker({
                             </div>
                         ))}
                     </dl>
+                    {previewContext && (
+                        <ItemReplacementPreview
+                            key={selected.id}
+                            {...previewContext}
+                            items={items}
+                            fixedItem={selected}
+                        />
+                    )}
+                    {currentItem && (
+                        <p className="picker-current">
+                            {t("Wybór przedmiotu resetuje gwiazdki, orby i drify w tym slocie.")}
+                        </p>
+                    )}
                     <button
                         type="button"
                         className="mobile-primary"
@@ -138,6 +196,42 @@ export default function MobileItemPicker({
                             placeholder={t("Nazwa lub tier")}
                         />
                     </label>
+                    <div className="picker-filters">
+                        <label className="mobile-field">
+                            {t("Tier")}
+                            <select
+                                value={tier}
+                                onChange={(event) => {
+                                    setTier(event.target.value);
+                                    setPage(0);
+                                }}
+                            >
+                                <option value="">{t("Wszystkie")}</option>
+                                {tiers.map((value) => (
+                                    <option key={value} value={value}>
+                                        {t(value)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="mobile-field">
+                            {t("Poziom maksymalny")}
+                            <select
+                                value={levelLimit}
+                                onChange={(event) => {
+                                    setLevelLimit(event.target.value);
+                                    setPage(0);
+                                }}
+                            >
+                                <option value="">{t("Dowolny")}</option>
+                                {levels.map((value) => (
+                                    <option key={value} value={value}>
+                                        {t(value)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
                     <p className="mobile-muted" role="status">
                         {t(visible.length)}
                         {t(" przedmiotów")}
@@ -168,18 +262,46 @@ export default function MobileItemPicker({
                     )}
                     <div className="mobile-picker-results">
                         {pageItems.map(({ item }) => (
-                            <button type="button" key={item.id} onClick={() => setSelected(item)}>
+                            <button
+                                type="button"
+                                key={item.id}
+                                ref={(element) => {
+                                    if (element) resultButtons.current.set(item.id, element);
+                                    else resultButtons.current.delete(item.id);
+                                }}
+                                onClick={() => setSelected(item)}
+                            >
                                 <strong>{item.name}</strong>
                                 <span>
                                     {t("Tier ")}
                                     {t(item.tier)}
                                     {t(" · pojemność ")}
                                     {t(item.capacity || 0)}
+                                    {item.reqLevel ? ` · ${t("Poziom")} ${t(item.reqLevel)}` : ""}
                                 </span>
+                                {String(currentItem?.id) === String(item.id) && (
+                                    <small className="picker-current">
+                                        {t("Obecnie wyposażony przedmiot")}
+                                    </small>
+                                )}
                             </button>
                         ))}
                     </div>
                     {!visible.length && <p>{t("Brak pasujących przedmiotów.")}</p>}
+                    {(query || tier || levelLimit) && (
+                        <button
+                            type="button"
+                            className="mobile-back"
+                            onClick={() => {
+                                setQuery("");
+                                setTier("");
+                                setLevelLimit("");
+                                setPage(0);
+                            }}
+                        >
+                            {t("Zresetuj filtry")}
+                        </button>
+                    )}
                 </>
             )}
         </dialog>

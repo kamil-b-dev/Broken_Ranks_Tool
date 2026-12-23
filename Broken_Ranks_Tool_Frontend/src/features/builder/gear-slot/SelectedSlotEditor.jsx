@@ -30,6 +30,7 @@ const SelectedSlotEditor = ({
                         {!requestData.slots?.[slot.key]?.synergetic && (
                             <GearSlot
                                 expanded
+                                previewContext={{ requestData, slotKey: slot.key, data, gameRules }}
                                 slotKey={slot.key}
                                 label={t(slot.label)}
                                 items={model.itemsBySlot[slot.key] || []}

@@ -88,6 +88,26 @@ describe("OptimizerPanel", () => {
         useEquipment.mockReturnValue(equipment);
     });
 
+    it("keeps optional locks accessible and displays the saved lock count when collapsed", async () => {
+        useEquipment.mockReturnValue({
+            ...equipment,
+            lockedSlots: ["helmet"],
+            lockedDrifs: { weapon: [0] },
+        });
+        const user = userEvent.setup();
+        renderPanel();
+        const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (2)" });
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(equipment.toggleSlotLock).not.toHaveBeenCalled();
+        expect(equipment.toggleDrifLock).not.toHaveBeenCalled();
+    });
+
     it("restores priorities and optimizer settings from the browser draft", async () => {
         writeOptimizerDraft(
             createOptimizerConfigPayload(
@@ -467,6 +487,8 @@ describe("OptimizerPanel", () => {
             />
         );
 
+        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: /Blokady i wykluczenia/ }));
         const locks = screen.getByRole("region", { name: "Blokady buildu" });
         await user.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getByLabelText("Nie proponuj przedmiotu")).toBeVisible();

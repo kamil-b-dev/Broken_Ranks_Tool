@@ -10,14 +10,7 @@ function HomeAction({ label, description, icon, onClick, disabled, primary = fal
     const { t } = useTranslation();
     const descriptionId = useId();
     return (
-        <button
-            type="button"
-            className={`home-task ${primary ? "home-task-primary" : ""}`}
-            onClick={onClick}
-            disabled={disabled}
-            aria-label={t(label)}
-            aria-describedby={descriptionId}
-        >
+        <div className={`home-task ${primary ? "home-task-primary" : ""}`}>
             <span className="home-task-icon" aria-hidden="true">
                 {icon ? (
                     <img src={icon} alt="" />
@@ -35,13 +28,21 @@ function HomeAction({ label, description, icon, onClick, disabled, primary = fal
                 )}
             </span>
             <span className="home-task-copy">
-                <strong>{t(label)}</strong>
+                <button
+                    type="button"
+                    className="home-task-button"
+                    onClick={onClick}
+                    disabled={disabled}
+                    aria-describedby={descriptionId}
+                >
+                    {t(label)}
+                </button>
                 <span id={descriptionId}>{t(description)}</span>
             </span>
             <span className="home-task-arrow" aria-hidden="true">
                 ›
             </span>
-        </button>
+        </div>
     );
 }
 

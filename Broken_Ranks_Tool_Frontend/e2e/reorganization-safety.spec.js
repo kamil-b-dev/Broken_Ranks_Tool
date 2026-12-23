@@ -219,6 +219,7 @@ for (const layout of ["desktop", "mobile"]) {
         await arrived;
         if (layout === "mobile")
             await page.getByRole("button", { name: "Blokady", exact: true }).click();
+        else await page.getByRole("button", { name: /Blokady opcjonalne/ }).click();
         await page.getByRole("button", { name: "Zablokuj drif", exact: true }).click();
         await expect.poll(async () => (await draft(page)).lockedDrifs.helmet).toEqual([0]);
         const locked = await draft(page);

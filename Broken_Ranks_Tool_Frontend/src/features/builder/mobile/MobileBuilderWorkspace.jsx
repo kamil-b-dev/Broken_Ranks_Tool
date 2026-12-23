@@ -39,6 +39,9 @@ export default function MobileBuilderWorkspace() {
     const model = useBuilderWorkspace({ items: data.items, slots: requestData.slots });
     const route = useMobileBuilderRoute();
     const heading = useRef(null);
+    const slotIndex = SLOTS.indexOf(route.slot);
+    const previousSlot = SLOTS[slotIndex - 1];
+    const nextSlot = SLOTS[slotIndex + 1];
     const lastSlot = useRef(null);
     const listScrollPosition = useRef(0);
     const [warnings, setWarnings] = useState([]);
@@ -107,6 +110,26 @@ export default function MobileBuilderWorkspace() {
                         slot={requestData.slots?.[route.slot.key]}
                         onUpdate={handleSlotUpdate}
                     />
+                    <nav className="mobile-slot-navigation" aria-label={t("Nawigacja po slotach")}>
+                        {previousSlot && (
+                            <button
+                                type="button"
+                                onClick={() => route.change({ slot: previousSlot.key }, true)}
+                            >
+                                <small>{t("Poprzedni slot")}</small>
+                                <strong>← {t(previousSlot.label)}</strong>
+                            </button>
+                        )}
+                        {nextSlot && (
+                            <button
+                                type="button"
+                                onClick={() => route.change({ slot: nextSlot.key }, true)}
+                            >
+                                <small>{t("Następny slot")}</small>
+                                <strong>{t(nextSlot.label)} →</strong>
+                            </button>
+                        )}
+                    </nav>
                     <ItemReplacementPreview
                         key={route.slot.key}
                         slotKey={route.slot.key}
