@@ -13,10 +13,15 @@ ciemne tło, złote akcenty, prostokątne obramowania i czytelną hierarchię.
    wykorzystaniem posiadanego ekwipunku.
 
 Każde zadanie prowadzi od celu, przez ograniczenia, do uruchomienia i raportu.
-Na desktopie podsumowanie buildu i uruchomienie są obok konfiguracji, a raport
-wykorzystuje pełną szerokość. Na telefonie blokady i dopuszczalne zmiany można
-rozwinąć bez opuszczania konfiguracji; wynik pozostaje osobnym widokiem.
-Poprzednie adresy sekcji mobilnych nadal działają.
+Na desktopie kompaktowy pasek zadania, podsumowania buildu i uruchomienia
+zostawia miejsce na równoczesny podgląd celów, ustawień i raportu. Przy szerokości
+od 1280 px są trzy kolumny; od 1024 px cele i raport są obok siebie, z ustawieniami
+poniżej celów. Blokady są domyślnie rozwinięte na desktopie, ale można je zwinąć;
+stan rozwinięcia nie resetuje się przy zmianie zadania.
+Na telefonie blokady i dopuszczalne zmiany można rozwinąć bez opuszczania
+konfiguracji; wynik pozostaje osobnym widokiem. Poprzednie adresy sekcji
+mobilnych nadal działają. Dłuższy raport lub lista przedmiotów mogą wymagać
+przewijania, lecz nie trzeba zmieniać widoku, aby porównać ustawienia i rezultat.
 
 ## Granice zmian
 

@@ -97,18 +97,18 @@ describe("OptimizerPanel", () => {
         const user = userEvent.setup();
         renderPanel();
         const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (2)" });
-        expect(disclosure).toHaveAttribute("aria-expanded", "false");
-        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
-        await user.click(disclosure);
         expect(disclosure).toHaveAttribute("aria-expanded", "true");
         expect(screen.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
         await user.click(disclosure);
         expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
         expect(equipment.toggleSlotLock).not.toHaveBeenCalled();
         expect(equipment.toggleDrifLock).not.toHaveBeenCalled();
     });
 
-    it("navigates between configuration and full-width results without discarding goals", async () => {
+    it("focuses configuration and results without discarding goals", async () => {
         const user = userEvent.setup();
         const onSettingsChange = vi.fn();
         renderPanel(onSettingsChange);
@@ -134,7 +134,7 @@ describe("OptimizerPanel", () => {
         expect(screen.getByRole("button", { name: /Uruchom optymalizację/i })).toBeEnabled();
         await user.click(disclosure);
         await user.click(screen.getByRole("button", { name: "Doradca", exact: true }));
-        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
         expect(onSettingsChange).toHaveBeenCalled();
     });
 
@@ -278,7 +278,7 @@ describe("OptimizerPanel", () => {
         await user.upload(container.querySelector('input[type="file"]'), configuration);
 
         expect(await screen.findByText("Szansa na krytyk")).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { expanded: true }));
+        await user.click(screen.getByRole("button", { name: "Szansa na krytyk", expanded: true }));
         expect(screen.getByText(/waga 30 · 0–12 · cel: cap/i)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
             "Wczytano konfigurację: 1 priorytetów."
@@ -517,9 +517,8 @@ describe("OptimizerPanel", () => {
             />
         );
 
-        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: /Blokady i wykluczenia/ }));
         const locks = screen.getByRole("region", { name: "Blokady buildu" });
+        expect(locks).toBeVisible();
         await user.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getByLabelText("Nie proponuj przedmiotu")).toBeVisible();
         expect(within(locks).getByLabelText("Nie kupuj typu drifa")).toBeVisible();

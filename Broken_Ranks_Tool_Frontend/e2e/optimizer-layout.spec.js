@@ -53,28 +53,43 @@ const assertLayout = async (page, width) => {
     expect(await grid.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
         true
     );
-    expect(goalsBox.width).toBeGreaterThanOrEqual(544);
-    // The full-width result is a separate phase, rather than a cramped third column.
-    expect(reportBox.y).toBeGreaterThanOrEqual(gridBox.y + gridBox.height - 1);
-    expect(reportBox.width).toBeGreaterThanOrEqual(goalsBox.width - 1);
+    expect(goalsBox.width).toBeGreaterThanOrEqual(512);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
-    const railBox = await rail.boundingBox();
+    const [railBox, goalZone, optionsZone, resultZone] = await Promise.all([
+        rail.boundingBox(),
+        page.locator(".optimizer-flow-goals").boundingBox(),
+        page.locator(".optimizer-flow-options").boundingBox(),
+        page.locator(".optimizer-flow-result").boundingBox(),
+    ]);
     expect(railBox).not.toBeNull();
-    if (width > 1100) {
-        expect(railBox.x).toBeGreaterThanOrEqual(goalsBox.x + goalsBox.width - 1);
-        expect(Math.abs(goalsBox.x - gridBox.x)).toBeLessThan(20);
-    }
+    expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
     expect(
         await grid.evaluate(
             (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
         )
-    ).toBe(width > 1100 ? 2 : 1);
-    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
+    ).toBe(width >= 1280 ? 3 : width >= 1024 ? 2 : 1);
+    if (width >= 1024) {
+        expect(reportBox.width).toBeGreaterThanOrEqual(375);
+        expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
+        expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
+        expect(resultZone.y).toBeLessThan(550);
+        if (width >= 1280) {
+            expect(optionsZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
+            expect(resultZone.x).toBeGreaterThanOrEqual(optionsZone.x + optionsZone.width - 1);
+            expect(Math.abs(optionsZone.y - goalZone.y)).toBeLessThan(3);
+        }
+    } else {
+        expect(resultZone.y).toBeGreaterThanOrEqual(optionsZone.y + optionsZone.height - 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+        true
+    );
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
     return goalsBox.width;
 };
 
-test("advanced goals stay readable before an empty or populated full-width report", async ({
+test("advanced goals, constraints and report share the desktop workspace without overflow", async ({
     page,
 }) => {
     await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
@@ -82,11 +97,13 @@ test("advanced goals stay readable before an empty or populated full-width repor
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();
     const disclosure = page.getByRole("button", { name: /Blokady opcjonalne/ });
-    await disclosure.click();
-    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
     await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
     await disclosure.click();
     await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         emptyWidths.set(width, await assertLayout(page, width));
@@ -151,5 +168,18 @@ test("advisor goals and protection values fit without overlapping recommendation
         expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
         if (width === 1800 || width === 1280)
             await page.screenshot({ path: `../tmp/advisor-layout-${width}.png` });
+    }
+});
+
+test("reorganization uses the same workspace grid without constricting its operation fields", async ({
+    page,
+}) => {
+    await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
+    for (const width of [1800, 1440, 1366, 1280, 1024]) {
+        await assertLayout(page, width);
+        const operation = page.getByRole("group", { name: "Zadanie reorganizacji" });
+        await expect(operation).toBeVisible();
+        const box = await operation.boundingBox();
+        expect(box.width).toBeGreaterThan(450);
     }
 });

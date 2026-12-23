@@ -594,3 +594,376 @@
     color: #b6d59b;
     font: 0.85rem/1.4 var(--ui-font);
 }
+
+/* Desktop cockpit: task, current build and execution stay at the top.
+   Goals, restrictions and results share the same workspace, never separate pages. */
+.app-shell.app-shell-optimizer {
+    padding: clamp(0.75rem, 1.3vw, 1.25rem);
+    gap: 0.6rem;
+}
+.app-shell-optimizer > .equipment-history-actions button {
+    min-height: 34px;
+    padding-block: 0.25rem;
+    font-size: 0.85rem;
+}
+.optimizer-console .optimizer-workflow-intro {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.25fr) minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+}
+.optimizer-console .optimizer-workflow-intro-caption {
+    margin: 0;
+    gap: 0.15rem;
+}
+.optimizer-console .optimizer-workflow-intro-caption h2 {
+    font-size: 1.16rem;
+}
+.optimizer-console .optimizer-workflow-intro-caption p {
+    display: none;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-mode-navigation {
+    gap: 0.4rem;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-mode-window {
+    min-height: 0;
+    padding: 0.4rem 0.65rem;
+    gap: 0.2rem;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-mode-choice-button {
+    gap: 0.4rem;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-choice-marker {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 1rem;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-mode-window strong {
+    font-size: 0.92rem;
+}
+.optimizer-console .optimizer-workflow-intro .optimizer-mode-window small {
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+.optimizer-console .optimizer-flow-grid {
+    grid-template-columns: minmax(32rem, 1.18fr) minmax(23.5rem, 1fr);
+    grid-template-areas:
+        "rail rail"
+        "goals result"
+        "options result";
+    gap: 0.65rem;
+    padding: 0.65rem;
+}
+.optimizer-console .optimizer-flow-goals {
+    grid-area: goals;
+}
+.optimizer-console .optimizer-flow-options {
+    grid-area: options;
+}
+.optimizer-console .optimizer-flow-result {
+    grid-area: result;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+}
+.optimizer-console .optimizer-flow-rail {
+    grid-area: rail;
+    position: static;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 0.65rem;
+    align-items: stretch;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    align-items: start;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview-title {
+    padding: 0.35rem 0.6rem;
+    border: 0;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview dl {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.55fr);
+    border-top: 1px solid #634a30;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview dl > div {
+    padding: 0.35rem 0.6rem;
+    align-content: start;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview-locks {
+    grid-column: auto;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-back-action {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0.35rem 0.6rem;
+    margin: 0.25rem 0.35rem;
+    font-size: 0.65rem;
+}
+.optimizer-console .optimizer-flow-run-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-content: start;
+    gap: 0.2rem 0.5rem;
+    padding: 0.35rem 0.6rem;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-phase-heading {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-phase-number,
+.optimizer-console .optimizer-flow-run-copy strong {
+    display: none;
+}
+.optimizer-console .optimizer-flow-run-copy {
+    padding: 0;
+    justify-content: end;
+    align-items: center;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-flow-run {
+    grid-column: 1 / -1;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-panel {
+    grid-column: 1 / -1;
+    padding: 0;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 1.4fr);
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-action {
+    min-height: 38px;
+    padding: 0.4rem 0.65rem;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-apply-variant {
+    grid-column: 1 / -1;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-action-hint {
+    margin: 0.25rem 0 0;
+    text-align: left;
+    font-size: 0.76rem;
+    line-height: 1.3;
+}
+.optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    width: auto;
+    min-height: 28px;
+    margin: 0;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.72rem;
+}
+/* The report itself visibly announces completion; keep the additional live
+   region for assistive technology without consuming another toolbar row. */
+.optimizer-console .optimizer-flow-result-ready {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.optimizer-console .optimizer-phase-heading {
+    padding: 0.5rem 0.6rem;
+    gap: 0.45rem;
+}
+.optimizer-console .optimizer-phase-heading h2 {
+    font-size: 0.92rem;
+}
+.optimizer-console .optimizer-phase-heading p {
+    font-size: 0.75rem;
+    margin-top: 0.15rem;
+}
+.optimizer-console .optimizer-phase-number {
+    min-height: 1.65rem;
+    min-width: 1.65rem;
+    font-size: 0.72rem;
+}
+.optimizer-console .optimizer-flow-result .optimizer-phase-heading .optimizer-flow-jump {
+    min-height: 32px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.72rem;
+}
+.optimizer-console .optimizer-flow-configuration,
+.optimizer-console .optimizer-flow-options {
+    gap: 0.45rem;
+}
+.optimizer-console .optimizer-flow-configuration .optimizer-settings-strip {
+    padding: 0.35rem;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-mode {
+    width: 100%;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice {
+    flex: 1 1 8rem;
+    padding: 0.3rem 0.5rem;
+}
+.optimizer-console .optimizer-flow-configuration .optimizer-goals-workspace {
+    grid-template-columns: minmax(10.5rem, 0.65fr) minmax(0, 1.35fr);
+    min-height: 20rem;
+}
+.optimizer-console .optimizer-flow-result .optimizer-report-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+    padding: 0.5rem;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-options {
+    align-items: stretch;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-options > label {
+    max-width: 100%;
+    flex-wrap: nowrap;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-options > label input {
+    flex-shrink: 0;
+}
+.optimizer-console .optimizer-flow-options .optimizer-settings-options > label span {
+    white-space: normal;
+}
+.optimizer-console .optimizer-flow-options .advisor-goals-panel {
+    grid-template-columns: minmax(0, 1fr);
+}
+.optimizer-console .optimizer-flow-options .optimizer-lock-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+/* Keep the mode selector on one compact line. Its button labels still have
+   accessible descriptions, and the task heading explains the selection. */
+.optimizer-console .optimizer-flow-goals .optimizer-settings-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-strip h3 {
+    flex: 0 0 7rem;
+    padding: 0.3rem;
+    margin: 0;
+    border: 0;
+    text-align: left;
+    line-height: 1.25;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-options {
+    min-width: 0;
+    flex: 1;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-options > div {
+    width: 100%;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice {
+    min-height: 38px;
+    align-content: center;
+}
+.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice small {
+    display: none;
+}
+.optimizer-console .optimizer-flow-result .optimizer-report-view-switch {
+    margin: 0.35rem 0.5rem 0;
+}
+.optimizer-console .optimizer-flow-result .optimizer-report-view-switch button {
+    min-height: 32px;
+    padding: 0.3rem 0.5rem;
+}
+.optimizer-console .optimizer-flow-result .optimizer-status-metrics > div {
+    flex-direction: row;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.3rem 0.25rem 0;
+}
+.optimizer-console .optimizer-flow-result .optimizer-status-metrics dt {
+    margin: 0;
+    color: #b7a99a;
+}
+.optimizer-console .optimizer-flow-result .optimizer-status-details {
+    margin-top: 0.4rem;
+}
+.optimizer-console .optimizer-flow-result .optimizer-status-warnings {
+    margin-top: 0.3rem;
+    line-height: 1.4;
+}
+.optimizer-console .optimizer-flow-result .optimizer-status-applied {
+    line-height: 1.4;
+}
+/* At full desktop sizes the three simultaneously visible zones are genuine
+   editing surfaces, not navigation cards. Keep the goals and result readable. */
+@media (min-width: 1280px) {
+    .optimizer-console .optimizer-flow-grid {
+        grid-template-columns: minmax(32rem, 1.5fr) minmax(14rem, 0.65fr) minmax(24rem, 1.15fr);
+        grid-template-areas:
+            "rail rail rail"
+            "goals options result";
+    }
+    .optimizer-console .optimizer-flow-options .optimizer-settings-options {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .optimizer-console .optimizer-flow-options .optimizer-settings-options > label {
+        min-width: 0;
+    }
+    .optimizer-console .optimizer-flow-goals .advisor-goals-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 1023px) {
+    .optimizer-console .optimizer-flow-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "rail" "goals" "options" "result";
+    }
+}
+@media (max-width: 760px) {
+    .optimizer-console .optimizer-workflow-intro {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .optimizer-console .optimizer-flow-run-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
+        grid-row: auto;
+        grid-column: 2;
+    }
+    .optimizer-console .optimizer-flow-goals .optimizer-settings-strip {
+        display: block;
+    }
+    .optimizer-console .optimizer-flow-rail,
+    .optimizer-console .optimizer-flow-configuration .optimizer-goals-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* Mobile keeps the same actions, with less title/setup chrome before actual inputs. */
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-window {
+    min-height: 44px;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-choice-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-current-copy {
+    margin-top: 0.25rem;
+}
+.mobile-app .mobile-optimizer .optimizer-phase-heading {
+    padding: 0.4rem;
+}
+.mobile-app .mobile-optimizer .optimizer-phase-heading p {
+    font-size: 0.78rem;
+    margin-top: 0.1rem;
+}
+
+@media (min-width: 1024px) and (max-width: 1359px) {
+    .app-shell-optimizer .app-masthead > .header-actions {
+        flex: 1 1 100%;
+    }
+}
