@@ -80,7 +80,6 @@ const HomeWorkspace = ({
             )}
             <div className="home-intro">
                 <section className="home-welcome" aria-labelledby="home-title">
-                    <span className="home-kicker">{t("Warsztat bohatera")}</span>
                     <Heading id="home-title">{t("Broken Ranks Tool")}</Heading>
                     <p className="home-lead">
                         {t(
