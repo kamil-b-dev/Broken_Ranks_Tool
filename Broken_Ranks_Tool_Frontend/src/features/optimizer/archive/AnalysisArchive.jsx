@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
     readAnalysisArchive,
+    importAnalysisArchive,
+    exportAnalysisArchive,
     saveAnalysis,
     removeAnalysis,
     recoverAnalysisArchive,
@@ -31,6 +33,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
     const [selected, setSelected] = useState(null);
     const [variant, setVariant] = useState(0);
     const [saving, setSaving] = useState(false);
+    const importInput = useRef(null);
     const perform = async (operation) => {
         setSaving(true);
         try {
@@ -59,11 +62,58 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                     <button
                         type="button"
                         className="analysis-archive-action analysis-archive-save"
-                        disabled={busy || saving || !document?.status || !document?.input}
+                        disabled={
+                            state.damaged || busy || saving || !document?.status || !document?.input
+                        }
                         onClick={() => perform(() => saveAnalysis(document))}
                     >
                         {t("Zapisz pełną analizę")}
                     </button>
+                    {!state.damaged && (
+                        <>
+                            <button
+                                type="button"
+                                className="analysis-archive-action"
+                                disabled={saving}
+                                onClick={() => importInput.current.click()}
+                            >
+                                {t("Wczytaj analizy")}
+                            </button>
+                            <input
+                                ref={importInput}
+                                hidden
+                                type="file"
+                                aria-label={t("Plik analiz")}
+                                accept=".json,application/json"
+                                disabled={saving}
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+                                    event.target.value = "";
+                                    if (file) perform(() => importAnalysisArchive(file));
+                                }}
+                            />
+                            <button
+                                type="button"
+                                className="analysis-archive-action"
+                                disabled={saving || !state.entries.length}
+                                onClick={() => {
+                                    try {
+                                        downloadBuildText(
+                                            exportAnalysisArchive(),
+                                            "broken-ranks-analysis-archive.json"
+                                        );
+                                    } catch (error) {
+                                        setState((previous) => ({
+                                            ...previous,
+                                            error: error.message,
+                                        }));
+                                    }
+                                }}
+                            >
+                                {t("Pobierz całe archiwum analiz")}
+                            </button>
+                        </>
+                    )}
                     {!state.damaged && (
                         <span className="analysis-archive-count">
                             {state.entries.length} / {MAX_SAVED_ANALYSES}
@@ -172,7 +222,12 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                             <OptimizerReportColumn
                                 embedded
                                 advisory={status.mode === "ADVISOR"}
-                                status={{ ...status, applied: false }}
+                                status={{
+                                    ...status,
+                                    reorganizationStatChanges:
+                                        status.reorganizationStatChanges ?? [],
+                                    applied: false,
+                                }}
                                 displayedVariant={status.nextVariants?.[variant]}
                                 currentDetails={[]}
                                 maxCaps={gameRules.drifMaxCaps || {}}

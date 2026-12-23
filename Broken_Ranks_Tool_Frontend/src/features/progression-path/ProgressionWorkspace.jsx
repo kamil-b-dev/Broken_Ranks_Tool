@@ -17,11 +17,15 @@ import {
     PROFESSIONS,
     RES_SLOTS,
     readProjectDraft,
-    parseProject,
     stageFromPayload,
     planningRequest,
-    downloadProject,
 } from "./progressionProject";
+import {
+    downloadProjectBackup,
+    matchingCheckpoint,
+    parseProjectBackup,
+    persistImportedProgress,
+} from "./progressionProjectBackup";
 import ProgressionNumberInput from "./ProgressionNumberInput";
 import ProgressionResult from "./ProgressionResult";
 import ProgressionStartingControls from "./ProgressionStartingControls";
@@ -66,6 +70,8 @@ export default function ProgressionWorkspace({
     const inputKey = useMemo(() => progressionInputKey(project), [project]);
     const [progressError, setProgressError] = useState(null);
     const pendingProgress = useRef(null);
+    const importedCheckpoint = useRef(null);
+    const [importedPendingSave, setImportedPendingSave] = useState(false);
     const persistAllowed = useRef(initial.warning == null);
     const [reportState, setReportState] = useState(null);
     const report =
@@ -102,6 +108,8 @@ export default function ProgressionWorkspace({
     const update = (change) => {
         setProgressError(null);
         pendingProgress.current = null;
+        importedCheckpoint.current = null;
+        setImportedPendingSave(false);
         persistAllowed.current = true;
         setStorageError(null);
         revision.current++;
@@ -170,10 +178,11 @@ export default function ProgressionWorkspace({
         const version = ++importRevision.current;
         try {
             if (file.size > 5 * 1024 * 1024) throw new Error("Plik projektu jest zbyt duży.");
-            const loaded = parseProject(JSON.parse(await file.text()), data);
+            const loaded = parseProjectBackup(JSON.parse(await file.text()), data);
             if (version === importRevision.current) {
-                update(loaded);
-                if (loaded.legacyMigration)
+                update(loaded.project);
+                importedCheckpoint.current = loaded.progress;
+                if (loaded.project.legacyMigration)
                     setStorageError(
                         "Ze starszego projektu przyjęto ostatni etap jako cel. Etapy wcześniejsze zostaną wygenerowane ponownie."
                     );
@@ -198,21 +207,38 @@ export default function ProgressionWorkspace({
             );
             const planKey = await progressionPlanKey(response.data);
             if (version === revision.current) {
-                const saved = readProgressionProgress();
+                const local = readProgressionProgress();
+                const imported = matchingCheckpoint(project, importedCheckpoint.current);
+                const saved = imported ? { progress: imported, warning: null } : local;
                 const levels = [
                     ...new Set(response.data.stages.map((entry) => entry.stage.characterLevel)),
                 ];
                 const progress = restoreProgressionProgress(
-                    saved.progress,
+                    imported && imported.planKey !== planKey ? null : saved.progress,
                     inputKey,
                     planKey,
                     levels
                 );
+                if (imported) {
+                    pendingProgress.current = {
+                        version: 1,
+                        inputKey,
+                        planKey,
+                        playerLevel: progress.playerLevel,
+                        completed: progress.completed,
+                        prepared: progress.prepared ?? [],
+                    };
+                    importedCheckpoint.current = pendingProgress.current;
+                    setImportedPendingSave(true);
+                }
                 setReport({
                     ...response.data,
                     progressIdentity: { inputKey, planKey },
                     restoredProgress: progress,
-                    progressWarning: saved.warning || progress.warning,
+                    progressWarning:
+                        imported && imported.planKey !== planKey
+                            ? "Plan z pliku nie jest zgodny z przeliczonym planem. Oznaczenia nie zostały przywrócone."
+                            : saved.warning || progress.warning,
                 });
                 setProgressError(null);
             }
@@ -228,8 +254,12 @@ export default function ProgressionWorkspace({
         }
     };
     const saveProgress = (progress) => {
-        const record = { ...report.progressIdentity, ...progress };
+        const record = { version: 1, ...report.progressIdentity, ...progress };
         pendingProgress.current = record;
+        if (importedPendingSave) {
+            importedCheckpoint.current = record;
+            return;
+        }
         setProgressError(
             writeProgressionProgress(record)
                 ? null
@@ -243,7 +273,18 @@ export default function ProgressionWorkspace({
                 <h1>{t("Ścieżka rozwoju")}</h1>
                 <div className="progression-actions">
                     <HelpButton topic="progression" />
-                    <button onClick={() => downloadProject(project)}>{t("Pobierz projekt")}</button>
+                    <button
+                        onClick={() =>
+                            downloadProjectBackup(
+                                project,
+                                matchingCheckpoint(project, pendingProgress.current) ??
+                                    matchingCheckpoint(project, importedCheckpoint.current) ??
+                                    readProgressionProgress().progress
+                            )
+                        }
+                    >
+                        {t("Pobierz projekt")}
+                    </button>
                     <button onClick={() => projectInput.current.click()}>
                         {t("Wczytaj projekt")}
                     </button>
@@ -268,7 +309,31 @@ export default function ProgressionWorkspace({
             {!report && initialProgress.progress?.inputKey === inputKey && (
                 <p role="status">{t("Masz zapisany postęp. Odtwórz plan, aby kontynuować.")}</p>
             )}
-            {progressError && report && (
+            {importedPendingSave && report && (
+                <div role="status">
+                    <p>
+                        {t(
+                            "Przed zapisaniem postępu importowanego projektu zachowamy kopię poprzedniego postępu."
+                        )}
+                    </p>
+                    {progressError && <p role="alert">{t(progressError)}</p>}
+                    <button
+                        onClick={() => {
+                            if (persistImportedProgress(pendingProgress.current)) {
+                                importedCheckpoint.current = null;
+                                setImportedPendingSave(false);
+                                setProgressError(null);
+                            } else
+                                setProgressError(
+                                    "Nie udało się zapisać postępu. Oznaczenia pozostają dostępne tylko w tej karcie."
+                                );
+                        }}
+                    >
+                        {t("Zapisz przywrócony postęp")}
+                    </button>
+                </div>
+            )}
+            {progressError && report && !importedPendingSave && (
                 <div role="alert">
                     <p>{t(progressError)}</p>
                     <button

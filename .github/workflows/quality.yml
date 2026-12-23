@@ -287,8 +287,9 @@ jobs:
 
   container-smoke:
     name: Production container smoke test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [backend, frontend]
+    # Build and run the actual image before promotion and after a master push.
+    # Independent of conditionally executed test jobs to avoid skipped prerequisites.
+    if: ${{ !cancelled() && ((github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'master') || (github.event_name == 'merge_group' && github.event.merge_group.base_ref == 'refs/heads/master')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
