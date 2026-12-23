@@ -77,8 +77,8 @@ frontu pojemności. Wykluczenie typu kupowanego drifa nie blokuje przenoszenia
 ani ulepszania posiadanej sztuki. Własne synergetyki są zachowywane w wyniku.
 Zmiana wykluczeń unieważnia bieżący raport; zapis ustawień zachowuje wykluczenia.
 
-**Archiwum analiz** zapisuje do 10 kompletnych wyników z wariantami, buildem
+**Archiwum analiz** zapisuje do 100 kompletnych wyników z wariantami, buildem
 wejściowym i konfiguracją analizy, do 4 MB łącznie. Odtworzenie pokazuje historyczny
 raport bez nowego wyszukiwania i bez zastosowania wariantu do bieżącego ekwipunku.
-Analizy można pobierać do JSON i usuwać. Uszkodzonego archiwum nie nadpisuje się:
+Analizy można pobierać do JSON, usuwać i wczytywać ponownie z pojedynczego pliku lub kopii całego archiwum. Import dodaje analizy bez nadpisywania zapisanych danych; identyczne wpisy o tym samym ID są pomijane, a różniące się kopie otrzymują nowe ID. Limit 100 analiz i 4 MiB dotyczy także importu. Uszkodzonego archiwum nie nadpisuje się:
 odzyskiwanie najpierw zachowuje i sprawdza dokładną kopię oryginalnych danych.
