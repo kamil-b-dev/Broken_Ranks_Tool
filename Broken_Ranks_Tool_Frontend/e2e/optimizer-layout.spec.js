@@ -54,19 +54,29 @@ const assertLayout = async (page, width) => {
         true
     );
     expect(goalsBox.width).toBeGreaterThanOrEqual(544);
-    expect(Math.abs(reportBox.x + reportBox.width - (gridBox.x + gridBox.width))).toBeLessThan(2);
-    expect(goalsBox.width).toBeGreaterThan(reportBox.width);
-    expect(Math.abs(goalsBox.y - reportBox.y)).toBeLessThan(2);
+    // The full-width result is a separate phase, rather than a cramped third column.
+    expect(reportBox.y).toBeGreaterThanOrEqual(gridBox.y + gridBox.height - 1);
+    expect(reportBox.width).toBeGreaterThanOrEqual(goalsBox.width - 1);
+    expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
+    const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
+    const railBox = await rail.boundingBox();
+    expect(railBox).not.toBeNull();
+    if (width > 1100) {
+        expect(railBox.x).toBeGreaterThanOrEqual(goalsBox.x + goalsBox.width - 1);
+        expect(Math.abs(goalsBox.x - gridBox.x)).toBeLessThan(20);
+    }
     expect(
         await grid.evaluate(
             (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
         )
-    ).toBe(2);
+    ).toBe(width > 1100 ? 2 : 1);
     await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
     return goalsBox.width;
 };
 
-test("advanced goals stay readable beside an empty or populated report", async ({ page }) => {
+test("advanced goals stay readable before an empty or populated full-width report", async ({
+    page,
+}) => {
     await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     await page.locator(".optimizer-bonus-card").filter({ hasText: "Szansa na krytyk" }).click();
     await page.getByText("Rozmiary drifów", { exact: true }).click();
@@ -107,7 +117,7 @@ test("advanced goals stay readable beside an empty or populated report", async (
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
         if (width === 1800 || width === 1280)
-            await page.screenshot({ path: `../tmp/optimizer-layout-${width}.png`, fullPage: true });
+            await page.screenshot({ path: `../tmp/optimizer-layout-${width}.png` });
     }
 });
 
@@ -140,6 +150,6 @@ test("advisor goals and protection values fit without overlapping recommendation
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
         if (width === 1800 || width === 1280)
-            await page.screenshot({ path: `../tmp/advisor-layout-${width}.png`, fullPage: true });
+            await page.screenshot({ path: `../tmp/advisor-layout-${width}.png` });
     }
 });

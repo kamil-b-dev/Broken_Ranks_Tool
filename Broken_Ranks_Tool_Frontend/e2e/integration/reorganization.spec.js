@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "../fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 
@@ -90,8 +91,7 @@ async function importReorganizationBuild(
     });
     await expect(page.getByText(/Wczytano build z pliku/)).toBeVisible();
     await page.goto(`/optimizer?ui=${layout}`);
-    if (layout === "mobile")
-        await page.getByLabel("Tryb optymalizatora").selectOption("REORGANIZE");
+    if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE");
     else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
     return draft(page);
 }
@@ -372,8 +372,7 @@ for (const layout of ["desktop", "mobile"]) {
         });
         await expect(page.getByText(/Wczytano build z pliku/)).toBeVisible();
         await page.goto(`/optimizer?ui=${layout}`);
-        if (layout === "mobile")
-            await page.getByLabel("Tryb optymalizatora").selectOption("REORGANIZE");
+        if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE");
         else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
         await page.getByRole("button", { name: "Wstaw drif", exact: true }).click();
         await page.getByLabel("Drif z plecaka").selectOption("selected");

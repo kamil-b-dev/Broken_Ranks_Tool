@@ -24,15 +24,17 @@ const OptimizerWorkspace = ({ active = true, settings, onSettingsChange, onBackT
             hidden={!active}
             className={`optimizer-theme w-full flex-1 flex-col gap-4 ${active ? "flex" : "hidden"}`}
         >
-            <OptimizerOverviewBar
-                slots={requestData.slots}
-                lockedSlots={lockedSlots}
-                lockedDrifs={lockedDrifs}
-                onBackToBuilder={onBackToBuilder}
-            />
             <OptimizerPanel
                 optimizerSettings={settings}
                 onOptimizerSettingsChange={onSettingsChange}
+                overview={
+                    <OptimizerOverviewBar
+                        slots={requestData.slots}
+                        lockedSlots={lockedSlots}
+                        lockedDrifs={lockedDrifs}
+                        onBackToBuilder={onBackToBuilder}
+                    />
+                }
             />
         </main>
     );

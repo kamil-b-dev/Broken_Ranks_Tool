@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "./fixtures/test.js";
 import { Buffer } from "node:buffer";
 import { translate } from "../src/shared/i18n/translation.js";
@@ -78,8 +79,7 @@ for (const language of ["pl", "en"]) {
                 await page.goto(`${route}?ui=${layout}`);
                 await expect(page.locator("#workspace-content")).toBeVisible();
                 if (route === "/optimizer") {
-                    if (layout === "mobile")
-                        await page.getByLabel(t("Tryb optymalizatora")).selectOption("REORGANIZE");
+                    if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE", t);
                     else
                         await page
                             .getByRole("button", { name: t("Reorganizacja"), exact: true })

@@ -40,6 +40,7 @@ const OptimizerGoalsColumn = ({
     onClear,
     isOptimizing,
     reorganizationStatus,
+    advisorSection = "all",
 }) => {
     const { t } = useTranslation();
     return (
@@ -59,6 +60,7 @@ const OptimizerGoalsColumn = ({
             </header>
             {settings.mode === "ADVISOR" ? (
                 <AdvisorGoalsPanel
+                    section={advisorSection}
                     stats={stats || {}}
                     gameRules={gameRules}
                     settings={settings}
@@ -105,6 +107,13 @@ const OptimizerGoalsColumn = ({
                             onToggleExpanded={onToggleExpanded}
                             onClear={onClear}
                         />
+                        {priorityCount === 0 && (
+                            <p className="optimizer-flow-empty-goals">
+                                {t(
+                                    "Wybierz bonus z katalogu, aby dodać pierwszy cel. Następnie ustaw jego ważność i wymagania."
+                                )}
+                            </p>
+                        )}
                         <OptimizerPriorityList
                             priorities={priorities}
                             hiddenCount={priorityCount - priorities.length}

@@ -29,14 +29,13 @@ const OptimizerRunAction = ({
                 <div className="optimizer-run-meta">
                     {mode !== "REORGANIZE" && (
                         <span>
-                            <strong className="text-stone-300">{t(priorityCount)}</strong>
-                            {t(" ")}
                             {t(
-                                mode === "REORGANIZE"
-                                    ? "zadanie"
+                                mode === "ADVISOR"
+                                    ? "Cel analizy"
                                     : simple
-                                      ? "obszarów"
-                                      : "priorytetów"
+                                      ? "Profil profesji"
+                                      : "Wybrane cele: {0}",
+                                [priorityCount]
                             )}
                         </span>
                     )}

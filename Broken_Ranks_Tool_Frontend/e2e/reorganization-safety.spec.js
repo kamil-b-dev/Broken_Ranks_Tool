@@ -153,7 +153,11 @@ for (const layout of ["desktop", "mobile"]) {
         ).toBeVisible();
         expect(await draft(page)).toEqual(applied);
         if (layout === "mobile")
-            await expect(page.getByLabel("Tryb optymalizatora")).toHaveValue("REORGANIZE");
+            await expect(
+                page
+                    .getByRole("navigation", { name: "Tryb optymalizatora" })
+                    .getByRole("button", { name: "Reorganizacja", exact: true })
+            ).toHaveAttribute("aria-current", "page");
         else
             await expect(
                 page.getByRole("button", { name: "Reorganizacja", exact: true })

@@ -19,9 +19,14 @@ import {
 import { formatPotentialValue } from "../optimizerDomain";
 
 const TASKS = [
-    ["UPGRADE", "Ulepsz drify"],
-    ["INSERT", "Wstaw drif"],
-    ["RESERVE", "Zwolnij miejsce"],
+    ["UPGRADE", "Ulepsz drify", "↑", "Wskaż posiadany drif i jego docelową wersję."],
+    ["INSERT", "Wstaw drif", "+", "Wybierz kamień z plecaka, który chcesz umieścić w ekwipunku."],
+    [
+        "RESERVE",
+        "Zwolnij miejsce",
+        "◇",
+        "Wskaż przedmiot i wymaganą liczbę wolnych gniazd lub pojemność.",
+    ],
 ];
 
 export default function ReorganizationGoalsPanel({ settings, onChange, disabled = false, result }) {
@@ -99,17 +104,25 @@ export default function ReorganizationGoalsPanel({ settings, onChange, disabled 
                 role="group"
                 aria-label={t("Zadanie reorganizacji")}
             >
-                {TASKS.map(([task, label]) => (
+                {TASKS.map(([task, label, marker]) => (
                     <button
                         key={task}
                         type="button"
                         aria-pressed={options.task === task}
                         onClick={() => update({ task })}
                     >
+                        <span className="reorganization-task-marker" aria-hidden="true">
+                            {marker}
+                        </span>
                         {t(label)}
                     </button>
                 ))}
             </div>
+            {TASKS.some(([task]) => task === options.task) && (
+                <p className="reorganization-task-description">
+                    {t(TASKS.find(([task]) => task === options.task)[3])}
+                </p>
+            )}
             {completed && (
                 <p role="status" className="reorganization-completed">
                     {t("Zastosowano. Wybierz kolejne zadanie lub kamienie.")}

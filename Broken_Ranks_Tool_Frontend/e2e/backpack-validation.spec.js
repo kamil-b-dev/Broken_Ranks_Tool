@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
@@ -292,7 +293,7 @@ const configureOptimizer = async (page, layout) => {
     );
     await page.goto(`/optimizer?ui=${layout}`);
     if (layout === "mobile") {
-        await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+        await selectOptimizerMode(page, "ADVANCED");
         await page.getByText("Opcje i warianty", { exact: true }).click();
     } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     await page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true }).check();
@@ -388,7 +389,7 @@ test("mobile rejects a result changing a locked drif and keeps the backpack afte
     await expect(page.getByText(/narusza blokadę drifa/)).toBeVisible();
     expect(await draft(page)).toEqual(before);
     await page.reload();
-    await expect(page.getByLabel("Tryb optymalizatora")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Tryb optymalizatora" })).toBeVisible();
     expect(await draft(page)).toEqual(before);
 });
 

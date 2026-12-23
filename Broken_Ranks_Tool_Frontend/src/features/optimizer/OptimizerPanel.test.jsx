@@ -108,6 +108,36 @@ describe("OptimizerPanel", () => {
         expect(equipment.toggleDrifLock).not.toHaveBeenCalled();
     });
 
+    it("navigates between configuration and full-width results without discarding goals", async () => {
+        const user = userEvent.setup();
+        const onSettingsChange = vi.fn();
+        renderPanel(onSettingsChange);
+        await user.click(await screen.findByText("Szansa na krytyk"));
+        const navigation = screen.getByRole("navigation", { name: "Sekcje optymalizatora" });
+        await user.click(within(navigation).getByRole("button", { name: "Blokady" }));
+        const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (0)" });
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        await user.click(within(navigation).getByRole("button", { name: "Bonusy" }));
+        expect(
+            screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
+        ).toHaveFocus();
+        await user.click(within(navigation).getByRole("button", { name: "Raport" }));
+        expect(screen.getByRole("heading", { name: "Wynik i archiwum" })).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: /Wróć do ustawień zadania/ }));
+        expect(
+            screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
+        ).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: /Przejdź do wyniku/ }));
+        expect(screen.getByRole("heading", { name: "Wynik i archiwum" })).toHaveFocus();
+        expect(screen.getByRole("button", { name: /Uruchom optymalizację/i })).toBeEnabled();
+        await user.click(disclosure);
+        await user.click(screen.getByRole("button", { name: "Doradca", exact: true }));
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(onSettingsChange).toHaveBeenCalled();
+    });
+
     it("restores priorities and optimizer settings from the browser draft", async () => {
         writeOptimizerDraft(
             createOptimizerConfigPayload(

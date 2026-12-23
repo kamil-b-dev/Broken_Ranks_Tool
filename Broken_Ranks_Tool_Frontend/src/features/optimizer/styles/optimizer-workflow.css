@@ -1,0 +1,596 @@
+/* Task-specific workshop. All values and state are supplied by the existing model. */
+.optimizer-workflow-intro {
+    min-width: 0;
+    padding: 1.15rem;
+    color: #e8dfd1;
+    background:
+        linear-gradient(110deg, #292018dd, #11100ef5),
+        url("../../../assets/dark-forged-metal-texture.webp") center / 28rem;
+    border-block-end: 1px solid #795434;
+}
+.optimizer-workflow-intro-caption {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 0.85rem;
+}
+.optimizer-workflow-kicker {
+    color: #c89851;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    font-size: 0.73rem;
+}
+.optimizer-workflow-intro h2 {
+    color: #f3e7d3;
+    font: 600 clamp(1.25rem, 2.2vw, 1.95rem)/1.15 var(--display-font, Georgia);
+}
+.optimizer-workflow-intro-caption p,
+.optimizer-workflow-current-copy {
+    font: 0.86rem/1.5 var(--ui-font);
+    color: #cbbba8;
+}
+.optimizer-workflow-current-copy {
+    display: none;
+}
+.optimizer-workflow-intro .optimizer-mode-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    gap: 0.65rem;
+    background: transparent;
+    border: 0;
+}
+.optimizer-workflow-intro .optimizer-mode-window {
+    min-height: 7rem;
+    padding: 0.9rem 0.9rem 0.85rem;
+    gap: 0.5rem;
+    border: 1px solid #634a30;
+    background: linear-gradient(110deg, #241c16, #090909);
+    position: relative;
+}
+.optimizer-workflow-intro .optimizer-mode-window:has(button[aria-current]) {
+    border-color: #dfab65;
+    background: linear-gradient(115deg, #57361f, #19110c 78%);
+    box-shadow:
+        inset 3px 0 #e4b574,
+        inset 0 1px #e4b57433;
+}
+.optimizer-workflow-intro .optimizer-mode-choice-button {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: #f1e0c3;
+    text-align: left;
+}
+.optimizer-workflow-intro .optimizer-mode-choice-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+.optimizer-workflow-intro .optimizer-choice-marker {
+    width: 2rem;
+    height: 2rem;
+    background: #100d0b;
+    border: 1px solid #9a6f3d;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font: 700 1.2rem/1 var(--ui-font);
+    color: #e9c58f;
+}
+.optimizer-workflow-intro .optimizer-mode-window strong {
+    font-size: 1.02rem;
+    color: #f0dfc2;
+}
+.optimizer-workflow-intro .optimizer-mode-window small {
+    color: #d3c3af;
+    font-size: 0.83rem;
+    line-height: 1.45;
+}
+.optimizer-console .optimizer-flow-grid {
+    display: grid;
+    min-height: 0;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.31fr);
+    gap: 0.9rem;
+    padding: 0.9rem;
+}
+.optimizer-flow-configuration,
+.optimizer-flow-rail,
+.optimizer-flow-result {
+    min-width: 0;
+}
+.optimizer-flow-configuration {
+    display: grid;
+    gap: 0.7rem;
+}
+.optimizer-phase-heading {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0.8rem 0.9rem;
+    background: linear-gradient(110deg, #2d2117, #14110f);
+    border: 1px solid #755437;
+    border-left: 3px solid #c38d51;
+}
+.optimizer-phase-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-width: 2.2rem;
+    min-height: 2.2rem;
+    border: 1px solid #ad7944;
+    background: #100d0b;
+    color: #e7be80;
+    font: 700 0.88rem var(--ui-font);
+}
+.optimizer-phase-heading > div {
+    flex: 1 1 11rem;
+    min-width: 0;
+}
+.optimizer-phase-heading h2 {
+    font: 700 1.02rem/1.3 var(--ui-font);
+    color: #eed2a0;
+    scroll-margin-top: 1.5rem;
+}
+.optimizer-phase-heading p {
+    color: #cbbba8;
+    margin-top: 0.25rem;
+    font: 0.85rem/1.4 var(--ui-font);
+}
+.optimizer-flow-configuration .optimizer-workspace-column,
+.optimizer-flow-result .optimizer-workspace-column {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: 1px solid #634a30;
+    overflow: visible;
+}
+.optimizer-flow-configuration .optimizer-goals-workspace {
+    min-height: 25rem;
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.5fr);
+}
+.optimizer-flow-configuration .optimizer-bonus-list {
+    max-height: 30rem;
+    overflow-y: auto;
+}
+.optimizer-flow-configuration .optimizer-priority-list {
+    overflow: visible;
+}
+.optimizer-flow-configuration .optimizer-column-heading {
+    min-height: 0;
+    padding: 0.65rem 0.85rem;
+}
+.optimizer-flow-configuration .optimizer-settings-strip {
+    margin: 0;
+    padding: 0.6rem;
+}
+.optimizer-flow-configuration .optimizer-settings-options,
+.optimizer-flow-configuration .optimizer-settings-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.optimizer-flow-configuration .optimizer-settings-mode-choice {
+    flex: 1 1 11rem;
+}
+.optimizer-flow-configuration .optimizer-locks-disclosure,
+.optimizer-flow-disclosure {
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    padding: 0.75rem;
+    border: 1px solid #8a643b;
+    border-radius: 0;
+    color: #edd0a0;
+    background: linear-gradient(110deg, #322416, #100e0b);
+    font: 650 0.86rem var(--ui-font);
+}
+.optimizer-flow-configuration .optimizer-locks-region {
+    display: block;
+}
+.optimizer-flow-configuration .optimizer-locks-region[hidden] {
+    display: none;
+}
+.optimizer-flow-configuration .optimizer-lock-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.45rem;
+    align-items: start;
+    overflow: visible;
+}
+.optimizer-flow-configuration .optimizer-lock-list[hidden] {
+    display: none;
+}
+.optimizer-flow-configuration .optimizer-lock-list .advisor-exclusions {
+    grid-column: 1 / -1;
+}
+.optimizer-flow-advisor-changes {
+    border: 1px solid #634a30;
+    min-width: 0;
+}
+.optimizer-flow-advisor-changes > h3 {
+    padding: 0.65rem 0.85rem;
+    color: #e9c188;
+    border-bottom: 1px solid #634a30;
+    font-weight: 650;
+}
+.optimizer-flow-rail {
+    position: sticky;
+    top: 0.75rem;
+    display: grid;
+    gap: 0.8rem;
+}
+.optimizer-flow-rail .optimizer-overview {
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    border: 1px solid #755437;
+}
+.optimizer-flow-rail .optimizer-overview-title {
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid #755437;
+}
+.optimizer-flow-rail .optimizer-overview dl {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.optimizer-flow-rail .optimizer-overview dl > div {
+    min-width: 0;
+    padding: 0.75rem 0.65rem;
+}
+.optimizer-flow-rail .optimizer-overview-locks {
+    grid-column: 1 / -1;
+}
+.optimizer-flow-rail .optimizer-overview-locks dd {
+    flex-wrap: wrap;
+    white-space: normal;
+}
+.optimizer-flow-rail .optimizer-back-action {
+    min-width: 0;
+}
+.optimizer-flow-run-card {
+    border: 1px solid #755437;
+    background: #15110e;
+    padding: 0.65rem;
+}
+.optimizer-flow-run-card .optimizer-phase-heading {
+    margin: -0.65rem -0.65rem 0.65rem;
+    padding: 0.65rem;
+}
+.optimizer-flow-run-copy {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.5rem 0.25rem;
+    color: #e8d6b7;
+}
+.optimizer-flow-run-card .optimizer-run-bar {
+    position: static;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    background: none;
+}
+.optimizer-flow-run-card .optimizer-run-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.optimizer-flow-run-card .optimizer-run-meta {
+    display: flex;
+    flex-wrap: wrap;
+    order: 0;
+}
+.optimizer-flow-run-card .optimizer-run-panel {
+    padding: 0.4rem 0;
+    min-width: 0;
+}
+.optimizer-flow-run-card .optimizer-run-action,
+.optimizer-flow-run-card .optimizer-apply-variant {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+}
+.optimizer-flow-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #8a643b;
+    border-radius: 0;
+    background: #20170d;
+    color: #e9c58f;
+    font: 650 0.85rem var(--ui-font);
+}
+.optimizer-flow-run-card > .optimizer-flow-jump {
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+.optimizer-flow-result {
+    padding: 0.9rem;
+    border-top: 1px solid #795434;
+}
+.optimizer-flow-result .optimizer-report-scroll {
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.7rem;
+    align-items: start;
+}
+.optimizer-flow-result .optimizer-report-scroll > * {
+    min-width: 0;
+}
+.optimizer-flow-result
+    .optimizer-report-scroll
+    > :not(.optimizer-goals-section):not(.optimizer-variants-section) {
+    grid-column: 1 / -1;
+}
+.optimizer-flow-result .optimizer-report-view {
+    overflow: visible;
+}
+.optimizer-flow-result .optimizer-report-view-switch {
+    max-width: 36rem;
+}
+@media (max-width: 1100px) {
+    .optimizer-console .optimizer-flow-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .optimizer-flow-rail {
+        position: static;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .optimizer-flow-result .optimizer-report-scroll {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 760px) {
+    .optimizer-flow-rail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .optimizer-flow-configuration .optimizer-goals-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .optimizer-workflow-intro .optimizer-mode-window {
+        padding: 0.55rem;
+        min-height: 0;
+    }
+    .optimizer-workflow-intro .optimizer-mode-window small {
+        display: none;
+    }
+    .optimizer-workflow-intro .optimizer-mode-choice-button {
+        gap: 0.25rem;
+        flex-direction: column;
+    }
+    .optimizer-workflow-intro .optimizer-mode-window strong {
+        font-size: 0.78rem;
+    }
+    .optimizer-workflow-current-copy {
+        display: block;
+        margin-top: 0.6rem;
+    }
+}
+/* Mobile: quick links reveal optional controls inline rather than switching tabs. */
+.mobile-app .mobile-optimizer .optimizer-workflow-intro {
+    padding: 0.75rem;
+    border: 1px solid #795434;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro-caption {
+    margin-bottom: 0.65rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-window {
+    padding: 0.45rem 0.2rem;
+    min-height: 3.75rem;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-choice-button {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-choice-marker {
+    height: 1.6rem;
+    width: 1.6rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-window strong {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-align: center;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-window small {
+    display: none;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-current-copy {
+    display: block;
+    margin-top: 0.5rem;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    padding: 0.4rem;
+    border: 1px solid #634a30;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-shortcuts button {
+    border-radius: 0;
+    flex: 1 1 5rem;
+    padding: 0.4rem;
+    min-height: 44px;
+    font-size: 0.78rem;
+}
+.mobile-app .mobile-optimizer .mobile-optimizer-configuration {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+}
+.mobile-app .mobile-optimizer .optimizer-settings-strip {
+    border: 1px solid #634a30;
+    padding: 0.5rem;
+    margin: 0;
+}
+.mobile-app .mobile-optimizer .optimizer-settings-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.3rem;
+}
+.mobile-app .mobile-optimizer .optimizer-settings-mode-choice {
+    min-width: 0;
+    padding: 0.35rem;
+    border: 1px solid #634a30;
+}
+.mobile-app .mobile-optimizer .optimizer-settings-mode-choice small {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+.mobile-app .mobile-optimizer .optimizer-phase-heading {
+    padding: 0.6rem;
+    gap: 0.5rem;
+}
+.mobile-app .mobile-optimizer .optimizer-phase-heading h2 {
+    font-size: 1rem;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-disclosure {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.mobile-app .mobile-optimizer .mobile-optimizer-inline-section,
+.mobile-app .mobile-optimizer .mobile-optimizer-flow-result {
+    display: grid;
+    gap: 0.7rem;
+    min-width: 0;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-mobile-run-label {
+    color: #e5b977;
+    font-weight: 650;
+    font-size: 0.78rem;
+    margin: 0;
+}
+/* The run control is primary, not a narrow cell beside technical metadata. */
+.optimizer-flow-rail .optimizer-flow-run-card .optimizer-run-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+}
+.optimizer-flow-rail .optimizer-flow-run-card .optimizer-run-meta {
+    justify-content: flex-start;
+    font-size: 0.75rem;
+}
+.optimizer-flow-rail .optimizer-flow-run-card .optimizer-run-action {
+    width: 100%;
+    min-width: 0;
+    letter-spacing: 0.07em;
+    padding-inline: 0.6rem;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+.optimizer-flow-configuration .advisor-goal-card {
+    font-size: 0.86rem;
+}
+.optimizer-flow-configuration .advisor-goal-card select,
+.optimizer-flow-configuration .simple-profile-panel select {
+    min-height: 40px;
+    font-size: 0.85rem;
+}
+@media (min-width: 1251px) {
+    .optimizer-flow-configuration .advisor-goals-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 0.5rem;
+        align-items: start;
+    }
+    .optimizer-flow-configuration .advisor-goals-panel > .advisor-goal-card {
+        margin-bottom: 0;
+    }
+    .optimizer-flow-configuration
+        .advisor-goals-panel
+        > .advisor-goal-card:has(.advisor-modifier-list),
+    .optimizer-flow-configuration .advisor-goals-panel > .advisor-search-limits {
+        grid-column: 1 / -1;
+    }
+}
+/* On a phone the user's actual inputs should begin on the first screen. */
+.mobile-app .mobile-optimizer .optimizer-workflow-intro-caption {
+    margin-bottom: 0.35rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro-caption > .optimizer-workflow-kicker,
+.mobile-app .mobile-optimizer .optimizer-workflow-intro-caption > p {
+    display: none;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro-caption h2 {
+    font-size: 1rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-window {
+    min-height: 44px;
+    padding-block: 0.25rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-choice-marker {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.9rem;
+}
+.mobile-app .mobile-optimizer .optimizer-workflow-current-copy {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-shortcuts {
+    margin-block: 0.45rem;
+    padding: 0.25rem;
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dl > div {
+    padding: 0.3rem 0.45rem;
+}
+.mobile-app .mobile-optimizer .mobile-optimizer-actions {
+    gap: 0.35rem;
+    padding-block: 0.4rem;
+}
+.mobile-app .mobile-optimizer .optimizer-flow-mobile-run-label {
+    display: none;
+}
+.optimizer-flow-configuration .optimizer-flow-empty-goals {
+    margin: 0.75rem;
+    padding: 1.1rem;
+    color: #d3c3af;
+    background: #1c1510;
+    border: 1px dashed #8a643b;
+    font: 0.86rem/1.5 var(--ui-font);
+}
+.optimizer-flow-configuration .reorganization-tasks button,
+.mobile-app .mobile-optimizer .reorganization-tasks button {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    border-radius: 0;
+}
+.reorganization-task-marker {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: #e5bc7e;
+    border: 1px solid #8a643b;
+    background: #100d0b;
+    font-weight: 700;
+}
+.reorganization-task-description {
+    color: #cbbba8;
+    font: 0.86rem/1.5 var(--ui-font);
+    margin-top: -0.5rem;
+}
+.optimizer-flow-result-ready {
+    margin-top: 0.5rem;
+    color: #b6d59b;
+    font: 0.85rem/1.4 var(--ui-font);
+}
