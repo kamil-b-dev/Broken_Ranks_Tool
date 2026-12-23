@@ -62,6 +62,7 @@ export const isValidProgressionProgress = (value) =>
     value?.version === 1 &&
     typeof value.inputKey === "string" &&
     value.inputKey.length <= 500_000 &&
+    typeof value.planKey === "string" &&
     /^[a-f0-9]{64}$/.test(value.planKey) &&
     Number.isInteger(value.playerLevel) &&
     value.playerLevel >= 1 &&
