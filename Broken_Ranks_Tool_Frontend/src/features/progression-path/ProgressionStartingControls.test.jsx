@@ -93,3 +93,17 @@ it("imports a starting build and ignores an older file read after the user chang
     expect(screen.getByRole("alert")).toHaveTextContent("Niepoprawny plik");
     expect(project().startingPoint.name).toBe("start.json");
 });
+
+it("allows explicit level entry for a starting file without character allocation", async () => {
+    const { container } = render(<Harness />);
+    parseBuildFile.mockResolvedValueOnce({ ...payload.build, characterConfig: null });
+    await act(async () =>
+        fireEvent.change(container.querySelector('input[type="file"]'), {
+            target: { files: [{ name: "unknown.json" }] },
+        })
+    );
+    expect(project().startingPoint.characterLevel).toBeNull();
+    fireEvent.change(screen.getByLabelText("Poziom początkowy"), { target: { value: "65" } });
+    expect(project().startingPoint.characterLevel).toBe(65);
+    expect(project().startingPoint.payload.build.characterConfig).toBeNull();
+});

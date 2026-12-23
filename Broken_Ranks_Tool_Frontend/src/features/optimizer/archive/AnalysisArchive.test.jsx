@@ -116,3 +116,32 @@ it("filters by mode, shows no-result and opens and closes archive previews", () 
     expect(screen.getByRole("button", { name: /Doradca/ })).toBeVisible();
     expect(readAnalysisArchive()).toEqual(records);
 });
+
+it("restores an analysis from a chosen file and exports the archive", async () => {
+    const record = { id: "old", savedAt: "2026-11-16", document };
+    render(<AnalysisArchive document={null} />);
+    const file = { size: 200, text: async () => JSON.stringify(record) };
+    fireEvent.click(screen.getByRole("button", { name: "Wczytaj analizy" }));
+    fireEvent.change(screen.getByLabelText("Plik analiz"), { target: { files: [file] } });
+    const restored = await screen.findByRole("button", { name: /Doradca/ });
+    expect(readAnalysisArchive()).toEqual([record]);
+    fireEvent.click(restored);
+    expect(screen.getByText("Pierwszy")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Pobierz całe archiwum analiz"));
+    expect(downloadBuildText).toHaveBeenCalledWith(
+        JSON.stringify({ version: 1, entries: [record] }),
+        "broken-ranks-analysis-archive.json"
+    );
+});
+
+it("reports a failed export if storage becomes damaged after rendering", async () => {
+    localStorage.setItem(
+        ANALYSIS_ARCHIVE_KEY,
+        JSON.stringify({ version: 1, entries: [{ id: "old", savedAt: "2026-11-16", document }] })
+    );
+    render(<AnalysisArchive document={null} />);
+    localStorage.setItem(ANALYSIS_ARCHIVE_KEY, "{broken");
+    fireEvent.click(screen.getByText("Pobierz całe archiwum analiz"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("uszkodzone");
+    expect(localStorage.getItem(ANALYSIS_ARCHIVE_KEY)).toBe("{broken");
+});

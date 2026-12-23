@@ -379,6 +379,10 @@ it("keeps the target and starting point visible and discloses optional settings 
     await user.selectOptions(goal, "current");
     await user.selectOptions(start, "current");
     expect(snapshot).toHaveBeenCalledTimes(2);
+    const startingLevel = screen.getByLabelText("Poziom początkowy");
+    expect(startingLevel).toHaveValue(null);
+    await user.type(startingLevel, "1");
+    expect(startingLevel).toHaveValue(1);
     expect(screen.getByRole("button", { name: "Zaplanuj ścieżkę" })).toBeEnabled();
     await user.click(advanced);
     expect(advanced.closest("details")).toHaveAttribute("open");
@@ -392,5 +396,5 @@ it("keeps the target and starting point visible and discloses optional settings 
     const heading = await screen.findByRole("heading", { name: "Brak pełnej ścieżki" });
     expect(heading).toHaveFocus();
     expect(apiClient.post.mock.calls[0][1].balanceStats).toBe(true);
-    expect(apiClient.post.mock.calls[0][1].startingPoint).toBeDefined();
+    expect(apiClient.post.mock.calls[0][1].startingPoint.characterLevel).toBe(1);
 });

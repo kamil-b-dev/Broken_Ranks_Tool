@@ -35,6 +35,26 @@ describe("progression starting point and required items", () => {
         parsed.startingPoint.characterLevel = 81;
         expect(progressionInputKey(parsed)).not.toBe(key);
     });
+    it("requires an explicit level for a starting payload lacking allocation and retains its exact stats", () => {
+        const payload = build(80);
+        payload.build.characterConfig = null;
+        const startingPoint = stageFromPayload(payload, data, "start");
+        expect(startingPoint.characterLevel).toBeNull();
+        const value = {
+            ...newProject(),
+            target: stageFromPayload(build(140), data),
+            startingPoint,
+        };
+        expect(parseProject(projectPayload(value), data).startingPoint.characterLevel).toBeNull();
+        expect(() => planningRequest(value, data)).toThrow("Podaj poziom początkowy");
+        startingPoint.characterLevel = 65;
+        const request = planningRequest(value, data);
+        expect(request.startingPoint.characterLevel).toBe(65);
+        expect(request.startingPoint.equipment.characterStats).toEqual(
+            payload.build.requestData.characterStats
+        );
+        expect(payload.build.characterConfig).toBeNull();
+    });
     it("rejects a starting level beyond the target and duplicate required slot/level pairs", () => {
         const value = {
             ...newProject(),

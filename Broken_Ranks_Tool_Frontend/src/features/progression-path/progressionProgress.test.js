@@ -62,6 +62,11 @@ describe("progression checkpoints", () => {
         b.stages[0].stage.id = "other";
         b.executionTimeSeconds = 123;
         expect(await progressionPlanKey(a)).toBe(await progressionPlanKey(b));
+        b.stages[0].ownedItemStars = {};
+        expect(await progressionPlanKey(a)).toBe(await progressionPlanKey(b));
+        b.stages[0].ownedItemStars = { helmet: 1 };
+        expect(await progressionPlanKey(a)).not.toBe(await progressionPlanKey(b));
+        b.stages[0].ownedItemStars = {};
         b.stages[0].stage.equipment.slots.helmet.itemId = 2;
         expect(await progressionPlanKey(a)).not.toBe(await progressionPlanKey(b));
         b.stages[0].stage.equipment.slots.helmet.itemId = 1;

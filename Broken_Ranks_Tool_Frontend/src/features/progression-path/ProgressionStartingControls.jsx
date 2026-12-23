@@ -56,7 +56,8 @@ export default function ProgressionStartingControls({
                     <option value="none">{t("Od poziomu 1")}</option>
                     {project.startingPoint && (
                         <option value="selected" hidden>
-                            {project.startingPoint.name} · {project.startingPoint.characterLevel}
+                            {project.startingPoint.name} ·{" "}
+                            {project.startingPoint.characterLevel ?? "?"}
                         </option>
                     )}
                     <option value="current" disabled={!createSnapshot}>
@@ -70,6 +71,33 @@ export default function ProgressionStartingControls({
                     <option value="file">{t("Wczytaj z pliku…")}</option>
                 </select>
             </label>
+            {project.startingPoint && !project.startingPoint.payload.build.characterConfig && (
+                <label>
+                    {t("Poziom początkowy")}
+                    <input
+                        type="number"
+                        min="1"
+                        max={project.target?.characterLevel ?? 140}
+                        step="1"
+                        value={project.startingPoint.characterLevel ?? ""}
+                        onChange={(event) => {
+                            const value = event.target.valueAsNumber;
+                            update((previous) => ({
+                                ...previous,
+                                startingPoint: {
+                                    ...previous.startingPoint,
+                                    characterLevel:
+                                        Number.isInteger(value) &&
+                                        value >= 1 &&
+                                        value <= (previous.target?.characterLevel ?? 140)
+                                            ? value
+                                            : null,
+                                },
+                            }));
+                        }}
+                    />
+                </label>
+            )}
             <input
                 ref={input}
                 type="file"

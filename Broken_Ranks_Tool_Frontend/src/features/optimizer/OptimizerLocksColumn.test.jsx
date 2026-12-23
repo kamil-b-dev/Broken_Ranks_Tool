@@ -27,6 +27,8 @@ describe("OptimizerLocksColumn", () => {
         expect(
             screen.queryByRole("button", { name: "Przedmioty", exact: true })
         ).not.toBeInTheDocument();
+        expect(screen.getByTitle("Zablokuj cały slot")).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByTitle("Zablokuj drif")).toHaveAttribute("aria-pressed", "false");
         await user.click(screen.getByTitle("Zablokuj cały slot"));
         await user.click(screen.getByTitle("Zablokuj drif"));
 
@@ -37,7 +39,8 @@ describe("OptimizerLocksColumn", () => {
     it("prevents changing a drif locked by its whole slot", () => {
         render(<OptimizerLocksColumn {...props} lockedSlots={["helmet"]} />);
 
-        expect(screen.getByTitle("Odblokuj slot")).toBeInTheDocument();
+        expect(screen.getByTitle("Odblokuj slot")).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByTitle("Odblokuj drif")).toHaveAttribute("aria-pressed", "true");
         expect(screen.getByTitle("Odblokuj drif")).toBeDisabled();
     });
 });

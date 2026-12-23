@@ -25,3 +25,6 @@ biblioteki w innej karcie po otwarciu podglądu unieważnia ten podgląd; użytk
 musi ponownie wczytać kopię i sprawdzić konflikty. Brak miejsca lub uszkodzona
 biblioteka pozostawiają poprzedni zapis bez zmian. Import nie zmienia aktywnego
 kreatora. Pojedyncze pliki buildu i wersja lokalnego magazynu pozostają bez zmian.
+
+Kopia biblioteki nie obejmuje archiwum analiz optymalizatora. W archiwum użyj
+„Pobierz całe archiwum analiz”, a po przeniesieniu danych „Wczytaj analizy”.
