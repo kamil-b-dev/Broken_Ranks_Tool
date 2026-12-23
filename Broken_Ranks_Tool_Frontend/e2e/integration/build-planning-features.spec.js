@@ -76,7 +76,7 @@ const openTools = async (page) => {
     return tools;
 };
 
-test("previews changes, preserves saved versions and metadata, recalculates, exports PNG and shares read-only", async ({
+test("preserves saved versions and metadata, recalculates, exports PNG and shares read-only", async ({
     page,
 }, testInfo) => {
     await page.goto("/builder?ui=desktop");
@@ -84,15 +84,7 @@ test("previews changes, preserves saved versions and metadata, recalculates, exp
     const original = payload("Htagan", 90);
     await importPayload(page, original);
     await expect(page.locator(".equipment-requirements")).toContainText("wymagany poziom 100");
-    const before = await draft(page);
-    const preview = page.locator(".item-preview");
-    await preview.locator("summary").click();
-    await preview
-        .getByRole("combobox", { name: "Przedmiot do porównania", exact: true })
-        .selectOption(String(item("Miłość Morany").id));
-    await preview.getByRole("button", { name: "Sprawdź zmianę", exact: true }).click();
-    await expect(preview.locator("dl")).toBeVisible();
-    expect(await draft(page)).toEqual(before);
+    await expect(page.locator(".item-preview")).toHaveCount(0);
     await page.getByRole("button", { name: "Zapisz lokalnie", exact: true }).click();
     await page.getByRole("link", { name: /Buildy lokalne/ }).click();
     let tools = await openTools(page);

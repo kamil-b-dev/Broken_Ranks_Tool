@@ -8,7 +8,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 ### Interfejs i wygoda obsługi
 
 - Przebudowano stronę startową oraz nawigację na komputerze i telefonie. Najważniejsze zadania są łatwiejsze do odnalezienia.
-- Uporządkowano kreator ekwipunku: wyszukiwanie i filtrowanie w katalogu, szybszy dostęp do aktywnego slotu i podsumowania buildu. Usunięto dodatkowy przycisk wyszukiwania i porównania w edytorze desktopowym; zwykły wybór przedmiotu, katalog i oddzielny podgląd wymiany pozostają dostępne.
+- Uporządkowano kreator ekwipunku: wyszukiwanie i filtrowanie w katalogu, szybszy dostęp do aktywnego slotu i podsumowania buildu. Usunięto dodatkowy przycisk wyszukiwania i porównania w edytorze desktopowym; usunięto również oddzielny podgląd wymiany na komputerze i telefonie. Zwykły wybór przedmiotu i katalog pozostają dostępne.
 - Wyniki statystyk mają subtelne linie nad i pod każdym wierszem, w kolorach kategorii.
 - Przebudowano warsztat drifów wokół trzech zadań: **Od zera**, **Doradca** i **Reorganizacja**. Na komputerze cele, ustawienia i wynik można porównywać obok siebie; na telefonie konfiguracja i raport mają czytelne osobne widoki.
 - Wyróżniono priorytety, wartości docelowe i osiągnięte wyniki, ograniczono powtarzające się opisy i mało istotne informacje. Blokady i zaawansowane ustawienia pozostają dostępne.

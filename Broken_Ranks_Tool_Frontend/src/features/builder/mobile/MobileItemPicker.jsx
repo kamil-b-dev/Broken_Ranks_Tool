@@ -1,6 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import ItemReplacementPreview from "../preview/ItemReplacementPreview";
 import "../styles/item-picker.css";
 
 const PAGE_SIZE = 40;
@@ -13,7 +12,6 @@ export default function MobileItemPicker({
     openerRef,
     backpackContent,
     currentItem,
-    previewContext,
 }) {
     const { t } = useTranslation();
 
@@ -161,14 +159,6 @@ export default function MobileItemPicker({
                             </div>
                         ))}
                     </dl>
-                    {previewContext && (
-                        <ItemReplacementPreview
-                            key={selected.id}
-                            {...previewContext}
-                            items={items}
-                            fixedItem={selected}
-                        />
-                    )}
                     {currentItem && (
                         <p className="picker-current">
                             {t("Wybór przedmiotu resetuje gwiazdki, orby i drify w tym slocie.")}

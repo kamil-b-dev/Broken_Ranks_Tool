@@ -133,19 +133,6 @@ dialog.mobile-item-picker::backdrop {
     width: 100%;
     margin-top: 0.9rem;
 }
-.mobile-item-picker .mobile-picker-detail .item-preview {
-    margin-block: 1rem;
-    padding: 0.75rem;
-    border-block: 1px solid #74532e;
-}
-.mobile-item-picker .item-preview h4 {
-    color: #eed3a1;
-    font-weight: 650;
-}
-.mobile-item-picker .item-preview p {
-    padding-block: 0.35rem;
-    color: #c7b9a2;
-}
 .mobile-app
     .mobile-item-picker
     :is(.mobile-picker-results button, .mobile-picker-pagination button, button, input, select) {

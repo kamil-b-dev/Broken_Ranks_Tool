@@ -2,10 +2,6 @@
 
 ## Kreator
 
-- **Podgląd wymiany przedmiotu** w edytorze slotu przelicza obecny zestaw i jego
-  odłączoną kopię z zamiennikiem. Nie zakłada zamiennika. Nowy przedmiot ma 1★,
-  a jego wbudowane drify poziom 1. Zachowanie dotychczasowych kamieni wymaga
-  poprawnego osadzenia; można je wyłączyć przed porównaniem.
 - **Profesja do sprawdzenia wymagań** ostrzega o poziomie i ograniczeniu profesji.
   Automatyczny wybór korzysta z jednoznacznej profesji broni. Ostrzeżenia nie
   blokują planowania przyszłego wyposażenia.

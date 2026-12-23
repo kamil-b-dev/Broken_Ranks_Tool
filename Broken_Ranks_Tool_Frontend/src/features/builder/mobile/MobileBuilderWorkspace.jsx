@@ -20,7 +20,6 @@ import "../backpack/backpack.css";
 import EquipmentRemovalActions from "../backpack/EquipmentRemovalActions";
 import HelpButton from "../../help/HelpButton";
 import EquipmentRequirements from "../preview/EquipmentRequirements";
-import ItemReplacementPreview from "../preview/ItemReplacementPreview";
 import SynergeticEditor from "../synergetics/SynergeticEditor";
 
 export default function MobileBuilderWorkspace() {
@@ -130,14 +129,6 @@ export default function MobileBuilderWorkspace() {
                             </button>
                         )}
                     </nav>
-                    <ItemReplacementPreview
-                        key={route.slot.key}
-                        slotKey={route.slot.key}
-                        items={model.itemsBySlot[route.slot.key] || []}
-                        data={data}
-                        gameRules={gameRules}
-                        requestData={requestData}
-                    />
                 </>
             ) : (
                 <>

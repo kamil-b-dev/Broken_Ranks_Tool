@@ -43,6 +43,7 @@ test("desktop keeps direct equipment selection and catalog search without a dupl
     const directSelect = page.getByLabel("Wybierz przedmiot dla slotu Hełm");
     await expect(directSelect).toBeVisible();
     await expect(page.getByRole("button", { name: "Szukaj i porównaj przedmioty" })).toHaveCount(0);
+    await expect(page.locator(".item-preview")).toHaveCount(0);
     await directSelect.selectOption("1");
     await page.getByLabel("Wyszukaj przedmioty").fill("Hełm lepszy");
     await expect(
@@ -86,6 +87,7 @@ test.describe("mobile slot navigation", () => {
         await expect(
             page.getByRole("heading", { name: "Hełm", exact: true, level: 1 })
         ).toBeVisible();
+        await expect(page.locator(".item-preview")).toHaveCount(0);
         const next = page.getByRole("button", { name: /Następny slot/ });
         await next.tap();
         await expect(page).not.toHaveURL(/slot=helmet/);

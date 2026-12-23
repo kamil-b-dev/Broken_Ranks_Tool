@@ -1,6 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import GearSlot from "./GearSlot";
-import ItemReplacementPreview from "../preview/ItemReplacementPreview";
 import SynergeticEditor from "../synergetics/SynergeticEditor";
 
 /** Edits the slot currently selected in the equipment overview. */
@@ -53,14 +52,6 @@ const SelectedSlotEditor = ({
                     </div>
                 ))}
             </div>
-            <ItemReplacementPreview
-                key={model.activeSlot.key}
-                slotKey={model.activeSlot.key}
-                items={model.itemsBySlot[model.activeSlot.key] || []}
-                data={data}
-                gameRules={gameRules}
-                requestData={requestData}
-            />
         </section>
     );
 };
