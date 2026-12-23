@@ -68,6 +68,17 @@ describe("project checkpoint export and import", () => {
             )
         ).toThrow();
     });
+    it("rejects a non-string plan key, including a one-element array", () => {
+        expect(() =>
+            parseProjectBackup(
+                {
+                    ...projectPayload(project),
+                    progress: { ...progress, planKey: [progress.planKey] },
+                },
+                data
+            )
+        ).toThrow();
+    });
     it("preserves previous bytes before explicitly saving imported data", () => {
         const old = JSON.stringify({ ...progress, playerLevel: 9 });
         const storage = memoryStorage([[PROGRESSION_PROGRESS_KEY, old]]);
