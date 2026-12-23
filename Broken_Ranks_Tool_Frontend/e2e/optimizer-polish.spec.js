@@ -3,6 +3,7 @@ import {
     optimizerBuild,
     optimizerCatalog,
 } from "../src/test/fixtures/equipment/optimizerScenario.js";
+import { SLOTS } from "../src/shared/domain/equipment/equipmentSlots.js";
 
 const bonusKeys = [
     "CRITICAL_CHANCE",
@@ -22,6 +23,28 @@ const bonusKeys = [
 ];
 
 const priorities = bonusKeys.map((key, index) => ({ key, weight: 30 - index, min: 0, max: 6 }));
+const fullBuild = {
+    ...optimizerBuild,
+    requestData: {
+        ...optimizerBuild.requestData,
+        slots: Object.fromEntries(
+            SLOTS.map((slot, index) => [
+                slot.key,
+                optimizerBuild.requestData.slots[slot.key] ?? {
+                    itemId: catalogItem(index),
+                    itemStars: 9,
+                    drifIds: [],
+                    drifLevels: {},
+                    orbIds: [],
+                    orbLevels: [],
+                },
+            ])
+        ),
+    },
+};
+function catalogItem(index) {
+    return optimizerCatalog.items[index].id;
+}
 const catalog = {
     ...optimizerCatalog,
     gameRules: {
@@ -47,10 +70,13 @@ const catalog = {
 
 test.beforeEach(async ({ page }) => {
     await page.addInitScript(
-        ({ build, priorities }) => {
+        ({ build, fullBuild, priorities }) => {
+            const selectedBuild = new URL(location.href).searchParams.has("fullLocks")
+                ? fullBuild
+                : build;
             localStorage.setItem(
                 "broken-ranks-tool.equipment-draft.v3",
-                JSON.stringify({ version: 3, value: { ...build, backpack: [] } })
+                JSON.stringify({ version: 3, value: { ...selectedBuild, backpack: [] } })
             );
             localStorage.setItem(
                 "broken-ranks-tool.optimizer-draft.v1",
@@ -65,7 +91,7 @@ test.beforeEach(async ({ page }) => {
                 })
             );
         },
-        { build: optimizerBuild, priorities }
+        { build: optimizerBuild, fullBuild, priorities }
     );
     await page.route("**/api/initial-data", (route) => route.fulfill({ json: catalog }));
     await page.route("**/api/calculator/calculate", (route) =>
@@ -133,4 +159,43 @@ test("all workspace titles and controls use the same equipment UI font", async (
         expect(families.body).toBe(expected);
         expect(families.actual).toBe(expected);
     }
+});
+
+test("desktop scroll panes extend to the bottom of the full optional lock column and follow its height", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1800, height: 900 });
+    await page.goto("/optimizer?ui=desktop&fullLocks=1");
+    await expect(page.locator(".optimizer-lock-card")).toHaveCount(SLOTS.length);
+    const goals = page.locator(".optimizer-flow-goals");
+    const options = page.locator(".optimizer-flow-options");
+    const bonusList = page.locator(".optimizer-bonus-list");
+    const priorityList = page.locator(".optimizer-priority-list");
+    const bottoms = async () => {
+        const [g, o, b, p] = await Promise.all(
+            [goals, options, bonusList, priorityList].map((locator) => locator.boundingBox())
+        );
+        return {
+            goals: g.y + g.height,
+            options: o.y + o.height,
+            bonus: b.y + b.height,
+            priority: p.y + p.height,
+            height: g.height,
+        };
+    };
+    await expect
+        .poll(async () => Math.abs((await bottoms()).goals - (await bottoms()).options))
+        .toBeLessThan(2);
+    const open = await bottoms();
+    expect(Math.abs(open.bonus - open.priority)).toBeLessThan(2);
+    expect(open.goals - open.bonus).toBeLessThan(20);
+    expect(await priorityList.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
+    await locks.click();
+    await expect.poll(async () => (await bottoms()).height).toBeLessThan(open.height);
+    await locks.click();
+    await expect
+        .poll(async () => Math.abs((await bottoms()).goals - (await bottoms()).options))
+        .toBeLessThan(2);
+    expect(Math.abs((await bottoms()).bonus - (await bottoms()).priority)).toBeLessThan(2);
 });

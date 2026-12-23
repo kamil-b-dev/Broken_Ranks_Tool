@@ -908,6 +908,25 @@
             "rail rail rail"
             "goals options result";
     }
+    /* Both editable lists share the bottom of the options/locks column.
+       A compact minimum remains if options are folded or the build is empty.
+       A tall report cannot inflate the editing area or its scroll containers. */
+    .optimizer-console:not(.is-advisor, .is-reorganization) .optimizer-flow-goals {
+        height: max(var(--optimizer-options-height, 0px), clamp(24rem, 61vh, 36rem));
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 0;
+    }
+    .optimizer-console .optimizer-flow-goals .optimizer-goals-workspace {
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .optimizer-console .optimizer-flow-goals :is(.optimizer-bonus-list, .optimizer-priority-list) {
+        min-height: 0;
+        max-height: none;
+        flex: 1 1 0;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+    }
     .optimizer-console .optimizer-flow-options .optimizer-settings-options {
         display: grid;
         grid-template-columns: minmax(0, 1fr);

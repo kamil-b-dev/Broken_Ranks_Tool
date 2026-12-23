@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
@@ -91,6 +91,8 @@ const OptimizerPanel = ({
     const [locksOpen, setLocksOpen] = useState(true);
     const locksId = useId();
     const goalsHeading = useRef(null);
+    const goalsColumn = useRef(null);
+    const optionsColumn = useRef(null);
     const resultHeading = useRef(null);
     const { t } = useTranslation();
     const lockCount =
@@ -102,6 +104,28 @@ const OptimizerPanel = ({
     const showLocks = locksOpen || activeMobileColumn === "slots";
     const advisory = optimizerSettings.mode === "ADVISOR";
     const workflow = optimizerWorkflow(optimizerSettings.mode);
+    // Match the independently laid-out options column, not the result report
+    // (which may be arbitrarily tall). Collapsing/expanding locks or resizing
+    // updates the scrollable goals workspace without touching result state.
+    useLayoutEffect(() => {
+        if (optimizerSettings.mode !== "BUILD_FROM_SCRATCH") return;
+        const goals = goalsColumn.current;
+        const options = optionsColumn.current;
+        if (!goals || !options) return;
+        const align = () => {
+            goals.style.setProperty(
+                "--optimizer-options-height",
+                `${options.getBoundingClientRect().height}px`
+            );
+        };
+        align();
+        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
+        observer?.observe(options);
+        return () => {
+            observer?.disconnect();
+            goals.style.removeProperty("--optimizer-options-height");
+        };
+    }, [optimizerSettings.mode]);
     const jump = (heading) => {
         heading.current?.focus({ preventScroll: true });
         heading.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
@@ -200,7 +224,10 @@ const OptimizerPanel = ({
                             </button>
                         </section>
                     </aside>
-                    <div className="optimizer-flow-configuration optimizer-flow-goals">
+                    <div
+                        ref={goalsColumn}
+                        className="optimizer-flow-configuration optimizer-flow-goals"
+                    >
                         <OptimizerPhaseHeading
                             number="01"
                             title={workflow.goal}
@@ -248,7 +275,10 @@ const OptimizerPanel = ({
                             reorganizationStatus={displayedStatus}
                         />
                     </div>
-                    <div className="optimizer-flow-configuration optimizer-flow-options">
+                    <div
+                        ref={optionsColumn}
+                        className="optimizer-flow-configuration optimizer-flow-options"
+                    >
                         <OptimizerPhaseHeading
                             number="02"
                             title="Ustawienia i ograniczenia"
