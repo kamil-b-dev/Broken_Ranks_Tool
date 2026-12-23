@@ -67,7 +67,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
               }).format(date);
     };
     return (
-        <div className="analysis-archive" role="region" aria-label={t("Archiwum analiz")}>
+        <div className="analysis-archive" role="region" aria-label={t("Archiwum wyników")}>
             <div className="analysis-archive-body">
                 <div className="analysis-archive-toolbar">
                     <button
@@ -78,7 +78,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                         }
                         onClick={() => perform(() => saveAnalysis(document))}
                     >
-                        {t("Zapisz pełną analizę")}
+                        {t("Zapisz wynik")}
                     </button>
                     {!state.damaged && (
                         <>
@@ -88,13 +88,13 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                 disabled={saving}
                                 onClick={() => importInput.current.click()}
                             >
-                                {t("Wczytaj analizy")}
+                                {t("Wczytaj wyniki")}
                             </button>
                             <input
                                 ref={importInput}
                                 hidden
                                 type="file"
-                                aria-label={t("Plik analiz")}
+                                aria-label={t("Plik wyników")}
                                 accept=".json,application/json"
                                 disabled={saving}
                                 onChange={(event) => {
@@ -121,7 +121,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                     }
                                 }}
                             >
-                                {t("Pobierz całe archiwum analiz")}
+                                {t("Pobierz całe archiwum wyników")}
                             </button>
                         </>
                     )}
@@ -133,13 +133,13 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                 </div>
                 <p className="analysis-archive-hint">
                     {t(
-                        "Analizy są zapisane lokalnie. Otwórz wynik lub pobierz go jako osobny plik."
+                        "Wyniki są zapisane lokalnie. Otwórz wynik lub pobierz go jako osobny plik."
                     )}
                 </p>
                 {!state.damaged && state.entries.length > 0 && (
                     <div className="analysis-archive-filters">
                         <label>
-                            {t("Tryb analizy")}
+                            {t("Tryb")}
                             <select
                                 value={mode}
                                 onChange={(event) => {
@@ -209,7 +209,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                     }}
                                 >
                                     <strong>
-                                        {t(modeLabels[record.document.status.mode] || "Analiza")}
+                                        {t(modeLabels[record.document.status.mode] || "Wynik")}
                                     </strong>
                                     <time dateTime={record.savedAt}>
                                         {formatDate(record.savedAt)}
@@ -234,7 +234,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                             )
                                         }
                                     >
-                                        {t("Pobierz analizę")}
+                                        {t("Pobierz wynik")}
                                     </button>
                                     <button
                                         type="button"
@@ -252,7 +252,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                                         {t(
                                             pendingDelete === record.id
                                                 ? "Potwierdź usunięcie"
-                                                : "Usuń analizę"
+                                                : "Usuń wynik"
                                         )}
                                     </button>
                                     {pendingDelete === record.id && (
@@ -272,8 +272,8 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                         <p className="analysis-archive-empty">
                             {t(
                                 state.entries.length
-                                    ? "Brak analiz w tym trybie."
-                                    : "Brak zapisanych analiz."
+                                    ? "Brak wyników w tym trybie."
+                                    : "Brak zapisanych wyników."
                             )}
                         </p>
                     )}
@@ -281,7 +281,7 @@ export default function AnalysisArchive({ document, busy, data, gameRules = {} }
                         <section className="analysis-archive-preview">
                             <div className="analysis-archive-preview-heading">
                                 <h3 ref={previewHeading} tabIndex={-1}>
-                                    {t("Zapisany wynik analizy")}
+                                    {t("Zapisany wynik")}
                                 </h3>
                                 <button
                                     type="button"

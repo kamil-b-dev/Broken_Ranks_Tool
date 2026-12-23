@@ -26,5 +26,5 @@ musi ponownie wczytać kopię i sprawdzić konflikty. Brak miejsca lub uszkodzon
 biblioteka pozostawiają poprzedni zapis bez zmian. Import nie zmienia aktywnego
 kreatora. Pojedyncze pliki buildu i wersja lokalnego magazynu pozostają bez zmian.
 
-Kopia biblioteki nie obejmuje archiwum analiz optymalizatora. W archiwum użyj
-„Pobierz całe archiwum analiz”, a po przeniesieniu danych „Wczytaj analizy”.
+Kopia biblioteki nie obejmuje archiwum wyników optymalizatora. W archiwum użyj
+„Pobierz całe archiwum wyników”, a po przeniesieniu danych „Wczytaj wyniki”.

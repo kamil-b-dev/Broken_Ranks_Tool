@@ -239,8 +239,8 @@ test("preserves advisor exclusions and reopens a complete saved analysis without
     const result = await analyzed.json();
     expect(result.summary.success).toBe(true);
     expect(result.optimizedSetup.slots.ring1.synergetic.stats.PŻ).toBe(123);
-    await page.getByRole("button", { name: "Archiwum analiz", exact: true }).click();
-    await page.getByRole("button", { name: "Zapisz pełną analizę", exact: true }).click();
+    await page.getByRole("button", { name: "Archiwum wyników", exact: true }).click();
+    await page.getByRole("button", { name: "Zapisz wynik", exact: true }).click();
     await expect
         .poll(() =>
             page.evaluate(
@@ -255,10 +255,10 @@ test("preserves advisor exclusions and reopens a complete saved analysis without
     page.on("request", (request) => {
         if (request.url().endsWith("/api/optimizer/drifs")) searches++;
     });
-    await page.getByRole("button", { name: "Archiwum analiz", exact: true }).click();
+    await page.getByRole("button", { name: "Archiwum wyników", exact: true }).click();
     const archive = page.locator(".analysis-archive");
     await archive.locator(".analysis-archive-select").first().click();
-    await expect(archive.getByRole("heading", { name: "Zapisany wynik analizy" })).toBeVisible();
+    await expect(archive.getByRole("heading", { name: "Zapisany wynik" })).toBeVisible();
     await expect(archive.getByRole("button", { name: "Zastosuj wybrany wariant" })).toHaveCount(0);
     expect(searches).toBe(0);
     await page.screenshot({ path: testInfo.outputPath("saved-analysis.png"), fullPage: true });

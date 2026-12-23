@@ -16,7 +16,7 @@ export default function OptimizerReportViews({ archive, children }) {
             >
                 {[
                     ["report", "Raport"],
-                    ["archive", "Archiwum analiz"],
+                    ["archive", "Archiwum wyników"],
                 ].map(([key, label]) => (
                     <button
                         key={key}

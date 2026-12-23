@@ -17,7 +17,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Uporządkowano raport Doradcy: widoczna propozycja, plan działań, porównanie statystyk, ochrona parametrów i jawne zastosowanie rekomendacji.
 - Rozróżniono operacje reorganizacji (ulepszanie, wstawianie, zwalnianie miejsca), wykorzystując istniejące tekstury. Instrukcje zmian wyraźniej pokazują źródło, cel, zużycie pojemności i efekt przed/po.
 - Uproszczono planer rozwoju: wybór punktu startowego i celu przed szczegółowymi ustawieniami; wyeksponowano następny etap, zakupy, ulepszenia i przeniesienia.
-- Dodano wygodniejsze wyszukiwanie i sortowanie biblioteki buildów oraz filtrowanie archiwum analiz.
+- Dodano wygodniejsze wyszukiwanie i sortowanie biblioteki buildów oraz filtrowanie archiwum wyników.
 - Zachowano oryginalną stylistykę ciemnych materiałów, ostrych krawędzi i złotych akcentów oraz dotychczasowe zasady stosowania wyników optymalizacji.
 
 ### Optymalizacja drifów
@@ -32,7 +32,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 ### Zapisy i kopie zapasowe
 
 - Projekt ścieżki rozwoju może obejmować poziom gracza, wykonane etapy i przygotowane zakupy. Przywracanie postępu wymaga zgodności wygenerowanego planu; dotychczasowe pliki projektów nadal działają.
-- Dodano import pojedynczych analiz oraz eksport i import całego archiwum analiz optymalizatora, z pomijaniem identycznych duplikatów i ochroną istniejących zapisów.
+- Dodano import pojedynczych wyników oraz eksport i import całego archiwum wyników optymalizatora, z pomijaniem identycznych duplikatów i ochroną istniejących zapisów.
 - Poprawiono rozstrzyganie konfliktów nazw buildów bez względu na wielkość liter oraz spójność limitu zapisów na komputerze.
 - Dane gracza nadal pozostają lokalne w przeglądarce. Nie zmieniono istniejącego formatu eksportu buildów.
 

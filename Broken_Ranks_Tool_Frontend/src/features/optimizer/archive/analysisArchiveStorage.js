@@ -28,7 +28,7 @@ export const readAnalysisArchive = (storage = localStorage) => {
         return value.entries;
     } catch {
         throw new Error(
-            "Archiwum analiz jest uszkodzone. Pobierz jego kopię przed odzyskaniem danych."
+            "Archiwum wyników jest uszkodzone. Pobierz jego kopię przed odzyskaniem danych."
         );
     }
 };
@@ -40,11 +40,11 @@ const mutate = async (update) => {
     return navigator.locks.request(ANALYSIS_ARCHIVE_KEY, { mode: "exclusive" }, () => {
         const entries = update(readAnalysisArchive());
         if (entries.length > MAX_SAVED_ANALYSES)
-            throw new Error("Archiwum mieści 100 analiz. Usuń wybraną starszą analizę.");
+            throw new Error("Archiwum mieści 100 wyników. Usuń wybrany starszy wynik.");
         const json = JSON.stringify({ version: 1, entries });
         if (new TextEncoder().encode(json).length > MAX_BYTES)
             throw new Error(
-                "Archiwum przekracza 4 MB. Usuń starszą analizę lub pobierz ją do pliku."
+                "Archiwum przekracza 4 MB. Usuń starszy wynik lub pobierz go do pliku."
             );
         localStorage.setItem(ANALYSIS_ARCHIVE_KEY, json);
         return entries;
@@ -53,10 +53,10 @@ const mutate = async (update) => {
 export const saveAnalysis = (document) =>
     mutate((entries) => {
         if (!document?.status || !document.input)
-            throw new Error("Brak zakończonej analizy do zapisania.");
+            throw new Error("Brak gotowego wyniku do zapisania.");
         if (entries.length >= MAX_SAVED_ANALYSES)
             throw new Error(
-                `Archiwum mieści ${MAX_SAVED_ANALYSES} analiz. Usuń wybraną starszą analizę.`
+                `Archiwum mieści ${MAX_SAVED_ANALYSES} wyników. Usuń wybrany starszy wynik.`
             );
         return [
             ...entries,
@@ -99,7 +99,7 @@ export const exportAnalysisArchive = () =>
 export async function importAnalysisArchive(file) {
     // Allow whitespace in historical, pretty-printed single-analysis downloads;
     // the canonical stored archive must still fit the 4 MiB limit.
-    if (!file || file.size > MAX_BYTES * 4) throw new Error("Plik analiz jest zbyt duży.");
+    if (!file || file.size > MAX_BYTES * 4) throw new Error("Plik wyników jest zbyt duży.");
     let records;
     try {
         const value = JSON.parse(await file.text());
@@ -108,7 +108,7 @@ export async function importAnalysisArchive(file) {
             throw new Error();
         if (new Set(records.map((record) => record.id)).size !== records.length) throw new Error();
     } catch {
-        throw new Error("Plik nie zawiera poprawnych analiz.");
+        throw new Error("Plik nie zawiera poprawnych wyników.");
     }
     return mutate((existing) => {
         const result = [...existing];

@@ -38,7 +38,7 @@ describe("analysis archive", () => {
         expect(readAnalysisArchive().slice(0, entries.length)).toEqual(entries);
         expect(readAnalysisArchive()).toHaveLength(100);
         const original = localStorage.getItem(ANALYSIS_ARCHIVE_KEY);
-        await expect(saveAnalysis(document)).rejects.toThrow("mieści 100 analiz");
+        await expect(saveAnalysis(document)).rejects.toThrow("mieści 100 wyników");
         expect(localStorage.getItem(ANALYSIS_ARCHIVE_KEY)).toBe(original);
         localStorage.setItem(
             ANALYSIS_ARCHIVE_KEY,
@@ -119,7 +119,7 @@ describe("importing detached historical results", () => {
         const entries = Array.from({ length: 100 }, (_, index) => historical(String(index)));
         const raw = JSON.stringify({ version: 1, entries });
         localStorage.setItem(ANALYSIS_ARCHIVE_KEY, raw);
-        await expect(importAnalysisArchive(fileOf(historical()))).rejects.toThrow("100 analiz");
+        await expect(importAnalysisArchive(fileOf(historical()))).rejects.toThrow("100 wyników");
         expect(localStorage.getItem(ANALYSIS_ARCHIVE_KEY)).toBe(raw);
         localStorage.setItem(ANALYSIS_ARCHIVE_KEY, "{broken");
         await expect(importAnalysisArchive(fileOf(historical()))).rejects.toThrow("uszkodzone");
@@ -184,6 +184,6 @@ it("accepts populated historical display structures and rejects invalid nested r
     ]) {
         const changed = structuredClone(record);
         corrupt(changed.document.status);
-        await expect(importAnalysisArchive(fileOf(changed))).rejects.toThrow("poprawnych analiz");
+        await expect(importAnalysisArchive(fileOf(changed))).rejects.toThrow("poprawnych wyników");
     }
 });
