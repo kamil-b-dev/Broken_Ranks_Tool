@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { registerReadonlyCatalog } from "../../shared/domain/equipment/catalogLookup";
 import { fetchInitialEquipmentData } from "../../shared/api/equipmentApi";
 
 const emptyData = { items: [], orbs: [], drifs: [] };
@@ -29,9 +30,9 @@ export const useEquipmentCatalog = ({ deferHome = false } = {}) => {
                 const initialData = await fetchInitialEquipmentData({ signal: controller.signal });
                 if (!active) return;
                 setData({
-                    items: initialData.items || [],
-                    orbs: initialData.orbs || [],
-                    drifs: initialData.drifs || [],
+                    items: registerReadonlyCatalog(initialData.items || []),
+                    orbs: registerReadonlyCatalog(initialData.orbs || []),
+                    drifs: registerReadonlyCatalog(initialData.drifs || []),
                 });
                 setGameRules(initialData.gameRules || {});
                 setCategoryNames(initialData.dictionaries?.itemCategories || {});

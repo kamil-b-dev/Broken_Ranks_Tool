@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../shared/domain/equipment/catalogLookup";
 export const SLOT_NAMES = {
     helmet: "Hełm",
     armor: "Zbroja",
@@ -12,8 +13,7 @@ export const SLOT_NAMES = {
     weapon: "Broń",
     shield: "Druga ręka",
 };
-export const findTemplate = (id, catalog = []) =>
-    catalog.find((entry) => String(entry.id) === String(id));
+export const findTemplate = (id, catalog = []) => findCatalogTemplate(catalog, id);
 export const templateName = (id, catalog) => findTemplate(id, catalog)?.name ?? `Kamień ${id}`;
 const SIZE_NAMES = {
     SUBDRIF: "subdrif",

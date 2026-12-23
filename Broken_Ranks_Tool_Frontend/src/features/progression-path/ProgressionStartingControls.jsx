@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../shared/domain/equipment/catalogLookup";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
@@ -129,11 +130,7 @@ export default function ProgressionStartingControls({
                         <li key={`${entry.slot}:${entry.characterLevel}`}>
                             {entry.characterLevel} ·{" "}
                             {t(SLOTS.find((slot) => slot.key === entry.slot)?.label || entry.slot)}{" "}
-                            ·{" "}
-                            {
-                                data.items.find((item) => String(item.id) === String(entry.itemId))
-                                    ?.name
-                            }
+                            · {findCatalogTemplate(data.items, entry.itemId)?.name}
                             <button
                                 type="button"
                                 onClick={() =>

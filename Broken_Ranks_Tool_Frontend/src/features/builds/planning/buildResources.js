@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 const sizeIndex = {
     SUBDRIF: 0,
     BIDRIF: 1,
@@ -24,14 +25,11 @@ const resourcesInSlot = (slot = {}, builtIn = false) => [
 /** Treat each physical occurrence as a consumable match; never mutate either build. */
 export const findMissingResources = (current, backpack = [], target, data = {}) => {
     const templates = { item: data.items || [], drif: data.drifs || [], orb: data.orbs || [] };
-    const template = (resource) =>
-        templates[resource.kind].find((entry) => String(entry.id) === String(resource.id));
+    const template = (resource) => findCatalogTemplate(templates[resource.kind], resource.id);
     const slotResources = (slot) =>
         resourcesInSlot(
             slot,
-            ["EPIC", "SET"].includes(
-                data.items?.find((item) => String(item.id) === String(slot?.itemId))?.rarity
-            )
+            ["EPIC", "SET"].includes(findCatalogTemplate(data.items, slot?.itemId)?.rarity)
         );
     const pool = [
         ...Object.values(current?.slots || {}).flatMap(slotResources),
@@ -96,7 +94,7 @@ export const findMissingResources = (current, backpack = [], target, data = {}) 
                         ? "owned"
                         : "configure",
             });
-        const item = data.items?.find((item) => String(item.id) === String(slot.itemId));
+        const item = findCatalogTemplate(data.items, slot.itemId);
         if (!["EPIC", "SET"].includes(item?.rarity)) continue;
         const owned = result.find(
             (row) => row.kind === "item" && row.slot === key
@@ -108,7 +106,7 @@ export const findMissingResources = (current, backpack = [], target, data = {}) 
                 result.push({
                     kind: "built-in",
                     slot: key,
-                    name: `${item.name} · ${templates.drif.find((drif) => String(drif.id) === String(id))?.name || id}`,
+                    name: `${item.name} · ${findCatalogTemplate(templates.drif, id)?.name || id}`,
                     status: "upgrade",
                     fromLevel: beforeLevel,
                     level,
