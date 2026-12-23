@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
     await page.goto("/optimizer?ui=desktop");
 });
 
-const assertLayout = async (page, width, advisory = false) => {
+const assertLayout = async (page, width, advisory = false, reorganizing = false) => {
     await page.setViewportSize({ width, height: 1000 });
     const grid = page.locator(".optimizer-main-grid");
     const goals = page.locator(".optimizer-goals-column");
@@ -53,7 +53,7 @@ const assertLayout = async (page, width, advisory = false) => {
     expect(await grid.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
         true
     );
-    expect(goalsBox.width).toBeGreaterThanOrEqual(advisory ? 380 : 512);
+    expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
     if (advisory && width >= 1280) expect(reportBox.width).toBeGreaterThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
@@ -210,10 +210,17 @@ test("reorganization uses the same workspace grid without constricting its opera
 }) => {
     await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
-        await assertLayout(page, width);
+        await assertLayout(page, width, false, true);
         const operation = page.getByRole("group", { name: "Zadanie reorganizacji" });
         await expect(operation).toBeVisible();
         const box = await operation.boundingBox();
-        expect(box.width).toBeGreaterThan(450);
+        expect(box.width).toBeGreaterThan(370);
+        await expect(page.getByLabel("Maksymalna liczba przełożeń")).toBeVisible();
+        expect(
+            await page
+                .locator(".optimizer-flow-options")
+                .getByLabel("Maksymalna liczba przełożeń")
+                .count()
+        ).toBe(1);
     }
 });

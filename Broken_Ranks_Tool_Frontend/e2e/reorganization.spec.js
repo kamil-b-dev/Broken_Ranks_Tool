@@ -97,7 +97,8 @@ for (const layout of ["desktop", "mobile"]) {
         else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
         await page.getByRole("button", { name: "Wstaw drif", exact: true }).click();
         await page.getByLabel("Drif z plecaka").selectOption("selected");
-        await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+        if (layout === "mobile")
+            await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
         await page.getByLabel("Pozwól odkładać założone drify do plecaka").check();
         await expect(
             page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka" })

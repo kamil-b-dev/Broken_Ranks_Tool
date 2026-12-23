@@ -61,6 +61,7 @@ const OptimizerGoalsColumn = ({
                 />
             ) : settings.mode === "REORGANIZE" ? (
                 <ReorganizationGoalsPanel
+                    section="operations"
                     settings={settings}
                     onChange={onSettingsChange}
                     disabled={isOptimizing}

@@ -1640,5 +1640,12 @@
     "Maks. spadek": "Max. loss",
     "Dozwolone działania": "Allowed actions",
     "Propozycje doradcy": "Advisor recommendations",
-    "działania": "actions"
+    "działania": "actions",
+    "Wyjmij tymczasowo": "Remove temporarily",
+    "Odłóż do plecaka": "Return to backpack",
+    "Wstaw": "Insert",
+    "Miejsce po reorganizacji": "Space after reorganization",
+    "{0} ({1}, {2} lvl)": "{0} ({1}, level {2})",
+    "{0} {1} lvl": "{0} level {1}",
+    "{0} → {1}": "{0} → {1}"
 }

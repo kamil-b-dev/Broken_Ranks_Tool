@@ -143,8 +143,13 @@ for (const layout of ["desktop", "mobile"])
                     })
                 ).toHaveAttribute("aria-pressed", "true");
                 await expect(page.getByText("Pula drifów", { exact: true })).toHaveCount(0);
-                const form = page.locator(".reorganization-goals");
+                const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
                 await expect(form).toHaveCSS("font-family", /Inter/);
+                if (layout === "desktop") {
+                    await expect(
+                        page.getByRole("group", { name: "Ustawienia i ograniczenia", exact: true })
+                    ).toHaveCSS("font-family", /Inter/);
+                }
                 await expect(page.getByLabel("Dołącz zaznaczone drify z plecaka")).toHaveCount(0);
                 await page.screenshot({
                     path: "../tmp/reorganization-" + task.toLowerCase() + "-" + layout + ".png",

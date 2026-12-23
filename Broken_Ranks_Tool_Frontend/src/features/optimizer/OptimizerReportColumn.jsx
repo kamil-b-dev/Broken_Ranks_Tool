@@ -48,14 +48,17 @@ const OptimizerReportColumn = ({
             advisory={advisory}
         />
     );
+    const undoControl = (
+        <ReorganizationUndo
+            available={canUndoReorganization}
+            warning={reorganizationUndoWarning}
+            disabled={isOptimizing}
+            onUndo={onUndoReorganization}
+        />
+    );
     const report = (
         <div className="optimizer-report-scroll custom-scrollbar">
-            <ReorganizationUndo
-                available={canUndoReorganization}
-                warning={reorganizationUndoWarning}
-                disabled={isOptimizing}
-                onUndo={onUndoReorganization}
-            />
+            {!status?.reorganizationReport && undoControl}
             {!isOptimizing && !status && (
                 <div className="optimizer-empty-result">
                     <p>{t("Brak wyniku")}</p>
@@ -90,6 +93,7 @@ const OptimizerReportColumn = ({
                             )}
                             <ReorganizationReport
                                 report={status.reorganizationReport}
+                                undo={undoControl}
                                 statChanges={status.reorganizationStatChanges}
                                 translations={translations}
                             />

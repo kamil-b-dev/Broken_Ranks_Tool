@@ -30,6 +30,14 @@ export default function MobileOptimizerReport({ model, advisory }) {
             advisory={advisory}
         />
     );
+    const undoControl = (
+        <ReorganizationUndo
+            available={model.canUndoReorganization}
+            warning={model.reorganizationUndoWarning}
+            disabled={model.isOptimizing}
+            onUndo={model.handleUndoReorganization}
+        />
+    );
     return (
         <section
             className="mobile-optimizer-report"
@@ -45,12 +53,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                     />
                 }
             >
-                <ReorganizationUndo
-                    available={model.canUndoReorganization}
-                    warning={model.reorganizationUndoWarning}
-                    disabled={model.isOptimizing}
-                    onUndo={model.handleUndoReorganization}
-                />
+                {!status?.reorganizationReport && undoControl}
                 {!status && !model.isOptimizing && (
                     <p className="mobile-muted">{t("Brak wyniku")}</p>
                 )}
@@ -90,6 +93,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                         )}
                         <ReorganizationReport
                             report={status.reorganizationReport}
+                            undo={undoControl}
                             statChanges={status.reorganizationStatChanges}
                             translations={model.gameRules.bonusTranslations}
                         />

@@ -9,6 +9,7 @@ import { OptimizerWorkflowIntro, OptimizerPhaseHeading } from "./OptimizerWorkfl
 import { optimizerWorkflow } from "./optimizerWorkflowCopy";
 import OptimizerLocksColumn from "./OptimizerLocksColumn";
 import OptimizerGoalsColumn from "./OptimizerGoalsColumn";
+import ReorganizationGoalsPanel from "./reorganization/ReorganizationGoalsPanel";
 import OptimizerReportColumn from "./OptimizerReportColumn";
 import OptimizerRunAction from "./OptimizerRunAction";
 import { useOptimizerWorkspace } from "./useOptimizerWorkspace";
@@ -291,6 +292,15 @@ const OptimizerPanel = ({
                                     onChange={onOptimizerSettingsChange}
                                 />
                             </section>
+                        )}
+                        {optimizerSettings.mode === "REORGANIZE" && (
+                            <ReorganizationGoalsPanel
+                                section="constraints"
+                                settings={optimizerSettings}
+                                onChange={onOptimizerSettingsChange}
+                                disabled={isOptimizing}
+                                result={displayedStatus}
+                            />
                         )}
                         <div className="optimizer-lock-toolbar">
                             <button

@@ -58,6 +58,20 @@ Dopiero po tym przeglądzie dostępny jest przycisk ręcznego zastosowania
 wybranego wariantu. To zmiana prezentacji, a nie kolejności działań
 wyznaczonych przez solver ani zasad ich stosowania.
 
+## Reorganizacja: operacja, ograniczenia i instrukcja
+
+Na desktopie trzy operacje i ich pola pozostają w lewej kolumnie, a limit
+przełożeń, odkładanie do plecaka, ochrona modyfikatorów i blokady są
+widoczne równocześnie w środkowej kolumnie. Na telefonie zaawansowane
+ograniczenia pozostają rozwijane. W zadaniu zwalniania miejsca osobno
+widać wolne gniazda i wolną pojemność.
+Raport pokazuje potwierdzone kroki w kolejności z istniejącego modelu,
+z wyraźnym rodzajem działania, kamieniem oraz miejscem źródłowym i
+docelowym. Przed instrukcją nadal pojawia się ostrzeżenie o wymaganej
+dodatkowej pojemności plecaka lub braku potwierdzonej sekwencji.
+Pojemności i statystyki porównują wartości przed i po; cofnięcie jest
+obok instrukcji, z dotychczasową blokadą przy ryzyku nadpisania zmian.
+
 ## Granice zmian
 
 Nie zmieniono algorytmów optymalizacji, API, modelu danych ani formatu zapisów.

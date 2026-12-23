@@ -75,24 +75,58 @@ describe("reorganization instructions", () => {
         const instruction = within(section).getAllByRole("list")[0];
         const steps = within(instruction).getAllByRole("listitem");
         expect(steps).toHaveLength(5);
-        expect(steps[0]).toHaveTextContent(
-            /Wyjmij tymczasowo Band.*2 lvl.*Hełm · Hełm podróżnika, gniazdo 1/
+        expect(within(steps[0]).getByText("Wyjmij tymczasowo")).toBeVisible();
+        expect(within(steps[0]).getByText("Band (SUBDRIF, 2 lvl)")).toBeVisible();
+        expect(steps[0].querySelector(".reorganization-route-from")).toHaveTextContent(
+            "Hełm · Hełm podróżnika, gniazdo 1"
         );
-        expect(steps[1]).toHaveTextContent(/Regen.*BIDRIF.*6 lvl.*Zbroja, gniazdo 2 → Hełm/);
-        expect(steps[2]).toHaveTextContent(/Band.*Plecak → Zbroja, gniazdo 2/);
-        expect(steps[3]).toHaveTextContent(
-            "Po przełożeniu ulepsz: Band 2 lvl → Band 11 lvl · Zbroja, gniazdo 2"
+        expect(steps[0].querySelector(".reorganization-route-to")).toHaveTextContent("Plecak");
+        expect(within(steps[1]).getByText("Przenieś")).toBeVisible();
+        expect(within(steps[1]).getByText("Regen (BIDRIF, 6 lvl)")).toBeVisible();
+        expect(steps[1].querySelector(".reorganization-route-from")).toHaveTextContent(
+            "Zbroja, gniazdo 2"
         );
-        expect(steps[4]).toHaveTextContent(/Odłóż Nieużyty/);
+        expect(steps[1].querySelector(".reorganization-route-to")).toHaveTextContent("Hełm");
+        expect(within(steps[2]).getByText("Wstaw")).toBeVisible();
+        expect(steps[2].querySelector(".reorganization-route-from")).toHaveTextContent("Plecak");
+        expect(steps[2].querySelector(".reorganization-route-to")).toHaveTextContent(
+            "Zbroja, gniazdo 2"
+        );
+        expect(within(steps[3]).getByText("Po przełożeniu ulepsz:")).toBeVisible();
+        expect(steps[3].querySelector(".reorganization-route-from")).toHaveTextContent(
+            "Band 2 lvl"
+        );
+        expect(steps[3].querySelector(".reorganization-route-to")).toHaveTextContent("Band 11 lvl");
+        expect(within(steps[3]).getByText("Zbroja, gniazdo 2")).toBeVisible();
+        expect(within(steps[4]).getByText("Odłóż do plecaka")).toBeVisible();
+        expect(steps[4]).toHaveTextContent("Nieużyty");
         const warning = screen.getByRole("status");
         expect(warning).toHaveTextContent(/zwolnij dodatkowo 1 miejsc/);
         expect(
             warning.compareDocumentPosition(instruction) & Node.DOCUMENT_POSITION_FOLLOWING
         ).toBeTruthy();
-        expect(screen.getByText("Hełm: wolne gniazda 2, wolna pojemność 8.")).toBeVisible();
-        expect(screen.getByText("Hełm: 4/12 → 1/12")).toBeVisible();
-        expect(screen.getByText("Szansa na krytyk: 8% → 9%")).toBeVisible();
+        const space = screen.getByRole("region", { name: "Miejsce po reorganizacji" });
+        expect(space).toHaveTextContent(/Hełm.*Wolne gniazda2.*Wolna pojemność8/);
+        expect(screen.getByRole("group", { name: "4/12 → 1/12" })).toBeVisible();
+        expect(screen.getByRole("group", { name: "8% → 9%" })).toBeVisible();
     });
+    it("keeps the guarded undo action beside the instruction without duplicating it", () => {
+        const onUndo = vi.fn();
+        render(
+            <ReorganizationReport
+                report={report({ moves: [{ name: "Band", from: "Plecak", to: "Hełm" }] })}
+                undo={<ReorganizationUndo available onUndo={onUndo} />}
+            />
+        );
+        const header = screen.getByRole("heading", {
+            name: "Rozmieszczenie kamieni",
+        }).parentElement;
+        expect(within(header).getByRole("button", { name: "Cofnij reorganizację" })).toBeVisible();
+        expect(screen.getAllByRole("button", { name: "Cofnij reorganizację" })).toHaveLength(1);
+        fireEvent.click(within(header).getByRole("button", { name: "Cofnij reorganizację" }));
+        expect(onUndo).toHaveBeenCalledOnce();
+    });
+
     it("labels an in-place upgrade without inventing preceding moves", () => {
         render(
             <ReorganizationReport
@@ -139,7 +173,8 @@ describe("reorganization instructions", () => {
         expect(
             screen.queryByRole("heading", { name: "Instrukcja wykonania" })
         ).not.toBeInTheDocument();
-        expect(screen.getByText("Band: Plecak → Hełm")).toBeVisible();
+        expect(screen.getByText("Band", { exact: true })).toBeVisible();
+        expect(screen.getByRole("group", { name: "Plecak → Hełm" })).toBeVisible();
         expect(screen.getByText("Znaleziony poziom:")).toBeVisible();
     });
     it("supports unchanged locations and the legacy single-upgrade report", () => {
