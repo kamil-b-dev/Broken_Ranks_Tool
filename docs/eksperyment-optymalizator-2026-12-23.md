@@ -15,3 +15,9 @@ Gałąź eksperymentalna od `dev`, bez zmian reguł gry, kalkulatora, kontraktu 
 Przed eksperymentem na tym samym żądaniu maksymalizacji Abaf wynosił 93,96%; pozostałe cele były spełnione w granicach istniejącej tolerancji. Po zmianie test wymaga co najmniej 99,25% Abafa i spełnienia pozostałych celów. Wynik dodatkowo porównywany jest z niezależnym wywołaniem kalkulatora. Osobny test sprawdza blokadę kamienia i wymaganie mniejszego rozmiaru.
 
 Nie należy utożsamiać tej konfiguracji z uniwersalnym najlepszym buildem Maga Ognia ani używać jej jako wzorca w kodzie produkcyjnym. Osiągalny wynik sprawdza jakość przeszukiwania, a cele nadal wybiera gracz.
+
+## Przyspieszenie bez zmiany wyszukiwania
+
+Profil JFR pokazał koszty agregacji metryk, kluczy pamięci podręcznej i kopiowania stanów. Stan współdzieli teraz niemutowane listy gniazd pomiędzy kopiami, odłączając jedynie zmieniony slot i zachowując żywy, tylko do odczytu widok. Sygnatury slotów są zapamiętywane do momentu zmiany. Agregacja liczb używa tablic typów zamiast wielokrotnych `Map.merge`; kolejność sumowania wartości i straty za kary pozostaje niezmieniona.
+
+A/B na tym samym JDK 21, `-Xmx1200m`, po jednym przebiegu rozgrzewającym i czterech pomiarach: Mag Ognia 1,166 → 0,645 s, Łucznik 1,361 → 0,723 s (mediany). Pełne odpowiedzi API, w tym układy, statystyki, cele, liczby stanów i rozmiary cache, były identyczne po pominięciu pól czasowych. Nie zmieniono budżetów ani polityki wyboru. To pomiar lokalny, nie gwarancja czasu na produkcji.

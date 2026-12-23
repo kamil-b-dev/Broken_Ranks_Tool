@@ -1,5 +1,6 @@
 package pl.brokenranks.tool.broken_ranks_tool.optimization.engine.model;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -40,6 +41,16 @@ public final class OptimizationCalculatorSession {
         return numericCalculation == null
                 ? NumericStats.fromFormatted(fallback.get())
                 : numericCalculation.apply(setup);
+    }
+
+    // Per-run cache of reusable value-cache keys: no short-lived record per evaluated placement.
+    private final Map<Long, DrifLevelKey[]> drifLevelKeys = new HashMap<>();
+
+    public DrifLevelKey drifLevelKey(Long id, int level) {
+        if (level < 0 || level > 21) return new DrifLevelKey(id, level);
+        DrifLevelKey[] keys = drifLevelKeys.computeIfAbsent(id, ignored -> new DrifLevelKey[22]);
+        if (keys[level] == null) keys[level] = new DrifLevelKey(id, level);
+        return keys[level];
     }
 
     private final OptimizationSearchMetrics metrics = new OptimizationSearchMetrics();
