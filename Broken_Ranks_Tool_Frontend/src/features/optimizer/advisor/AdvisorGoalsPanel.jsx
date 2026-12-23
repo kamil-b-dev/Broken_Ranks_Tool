@@ -36,7 +36,7 @@ const ProtectedModifierRow = memo(({ modifier, rule, onRuleChange }) => {
                 <b>{modifier.value}%</b>
             </label>
             <label className="advisor-loss-control">
-                {t("dopuszczalny spadek")}
+                <span className="sr-only">{t("dopuszczalny spadek")}</span>
                 <input
                     type="number"
                     min="0"
@@ -100,10 +100,10 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
     );
 
     return (
-        <div className="advisor-goals-panel custom-scrollbar">
+        <div className={`advisor-goals-panel advisor-panel-${section} custom-scrollbar`}>
             {section !== "changes" && (
                 <>
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-main-goal-card">
                         <label htmlFor="advisor-main-goal">{t("Główny cel")}</label>
                         <select
                             id="advisor-main-goal"
@@ -179,7 +179,7 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                         )}
                     </section>
 
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-strategy-card">
                         <label htmlFor="advisor-strategy">{t("Strategia planu")}</label>
                         <select
                             id="advisor-strategy"
@@ -195,11 +195,17 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                         </select>
                     </section>
 
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-protections-card">
                         <div className="advisor-goal-card-heading">
                             <strong>{t("Chronione modyfikatory")}</strong>
                             <HelpHint kind="protection" label="Chronione modyfikatory" />
                         </div>
+                        {protectedGroups.length > 0 && (
+                            <div className="advisor-protection-columns" aria-hidden="true">
+                                <span>{t("Modyfikator i obecna wartość")}</span>
+                                <span>{t("Maks. spadek")}</span>
+                            </div>
+                        )}
                         <div className="advisor-modifier-list">
                             {protectedGroups.map(({ category, modifiers: groupedModifiers }) => (
                                 <section
@@ -230,8 +236,8 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
             )}
             {section !== "goals" && (
                 <>
-                    <section className="advisor-goal-card">
-                        <strong>{t("Dozwolone ulepszenia")}</strong>
+                    <section className="advisor-goal-card advisor-allowed-card">
+                        <strong>{t("Dozwolone działania")}</strong>
                         <div className="advisor-change-options">
                             {[
                                 ["stars", "Gwiazdki"],

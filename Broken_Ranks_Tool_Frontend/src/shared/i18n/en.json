@@ -1635,5 +1635,10 @@
     "Popraw aktualny build": "Improve current build",
     "Wykorzystaj posiadane drify": "Use owned drifs",
     "Brak wyposażenia do zablokowania.": "No equipment to lock.",
-    "Brak wyniku": "No result yet"
+    "Brak wyniku": "No result yet",
+    "Modyfikator i obecna wartość": "Modifier and current value",
+    "Maks. spadek": "Max. loss",
+    "Dozwolone działania": "Allowed actions",
+    "Propozycje doradcy": "Advisor recommendations",
+    "działania": "actions"
 }

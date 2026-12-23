@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
     await page.goto("/optimizer?ui=desktop");
 });
 
-const assertLayout = async (page, width) => {
+const assertLayout = async (page, width, advisory = false) => {
     await page.setViewportSize({ width, height: 1000 });
     const grid = page.locator(".optimizer-main-grid");
     const goals = page.locator(".optimizer-goals-column");
@@ -53,7 +53,8 @@ const assertLayout = async (page, width) => {
     expect(await grid.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
         true
     );
-    expect(goalsBox.width).toBeGreaterThanOrEqual(512);
+    expect(goalsBox.width).toBeGreaterThanOrEqual(advisory ? 380 : 512);
+    if (advisory && width >= 1280) expect(reportBox.width).toBeGreaterThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
     const [railBox, goalZone, optionsZone, resultZone] = await Promise.all([
@@ -159,7 +160,7 @@ test("advisor goals and protection values fit without overlapping recommendation
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
-        emptyWidths.set(width, await assertLayout(page, width));
+        emptyWidths.set(width, await assertLayout(page, width, true));
         const readable = await page.locator(".advisor-modifier-row").evaluateAll((rows) =>
             rows.every((row) => {
                 const [name, loss] = row.querySelectorAll("label");
@@ -177,9 +178,28 @@ test("advisor goals and protection values fit without overlapping recommendation
         expect(readable).toBe(true);
     }
     await page.getByRole("button", { name: /^Analizuj build$/i }).click();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    const plan = page.getByLabel("Plan zmian");
+    await expect(plan).toContainText("Przenieś SUBDRIF Band 6");
+    const result = page.locator(".optimizer-flow-result");
+    expect(
+        await result.evaluate((node) => {
+            const plan = node.querySelector(".advisor-action-list");
+            const comparison = node.querySelector(".optimizer-stat-change-list");
+            const review = node.querySelector(".optimizer-goals-section");
+            const apply = node.querySelector(".optimizer-apply-variant");
+            return Boolean(
+                plan &&
+                comparison &&
+                review &&
+                apply &&
+                plan.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                comparison.compareDocumentPosition(review) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                review.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING
+            );
+        })
+    ).toBe(true);
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
-        expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
+        expect(await assertLayout(page, width, true)).toBeCloseTo(emptyWidths.get(width), 0);
         if (width === 1800 || width === 1280)
             await page.screenshot({ path: `../tmp/advisor-layout-${width}.png` });
     }

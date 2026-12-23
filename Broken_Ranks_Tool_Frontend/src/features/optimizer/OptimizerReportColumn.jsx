@@ -39,6 +39,15 @@ const OptimizerReportColumn = ({
             advisory={advisory}
         />
     );
+    const goalReview = status && (
+        <OptimizerGoalsSection
+            goals={status.goalResults}
+            currentDetails={currentDetails}
+            activeVariant={displayedVariant}
+            maxCaps={maxCaps}
+            advisory={advisory}
+        />
+    );
     const report = (
         <div className="optimizer-report-scroll custom-scrollbar">
             <ReorganizationUndo
@@ -65,13 +74,7 @@ const OptimizerReportColumn = ({
                         <>
                             {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
                                 <>
-                                    <OptimizerGoalsSection
-                                        goals={status.goalResults}
-                                        currentDetails={currentDetails}
-                                        activeVariant={displayedVariant}
-                                        maxCaps={maxCaps}
-                                        advisory={advisory}
-                                    />
+                                    {!advisory && goalReview}
                                     <OptimizerVariantsSection
                                         variants={status.nextVariants}
                                         activeIndex={activeVariantIndex}
@@ -79,6 +82,7 @@ const OptimizerReportColumn = ({
                                         onApply={onApplyVariant}
                                         advisory={advisory}
                                         preview={variantPreview}
+                                        review={advisory ? goalReview : undefined}
                                         applyDisabled={isOptimizing}
                                     />
                                     {!status.nextVariants?.length && variantPreview}

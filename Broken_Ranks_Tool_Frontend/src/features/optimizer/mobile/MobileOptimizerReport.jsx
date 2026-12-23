@@ -21,6 +21,15 @@ export default function MobileOptimizerReport({ model, advisory }) {
             advisory={advisory}
         />
     );
+    const goalReview = status && (
+        <OptimizerGoalsSection
+            goals={status.goalResults}
+            currentDetails={model.reportModDetails}
+            activeVariant={model.displayedVariant}
+            maxCaps={model.gameRules.drifMaxCaps}
+            advisory={advisory}
+        />
+    );
     return (
         <section
             className="mobile-optimizer-report"
@@ -56,13 +65,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                     <>
                         {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
                             <>
-                                <OptimizerGoalsSection
-                                    goals={status.goalResults}
-                                    currentDetails={model.reportModDetails}
-                                    activeVariant={model.displayedVariant}
-                                    maxCaps={model.gameRules.drifMaxCaps}
-                                    advisory={advisory}
-                                />
+                                {!advisory && goalReview}
                                 <fieldset
                                     disabled={model.isOptimizing}
                                     aria-label={t("Wybór wariantu")}
@@ -79,6 +82,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                                         }}
                                         advisory={advisory}
                                         preview={variantPreview}
+                                        review={advisory ? goalReview : undefined}
                                     />
                                 </fieldset>
                                 {!status.nextVariants?.length && variantPreview}

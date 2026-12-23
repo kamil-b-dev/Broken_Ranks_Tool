@@ -114,7 +114,7 @@ const OptimizerPanel = ({
     return (
         <OptimizerLabelContext.Provider value={labels}>
             <div
-                className={`optimizer-console ${optimizerSettings.mode === "REORGANIZE" ? "is-reorganization" : ""}`}
+                className={`optimizer-console ${optimizerSettings.mode === "REORGANIZE" ? "is-reorganization" : advisory ? "is-advisor" : ""}`}
             >
                 <OptimizerWorkflowIntro
                     settings={optimizerSettings}

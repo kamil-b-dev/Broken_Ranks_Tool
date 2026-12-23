@@ -86,6 +86,57 @@ describe("OptimizerVariantsSection", () => {
         expect(apply).toBeDisabled();
     });
 
+    it("keeps the advisor plan and goal review before the manual apply action", async () => {
+        const user = userEvent.setup();
+        const onApply = vi.fn();
+        const onSelect = vi.fn();
+        render(
+            <OptimizerVariantsSection
+                variants={variants}
+                activeIndex={1}
+                advisory
+                onSelect={onSelect}
+                onApply={onApply}
+                preview={<p>Advisor plan</p>}
+                review={<p>Goal review</p>}
+            />
+        );
+        const plan = screen.getByText("Advisor plan");
+        const review = screen.getByText("Goal review");
+        const apply = screen.getByRole("button", { name: "Zastosuj wybrany wariant" });
+        expect(plan.compareDocumentPosition(review)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(review.compareDocumentPosition(apply)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        await user.click(screen.getByRole("button", { name: /Szansa na krytyk/ }));
+        expect(onApply).not.toHaveBeenCalled();
+        await user.click(apply);
+        expect(onApply).toHaveBeenCalledWith(variants[1], 1);
+    });
+
+    it.each([
+        [1, "1 działanie"],
+        [3, "3 działania"],
+        [5, "5 działań"],
+        [12, "12 działań"],
+    ])("labels advisor action count %i naturally", (changeCount, label) => {
+        render(
+            <OptimizerVariantsSection
+                advisory
+                variants={[{ ...variants[1], changeCount }]}
+                activeIndex={0}
+                onSelect={vi.fn()}
+            />
+        );
+        expect(screen.getByText(label)).toBeInTheDocument();
+    });
+
+    it("still shows the goal review when the advisor has no proposal", () => {
+        render(<OptimizerVariantsSection advisory variants={[]} review={<p>Goal review</p>} />);
+        expect(screen.getByText("Goal review")).toBeInTheDocument();
+        expect(
+            screen.queryByRole("button", { name: "Zastosuj wybrany wariant" })
+        ).not.toBeInTheDocument();
+    });
+
     it("does not add placeholder copy when variants are unavailable", () => {
         const { container } = render(<OptimizerVariantsSection />);
 

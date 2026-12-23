@@ -52,7 +52,11 @@ describe("OptimizerChangesSection", () => {
             />
         );
 
-        expect(screen.getByRole("list", { name: "Plan zmian" })).toHaveTextContent("Kup nowy drif");
+        const plan = screen.getByRole("list", { name: "Plan zmian" });
+        expect(plan).toHaveTextContent("Kup nowy drif");
+        expect(plan.compareDocumentPosition(screen.getByLabelText("Zmiany statystyk"))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
         expect(screen.queryByText("Hełm")).not.toBeInTheDocument();
         expect(screen.queryByText(/Bez zmiany/)).not.toBeInTheDocument();
         expect(screen.getByText(/Zużycie many/)).toHaveClass("is-positive");

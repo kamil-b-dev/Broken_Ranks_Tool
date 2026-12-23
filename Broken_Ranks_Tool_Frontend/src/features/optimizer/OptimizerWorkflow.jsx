@@ -3,6 +3,7 @@ import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
 import { OptimizerModeNavigation } from "./OptimizerSettingsPanel";
 import "./styles/optimizer-workflow.css";
 import "./styles/optimizer-hierarchy.css";
+import "./advisor/advisor-workshop.css";
 
 export function OptimizerWorkflowIntro({ settings, onChange, disabled, onPick }) {
     const { t } = useTranslation();

@@ -4,6 +4,15 @@ import { useOptimizerLabelContext } from "./optimizerLabelContext";
 const formatNumber = (value, locale) =>
     Number(value).toLocaleString(locale, { maximumFractionDigits: 2 });
 
+const actionCountLabel = (count) =>
+    Number(count) === 1
+        ? "działanie"
+        : Number(count) % 10 >= 2 &&
+            Number(count) % 10 <= 4 &&
+            !(Number(count) % 100 >= 12 && Number(count) % 100 <= 14)
+          ? "działania"
+          : "działań";
+
 /** Presents alternative optimization setups and delegates selection to the workflow owner. */
 const OptimizerVariantsSection = ({
     variants,
@@ -12,14 +21,20 @@ const OptimizerVariantsSection = ({
     onApply,
     advisory = false,
     preview,
+    review,
     applyDisabled = false,
 }) => {
     const { t, locale } = useTranslation();
 
     const { formatText } = useOptimizerLabelContext();
+    // A recommendation with no alternatives still exposes its goal evaluation.
+    // Avoid an empty proposal selector.
+    if (advisory && !variants?.length) return review || null;
     return (
-        <section className="optimizer-report-section optimizer-variants-section">
-            <h5>{t("Warianty")}</h5>
+        <section
+            className={`optimizer-report-section optimizer-variants-section ${advisory ? "is-advisor" : ""}`}
+        >
+            <h5>{t(advisory ? "Propozycje doradcy" : "Warianty")}</h5>
             {variants?.length > 0 ? (
                 <>
                     <div className="optimizer-variant-list">
@@ -55,8 +70,8 @@ const OptimizerVariantsSection = ({
                                 <span className="optimizer-variant-score">
                                     {advisory ? (
                                         <strong>
-                                            {t(variant.changeCount)}
-                                            {t(" działań")}
+                                            {t(variant.changeCount)}{" "}
+                                            {t(actionCountLabel(variant.changeCount))}
                                         </strong>
                                     ) : variant.main ? (
                                         <strong>
@@ -80,6 +95,7 @@ const OptimizerVariantsSection = ({
                         ))}
                     </div>
                     {preview}
+                    {review}
                     {onApply && (
                         <button
                             type="button"

@@ -68,12 +68,19 @@ const OptimizerChangesSection = ({
         <div
             className={`optimizer-report-section optimizer-changes-section ${advisory ? "is-advisor" : ""}`}
         >
-            <h5>{t(advisory ? "Rekomendowane zakupy i zmiany" : "Najważniejsze zmiany")}</h5>
+            <h5>
+                {t(
+                    advisory
+                        ? variant?.advisorActions?.length || placementChanges.length
+                            ? "Plan zmian"
+                            : "Zmiany statystyk"
+                        : "Najważniejsze zmiany"
+                )}
+            </h5>
             {variant?.changes?.length > 0 ||
             variant?.advisorActions?.length > 0 ||
             displayedStatChanges.length > 0 ? (
                 <>
-                    {advisory && statChangeList}
                     {advisory && variant.advisorActions?.length > 0 && (
                         <ol className="advisor-action-list" aria-label={t("Plan zmian")}>
                             {variant.advisorActions.map((action, index) => (
@@ -137,7 +144,12 @@ const OptimizerChangesSection = ({
                                 })}
                             </div>
                         )}
-                    {!advisory && statChangeList}
+                    {advisory &&
+                        displayedStatChanges.length > 0 &&
+                        (variant?.advisorActions?.length || placementChanges.length) > 0 && (
+                            <h6 className="advisor-comparison-heading">{t("Zmiany statystyk")}</h6>
+                        )}
+                    {statChangeList}
                     {hasMore && (
                         <button
                             type="button"

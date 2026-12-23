@@ -46,6 +46,18 @@ a pozycje z istniejącymi blokadami pozostają widoczne. Indeksy gniazd
 przekazywane do modelu są zachowane. Pusty raport pokazuje pojedynczy
 komunikat o braku wyniku.
 
+## Doradca: układ decyzji i rekomendacji
+
+Doradca ma szerszą kolumnę wyniku niż pozostałe zadania. Główny cel,
+oczekiwany efekt i strategia są przed tabelą chronionych modyfikatorów;
+wspólny nagłówek dopuszczalnego spadku zastępuje powtarzane etykiety.
+Dopuszczalne działania i limity wyszukiwania pozostają obok.
+Po komunikacie o wyniku widać propozycję wraz z poprawą, uporządkowany
+plan działań, porównanie wartości statystyk oraz ocenę realizacji celów.
+Dopiero po tym przeglądzie dostępny jest przycisk ręcznego zastosowania
+wybranego wariantu. To zmiana prezentacji, a nie kolejności działań
+wyznaczonych przez solver ani zasad ich stosowania.
+
 ## Granice zmian
 
 Nie zmieniono algorytmów optymalizacji, API, modelu danych ani formatu zapisów.

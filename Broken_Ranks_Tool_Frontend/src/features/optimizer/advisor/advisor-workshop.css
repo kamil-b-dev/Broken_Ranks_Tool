@@ -1,0 +1,286 @@
+/* Advisor is a decision and recommendation surface, not a goal-list editor.
+   Give its plan more room; keep every setting visible beside it. */
+@media (min-width: 1280px) {
+    .optimizer-console.is-advisor .optimizer-flow-grid {
+        grid-template-columns: minmax(24rem, 0.96fr) minmax(14rem, 0.58fr) minmax(29rem, 1.35fr);
+    }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .optimizer-console.is-advisor .optimizer-flow-grid {
+        grid-template-columns: minmax(26rem, 0.96fr) minmax(25rem, 1.04fr);
+    }
+}
+
+/* One compact goal card, a strategy row, then the modifiers that must survive
+   the recommendation. Scope styles to advisor controls on both layouts. */
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-panel-goals,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-panel-changes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.55rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-panel-goals
+    > .advisor-goal-card,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-panel-changes
+    > .advisor-goal-card {
+    margin: 0;
+    padding: 0.6rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-main-goal-card {
+    border-left: 3px solid #d5a861;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-main-goal-card
+    > label:first-child {
+    color: #efd39f;
+    font-weight: 750;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-main-goal-card select,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-strategy-card select {
+    margin: 0.25rem 0 0.45rem;
+    color: #f0dfc2;
+    font-size: 0.87rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-main-goal-card
+    select:last-child,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-strategy-card
+    select:last-child {
+    margin-bottom: 0;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-strategy-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    align-items: center;
+    gap: 0.4rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-strategy-card select {
+    min-width: 0;
+    margin: 0;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-protection-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6.4rem;
+    gap: 0.35rem;
+    color: #c2b5a4;
+    font-size: 0.69rem;
+    padding: 0.45rem 0.35rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protection-columns
+    span:last-child {
+    text-align: right;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-modifier-row {
+    grid-template-columns: minmax(0, 1fr) 6.4rem;
+    gap: 0.35rem;
+    padding: 0.4rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-modifier-row
+    > label:first-child {
+    min-width: 0;
+    gap: 0.35rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-modifier-row
+    b {
+    color: #ead2a0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-loss-control {
+    min-width: 0;
+    margin-left: auto;
+    color: #c4b8a8;
+    font-size: 0.68rem;
+    gap: 0.2rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-loss-control
+    input {
+    width: 3.8rem;
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-allowed-card
+    .advisor-change-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-panel-changes
+    .advisor-search-limits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-panel-changes
+    .advisor-search-field
+    > span {
+    letter-spacing: 0;
+    text-transform: none;
+    color: #cabda9;
+    font-size: 0.77rem;
+}
+
+/* The selected proposal gives the gain first; its action list, stat comparison,
+   goal review and explicit apply action then read in decision order. */
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    > h5,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    > h5 {
+    font-size: 0.91rem !important;
+    color: #ecd09a !important;
+    letter-spacing: 0 !important;
+    text-transform: none;
+    margin: 0;
+    font-family: var(--ui-font) !important;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-copy
+    strong {
+    color: #f1dfbf;
+    font-size: 0.92rem;
+    line-height: 1.3;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-copy
+    small {
+    color: #e4c78c;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-score
+    strong {
+    color: #e0c18c;
+    font-size: 0.75rem;
+    white-space: normal;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list {
+    display: grid;
+    list-style: decimal;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0 0.5rem 0 1.6rem;
+    color: #eee2ce;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list li {
+    padding: 0.45rem 0.35rem;
+    border-bottom: 1px solid #5b442e;
+    overflow-wrap: anywhere;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list li::marker {
+    color: #e5b977;
+    font-weight: 700;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-comparison-heading {
+    color: #ecd09a;
+    font-size: 0.83rem;
+    font-weight: 700;
+    margin: 0.2rem 0 0;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list {
+    margin: 0;
+    padding: 0;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    color: #e2d7c6;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span
+    strong {
+    color: #a7df90;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span.is-negative
+    strong {
+    color: #f1b08a;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    > .optimizer-apply-variant {
+    min-height: 44px;
+    font-size: 0.92rem;
+    font-weight: 750;
+    margin-top: 0;
+}
+@media (max-width: 360px) {
+    .mobile-app .mobile-optimizer .advisor-protection-columns,
+    .mobile-app .mobile-optimizer .advisor-protections-card .advisor-modifier-row {
+        grid-template-columns: minmax(0, 1fr) 5.3rem;
+    }
+    .mobile-app .mobile-optimizer .advisor-protections-card .advisor-loss-control input {
+        width: 3rem;
+    }
+    .mobile-app
+        .mobile-optimizer
+        .optimizer-changes-section.is-advisor
+        .optimizer-stat-change-list
+        > span {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.15rem;
+    }
+    .mobile-app
+        .mobile-optimizer
+        .optimizer-changes-section.is-advisor
+        .optimizer-stat-change-list
+        > span
+        strong {
+        text-align: left;
+    }
+}
