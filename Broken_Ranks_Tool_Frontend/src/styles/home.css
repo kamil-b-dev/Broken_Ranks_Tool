@@ -197,3 +197,36 @@
         background: linear-gradient(90deg, rgba(2, 2, 2, 0.92), rgba(2, 2, 2, 0.42));
     }
 }
+
+/* The artwork sets atmosphere without obscuring task choices. */
+.app-shell-home .app-masthead {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: auto;
+    margin: 1rem 1rem 0;
+    padding: 0.45rem;
+    background: #11100ef2;
+    border: 1px solid #42362a;
+    border-radius: 0;
+}
+.app-shell-home .home-workspace {
+    align-items: flex-start;
+    overflow: visible;
+}
+.app-shell-home .home-hero-shade {
+    background:
+        linear-gradient(90deg, #080706fa 0%, #0c0b09dc 45%, #0b0908a0 82%),
+        linear-gradient(0deg, #0b0908 0%, transparent 55%);
+}
+.app-shell-home .home-intro {
+    width: min(100%, 76rem);
+    padding: clamp(2rem, 4vw, 4.2rem) clamp(1.5rem, 4vw, 4.5rem);
+    margin-inline: auto;
+}
+.app-shell-home .home-intro h2 {
+    max-width: none;
+    font-size: clamp(2.45rem, 4vw, 4rem);
+    line-height: 1.08;
+}

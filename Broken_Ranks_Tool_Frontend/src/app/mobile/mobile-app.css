@@ -348,3 +348,50 @@
         content: none;
     }
 }
+
+/* Cleaner mobile surfaces, legible navigation and content-led landing. */
+.mobile-app:has(.mobile-home) {
+    background:
+        linear-gradient(180deg, #100e0cd9, #100e0c 46rem),
+        image-set(
+                url("../../assets/mobile/home-hero-abstract.avif") type("image/avif"),
+                url("../../assets/home-hero-abstract.webp") type("image/webp")
+            )
+            center top / auto 24rem no-repeat,
+        #100e0c;
+}
+.mobile-app .mobile-home {
+    min-height: 0;
+    justify-content: flex-start;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 1.3rem;
+}
+.mobile-app .mobile-home h1 {
+    max-width: none;
+    font-size: clamp(2rem, 9vw, 3rem);
+    line-height: 1.08;
+}
+.mobile-app .mobile-navigation {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #171512;
+    border-top-color: #554638;
+    box-shadow: 0 -7px 24px #0005;
+}
+.mobile-app .mobile-navigation a {
+    font-size: clamp(0.64rem, 2.65vw, 0.8rem);
+    text-align: center;
+    overflow-wrap: anywhere;
+    gap: 0.2rem;
+    padding-inline: 0.1rem;
+}
+.mobile-app .mobile-navigation a[aria-current] {
+    border: 0;
+    border-radius: 0;
+    background:
+        linear-gradient(180deg, #49331d99, #1a130df2),
+        url("../../assets/mobile/brushed-bronze-texture.webp") center / 11rem;
+    background-blend-mode: normal, multiply;
+    color: #ffdb9c;
+    box-shadow: inset 0 2px #dbab65;
+}

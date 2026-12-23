@@ -579,3 +579,25 @@
 .mobile-app .mobile-optimizer .optimizer-label-setting select {
     width: 100%;
 }
+
+.mobile-app .mobile-optimizer-mode-help {
+    margin: -0.5rem 0 0.9rem;
+    color: #d0c4b4;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.mobile-app .mobile-optimizer .mobile-page-title h1 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    color: #f6e8d3;
+}
+.mobile-app .mobile-optimizer-sections {
+    background: #171512;
+    border-radius: 0;
+    border-color: #514133;
+}
+.mobile-app .mobile-optimizer-sections button[aria-current] {
+    background: linear-gradient(#4a2a14, #20130e);
+    border-color: #b78a51;
+    color: #ffdfaa;
+    box-shadow: none;
+}

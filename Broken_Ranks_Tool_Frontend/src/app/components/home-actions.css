@@ -1,92 +1,241 @@
-.home-actions,
-.home-recent {
-    font-family: Inter, system-ui, sans-serif;
+/* The functional landing screen: decisions, not decorative chrome. */
+.home-dashboard,
+.home-welcome,
+.home-storage-note {
+    font-family: var(--ui-font, Inter, system-ui, sans-serif);
+}
+.home-welcome .home-kicker {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: #e6bc79;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.home-welcome .home-lead {
+    color: #dfd6c9;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: 1.6;
+    max-width: 46ch;
+    margin-top: 1rem;
+}
+.home-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    width: 100%;
+}
+.home-workflows h3,
+.home-recent h3 {
+    color: #f7f0e5;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
 }
 .home-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
 }
-.home-actions button,
-.home-recent button {
-    min-height: 2.75rem;
-    padding: 0.65rem 1rem;
-    border: 1px solid #a8864e;
-    background: #211a13ee;
-    color: #f8e5bc;
-    font: inherit;
-    font-size: 0.9rem;
+.home-task {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 1rem;
+    align-items: center;
+    gap: 0.8rem;
+    text-align: left;
+    min-height: 4.65rem;
+    border: 1px solid #554638;
+    border-radius: 0;
+    padding: 0.8rem 1rem;
+    color: #f3e8d8;
+    background:
+        linear-gradient(110deg, #261c15e8, #0d0e0df5 70%),
+        url("../../assets/dark-forged-metal-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
     cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease;
 }
-.home-actions button:first-child {
-    background: #573c18;
-    border-color: #d7ac63;
+.home-task:hover:not(:disabled) {
+    border-color: #b89860;
+    background-color: #38281b;
 }
-.home-actions button:disabled,
+.home-task-primary {
+    border-color: #d3a764;
+    background:
+        linear-gradient(110deg, #543719aa, #17120ddc),
+        url("../../assets/dark-forged-metal-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        inset 3px 0 #d3a764,
+        inset 0 1px #e6bc7944;
+}
+.home-task-primary:hover:not(:disabled) {
+    border-color: #f3cf96;
+    background-color: #513b21;
+}
+.home-task-icon,
+.home-library-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0;
+    background: #261b12;
+    border: 1px solid #816039;
+    box-shadow: inset 0 0 8px #0008;
+    color: #f0c683;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+.home-task-icon img,
+.home-task-icon svg,
+.home-library-icon img {
+    width: 1.85rem;
+    height: 1.85rem;
+    object-fit: contain;
+}
+.home-task-copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.25rem;
+}
+.home-task-copy strong {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    font-weight: 700;
+}
+.home-task-copy > span {
+    color: #c9bfb1;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+.home-task-arrow {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #e6bc79;
+}
+.home-task:disabled,
 .home-recent button:disabled {
-    opacity: 0.5;
-    cursor: default;
+    opacity: 0.55;
+    cursor: not-allowed;
 }
-.home-actions button:focus-visible,
+.home-task:focus-visible,
 .home-recent button:focus-visible {
     outline: 2px solid #f3cd85;
     outline-offset: 3px;
 }
 .home-recent {
-    max-width: 38rem;
-    margin-top: 2rem;
     padding: 1rem;
-    background: #11100eec;
-    border: 1px solid #655136;
+    background:
+        linear-gradient(135deg, #211915ee, #0c0d0df5),
+        url("../../assets/dark-forged-metal-texture.webp") center / 24rem;
+    background-blend-mode: normal, soft-light;
+    border: 1px solid #554638;
+    border-radius: 0;
     color: #eee5d6;
 }
 .home-recent-heading {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.7rem;
 }
-.home-recent h3 {
-    margin: 0;
-    font: inherit;
-    font-weight: 600;
+.home-recent-heading p {
+    color: #c9bfb1;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+.home-build-count {
+    align-self: start;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0;
+    color: #f0c683;
+    background: #261c15;
+    border: 1px solid #6f5233;
+    font-size: 0.85rem;
 }
 .home-recent ul {
     list-style: none;
-    margin: 0.75rem 0 0;
+    margin: 0.9rem 0 0;
     padding: 0;
 }
 .home-recent li {
     display: flex;
-    gap: 1rem;
+    gap: 0.75rem;
     align-items: center;
     justify-content: space-between;
     padding-block: 0.75rem;
     border-top: 1px solid #4a3d2b;
 }
-.home-recent li span {
+.home-recent li > span {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.25rem;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 .home-recent time {
     font-size: 0.8rem;
-    color: #c2b5a1;
+    color: #c9bfb1;
 }
-.home-recent p {
-    margin-bottom: 0;
+.home-recent button {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #756044;
+    border-radius: 0;
+    color: #f4dbb1;
+    background: linear-gradient(110deg, #352518, #1a1510);
+    cursor: pointer;
+    font-size: 0.88rem;
+}
+.home-empty {
+    padding: 1.4rem 0;
+    line-height: 1.5;
+}
+.home-empty p:first-child {
+    color: #f1e7d8;
+    font-weight: 600;
+}
+.home-empty p + p {
+    margin-top: 0.4rem;
+    color: #c9bfb1;
+    font-size: 0.875rem;
+}
+.home-recent .home-library-button {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+.home-storage-note {
+    margin-top: 1.2rem;
+    max-width: 56ch;
+    color: #bdb1a1;
+    font-size: 0.82rem;
+    line-height: 1.5;
 }
 .home-actions-mobile .home-intro {
     padding: 0;
     width: 100%;
 }
-.home-actions-mobile .home-actions {
-    display: grid;
-    grid-template-columns: 1fr;
+.home-actions-mobile .home-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
 }
-.home-actions-mobile .home-recent {
-    margin-bottom: 1rem;
+@media (max-width: 900px) {
+    .home-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-task {
+        transition: none;
+    }
 }

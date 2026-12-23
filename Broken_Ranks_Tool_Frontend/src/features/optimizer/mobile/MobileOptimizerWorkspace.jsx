@@ -25,6 +25,7 @@ import { OptimizerLabelContext } from "../optimizerLabelContext";
 import HelpButton from "../../help/HelpButton";
 import AdvisorExclusions from "../advisor/AdvisorExclusions";
 import { useProfessionOptimizerSettings } from "../useProfessionOptimizerSettings";
+import { OPTIMIZER_MODE_COPY } from "../optimizerModeCopy";
 
 export default function MobileOptimizerWorkspace({
     settings: storedSettings,
@@ -88,6 +89,7 @@ export default function MobileOptimizerWorkspace({
                     {t("Tryb")}
                     <select
                         aria-label={t("Tryb optymalizatora")}
+                        aria-describedby="mobile-optimizer-mode-help"
                         disabled={model.isOptimizing}
                         value={mode}
                         onChange={(event) => {
@@ -110,6 +112,9 @@ export default function MobileOptimizerWorkspace({
                         <option value="REORGANIZE">{t("Reorganizacja")}</option>
                     </select>
                 </label>
+                <p id="mobile-optimizer-mode-help" className="mobile-optimizer-mode-help">
+                    {t(OPTIMIZER_MODE_COPY[mode])}
+                </p>
                 <nav
                     className={`mobile-optimizer-sections ${advisory ? "is-advisor" : ""}`}
                     aria-label={t("Sekcje optymalizatora")}

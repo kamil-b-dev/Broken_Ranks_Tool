@@ -166,6 +166,7 @@ export default function MobileApp() {
                             onImport={() => fileInputRef.current?.click()}
                             onOpenLibrary={() => goTo("builds")}
                             onOpenProgression={() => goTo("progression")}
+                            onOpenOptimizer={() => goTo("optimizer")}
                             onOpenBuild={async (id) => {
                                 if (await library.load(id)) goTo("builder");
                             }}

@@ -67,13 +67,15 @@ export default function MobileBuilderWorkspace() {
         <main id="workspace-content" className="mobile-builder">
             <div className="mobile-page-title">
                 <div>
-                    <span className="mobile-eyebrow">{t("Kreator ekwipunku")}</span>
+                    {route.slot && <span className="mobile-eyebrow">{t("Kreator ekwipunku")}</span>}
                     {route.slot ? (
                         <h1 ref={heading} tabIndex={-1}>
                             {t(route.slot.label)}
                         </h1>
                     ) : (
-                        <h1 className="sr-only">{t("Kreator ekwipunku")}</h1>
+                        <h1 ref={heading} tabIndex={-1}>
+                            {t("Kreator ekwipunku")}
+                        </h1>
                     )}
                 </div>
                 <span className="mobile-count">
@@ -140,6 +142,9 @@ export default function MobileBuilderWorkspace() {
                     />
                     {route.section === "equipment" ? (
                         <>
+                            <p className="mobile-builder-guidance">
+                                {t("Wybierz slot, aby dodać przedmiot, gwiazdki, orby i drify.")}
+                            </p>
                             <div className="mobile-slot-list" aria-label={t("Sloty ekwipunku")}>
                                 {SLOTS.map((slot) => {
                                     const item = model.itemForSlot(slot);
@@ -162,7 +167,7 @@ export default function MobileBuilderWorkspace() {
                                             />
                                             <span className="mobile-slot-copy">
                                                 <strong>{t(slot.label)}</strong>
-                                                <span>{item?.name || "Wybierz przedmiot"}</span>
+                                                <span>{item?.name || t("Wybierz przedmiot")}</span>
                                                 {item && (
                                                     <small>
                                                         {t(current.itemStars || 1)}

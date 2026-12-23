@@ -376,3 +376,92 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* Four peer tabs, no orphan tab; equipment list is the primary interaction. */
+.mobile-app .mobile-builder .mobile-page-title {
+    margin-bottom: 0.65rem;
+}
+.mobile-app .mobile-builder .mobile-page-title h1 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    color: #f6e8d3;
+}
+.mobile-app .mobile-sections {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.1rem;
+    padding: 0.2rem;
+    border-radius: 0;
+    border-color: #514133;
+    background: #100e0d;
+    margin-bottom: 0.8rem;
+}
+.mobile-app .mobile-sections button {
+    font-size: clamp(0.71rem, 3vw, 0.9rem);
+    overflow-wrap: anywhere;
+    border-radius: 0;
+}
+.mobile-app .mobile-sections button[aria-current] {
+    background: linear-gradient(#4a2a14, #20130e);
+    border: 1px solid #b78a51;
+    box-shadow: none;
+    color: #ffdfaa;
+}
+.mobile-builder-guidance {
+    color: #d0c4b4;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0.6rem 0 0.75rem;
+}
+.mobile-app .mobile-slot-card {
+    border-radius: 0;
+    border-color: #514236;
+    background:
+        linear-gradient(110deg, #261b14e0, #080a0af5 75%),
+        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow: inset 0 1px #edc58e0d;
+}
+.mobile-app .mobile-slot-card.is-equipped {
+    border-color: #bd965f;
+    border-left-width: 3px;
+}
+.mobile-app .mobile-slot-card:hover {
+    border-color: #ae884d;
+}
+.mobile-app .mobile-slot-copy > span {
+    color: #c2b5a5;
+}
+@media (min-width: 360px) and (max-width: 600px) {
+    .mobile-app .mobile-builder .mobile-slot-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+    .mobile-app .mobile-slot-card {
+        grid-template-columns: 1.9rem minmax(0, 1fr);
+        gap: 0.45rem;
+        padding: 0.55rem;
+        min-height: 4.8rem;
+    }
+    .mobile-app .mobile-slot-card > .equipment-slot-icon {
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+    .mobile-app .mobile-slot-card > span:last-child {
+        display: none;
+    }
+    .mobile-app .mobile-slot-copy strong {
+        font-size: 0.92rem;
+    }
+    .mobile-app .mobile-slot-copy > span {
+        font-size: 0.78rem;
+    }
+}
+@media (max-width: 350px) {
+    .mobile-app .mobile-sections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* The heading is a programmatic focus target, not an interactive control. */
+.mobile-app .mobile-builder h1[tabindex="-1"]:focus {
+    outline: none;
+}

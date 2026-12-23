@@ -83,6 +83,7 @@ export default function DesktopApp() {
                         onImport={() => fileActions.fileInputRef.current?.click()}
                         onOpenLibrary={() => navigate("builds")}
                         onOpenProgression={() => navigate("progression")}
+                        onOpenOptimizer={() => navigate("optimizer")}
                         onOpenBuild={async (id) => {
                             if (await buildLibrary.load(id)) navigate("builder");
                         }}

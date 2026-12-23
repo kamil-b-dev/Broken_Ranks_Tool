@@ -1,4 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
 const MODES = [
     ["BUILD_FROM_SCRATCH", "Od zera"],
     ["ADVISOR", "Doradca"],
@@ -16,9 +17,11 @@ export const OptimizerModeNavigation = ({ settings, onChange }) => {
                     type="button"
                     className="optimizer-mode-window"
                     aria-current={settings.mode === value ? "page" : undefined}
+                    aria-label={t(label)}
                     onClick={() => onChange({ ...settings, mode: value })}
                 >
                     <strong>{t(label)}</strong>
+                    <small>{t(OPTIMIZER_MODE_COPY[value])}</small>
                 </button>
             ))}
         </nav>
