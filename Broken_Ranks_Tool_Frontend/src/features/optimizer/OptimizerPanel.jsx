@@ -214,14 +214,6 @@ const OptimizerPanel = ({
                                     {t("Obliczenia zakończone.")}
                                 </p>
                             )}
-                            <button
-                                type="button"
-                                className="optimizer-flow-jump"
-                                onClick={() => jump(resultHeading)}
-                                aria-label={`${t("Wynik")}: ${t(isOptimizing ? "Śledź obliczenia" : "Przejdź do wyniku")}`}
-                            >
-                                {t("Wynik")} ↓
-                            </button>
                         </section>
                     </aside>
                     <div
@@ -362,16 +354,7 @@ const OptimizerPanel = ({
                             title="Wynik"
                             description={workflow.result}
                             headingRef={resultHeading}
-                        >
-                            <button
-                                type="button"
-                                className="optimizer-flow-jump"
-                                onClick={() => jump(goalsHeading)}
-                                aria-label={`${t("Cele")}: ${t("Wróć do ustawień zadania")}`}
-                            >
-                                ↑ {t("Cele")}
-                            </button>
-                        </OptimizerPhaseHeading>
+                        />
                         <OptimizerReportColumn
                             archive={
                                 <AnalysisArchive

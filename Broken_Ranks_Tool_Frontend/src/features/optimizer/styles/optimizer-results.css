@@ -404,10 +404,6 @@
         grid-column: 1 / -1;
     }
 
-    .optimizer-back-action {
-        min-width: 0;
-    }
-
     .optimizer-priority-toolbar {
         align-items: flex-start;
         flex-direction: column;

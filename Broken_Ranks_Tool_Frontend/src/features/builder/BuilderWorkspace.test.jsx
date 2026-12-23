@@ -9,12 +9,9 @@ vi.mock("./item-database/ItemDatabase", () => ({ default: () => <div>Baza</div> 
 vi.mock("./stats-panel/StatsPanel", () => ({ default: () => <div>Statystyki</div> }));
 vi.mock("./gear-slot/SelectedSlotEditor", () => ({ default: () => <div>Edytor</div> }));
 vi.mock("./BuilderEquipmentWorkbench", () => ({
-    default: ({ children, onOverviewItemDrop, onMaximizeLevels, levelWarnings, onShowStats }) => (
+    default: ({ children, onOverviewItemDrop, onMaximizeLevels, levelWarnings }) => (
         <section>
             {children}
-            <button type="button" onClick={onShowStats}>
-                Statystyki buildu
-            </button>
             <button onClick={() => onMaximizeLevels("drifs")}>max lvl drify</button>
             <button onClick={() => onMaximizeLevels("orbs")}>max lvl orby</button>
             <div role="status">{levelWarnings.join(" ")}</div>
@@ -104,10 +101,10 @@ describe("BuilderWorkspace", () => {
         expect(screen.getByRole("status")).toBeEmptyDOMElement();
     });
 
-    it("jumps to the result section without recalculating the current build", () => {
+    it("keeps the result section available without a redundant jump button", () => {
         render(<BuilderWorkspace {...props} />);
-        fireEvent.click(screen.getByRole("button", { name: "Statystyki buildu" }));
-        expect(screen.getByText("Statystyki").parentElement).toHaveFocus();
+        expect(screen.queryByRole("button", { name: "Statystyki buildu" })).not.toBeInTheDocument();
+        expect(screen.getByText("Statystyki")).toBeVisible();
         expect(props.onCalculateStats).not.toHaveBeenCalled();
     });
 

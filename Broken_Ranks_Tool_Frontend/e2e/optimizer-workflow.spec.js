@@ -70,12 +70,22 @@ for (const [layout, width] of [
         await expect(goal).toHaveValue("CRITICAL_CHANCE");
         await page.getByRole("button", { name: /^Analizuj build$/i }).click();
         await expect.poll(() => captured?.advisor?.goal).toBe("CRITICAL_CHANCE");
-        if (layout === "mobile") await page.getByRole("button", { name: "Pokaż wynik →" }).click();
-        else await page.getByRole("button", { name: /Przejdź do wyniku/ }).click();
-        await expect(page.getByRole("heading", { name: "Wynik", exact: true })).toBeFocused();
+        await expect(
+            page.getByRole("button", { name: /Wróć do kreatora|Edytuj ekwipunek/ })
+        ).toHaveCount(0);
+        await expect(page.locator(".optimizer-flow-jump")).toHaveCount(0);
+        if (layout === "mobile") {
+            await page.getByRole("button", { name: "Pokaż wynik →" }).click();
+            await expect(page.getByRole("heading", { name: "Wynik", exact: true })).toBeFocused();
+        }
         await expect(page.getByLabel("Plan zmian")).toBeVisible();
-        if (layout === "mobile") await expect(goal).toHaveCount(0);
-        await page.getByRole("button", { name: /Wróć do ustawień zadania/ }).click();
+        if (layout === "mobile") {
+            await expect(goal).toHaveCount(0);
+            await page
+                .getByRole("navigation", { name: "Sekcje optymalizatora" })
+                .getByRole("button", { name: "Cel i ochrony" })
+                .click();
+        }
         await expect(goal).toHaveValue("CRITICAL_CHANCE");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
             true

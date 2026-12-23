@@ -251,9 +251,6 @@
     flex-wrap: wrap;
     white-space: normal;
 }
-.optimizer-flow-rail .optimizer-back-action {
-    min-width: 0;
-}
 .optimizer-flow-run-card {
     border: 1px solid #755437;
     background: #15110e;
@@ -296,23 +293,6 @@
     height: auto;
     min-height: 44px;
     white-space: normal;
-}
-.optimizer-flow-jump {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid #8a643b;
-    border-radius: 0;
-    background: #20170d;
-    color: #e9c58f;
-    font: 650 0.85rem var(--ui-font);
-}
-.optimizer-flow-run-card > .optimizer-flow-jump {
-    justify-content: center;
-    width: 100%;
-    margin-top: 0.5rem;
 }
 .optimizer-flow-result {
     padding: 0.9rem;
@@ -681,7 +661,7 @@
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     align-content: start;
     align-items: start;
@@ -703,16 +683,9 @@
 .optimizer-console .optimizer-flow-rail .optimizer-overview-locks {
     grid-column: auto;
 }
-.optimizer-console .optimizer-flow-rail .optimizer-back-action {
-    grid-column: 2;
-    grid-row: 1;
-    padding: 0.35rem 0.6rem;
-    margin: 0.25rem 0.35rem;
-    font-size: 0.65rem;
-}
 .optimizer-console .optimizer-flow-run-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
     gap: 0.2rem 0.5rem;
     padding: 0.35rem 0.6rem;
@@ -757,16 +730,6 @@
     font-size: 0.76rem;
     line-height: 1.3;
 }
-.optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: center;
-    width: auto;
-    min-height: 28px;
-    margin: 0;
-    padding: 0.25rem 0.55rem;
-    font-size: 0.72rem;
-}
 /* The report itself visibly announces completion; keep the additional live
    region for assistive technology without consuming another toolbar row. */
 .optimizer-console .optimizer-flow-result-ready {
@@ -791,11 +754,6 @@
 .optimizer-console .optimizer-phase-number {
     min-height: 1.65rem;
     min-width: 1.65rem;
-    font-size: 0.72rem;
-}
-.optimizer-console .optimizer-flow-result .optimizer-phase-heading .optimizer-flow-jump {
-    min-height: 32px;
-    padding: 0.35rem 0.5rem;
     font-size: 0.72rem;
 }
 .optimizer-console .optimizer-flow-configuration,
@@ -950,10 +908,6 @@
     }
     .optimizer-console .optimizer-flow-run-card {
         grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
-        grid-row: auto;
-        grid-column: 2;
     }
     .optimizer-console .optimizer-flow-goals .optimizer-settings-strip {
         display: block;

@@ -32,7 +32,6 @@ import OptimizerOverviewBar from "../OptimizerOverviewBar";
 export default function MobileOptimizerWorkspace({
     settings: storedSettings,
     onSettingsChange: changeSettings,
-    onBackToBuilder,
 }) {
     const [settings, onSettingsChange] = useProfessionOptimizerSettings(
         storedSettings,
@@ -111,7 +110,6 @@ export default function MobileOptimizerWorkspace({
                     slots={model.requestData.slots}
                     lockedSlots={model.lockedSlots}
                     lockedDrifs={model.lockedDrifs}
-                    onBackToBuilder={onBackToBuilder}
                 />
                 <nav
                     className={`mobile-optimizer-sections optimizer-flow-shortcuts ${advisory ? "is-advisor" : ""}`}
@@ -356,13 +354,6 @@ export default function MobileOptimizerWorkspace({
                             description={workflow.result}
                             headingRef={resultHeading}
                         />
-                        <button
-                            type="button"
-                            className="optimizer-flow-jump"
-                            onClick={() => navigation.change("goals")}
-                        >
-                            ↑ {t("Wróć do ustawień zadania")}
-                        </button>
                         <MobileOptimizerReport model={model} advisory={advisory} />
                     </section>
                 )}

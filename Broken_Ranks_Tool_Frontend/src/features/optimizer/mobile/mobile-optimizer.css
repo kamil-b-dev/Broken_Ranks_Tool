@@ -607,7 +607,7 @@
     min-height: 0;
     display: grid;
     gap: 0;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     border: 1px solid var(--mobile-border);
     background: var(--mobile-material-panel);
     background-blend-mode: normal, soft-light;
@@ -659,16 +659,6 @@
 }
 .mobile-app .mobile-optimizer .optimizer-overview-mobile .optimizer-overview-locks dd span {
     margin: 0;
-}
-.mobile-app .mobile-optimizer .optimizer-overview-mobile .optimizer-back-action {
-    grid-row: 1;
-    grid-column: 2;
-    min-width: 0;
-    min-height: 44px;
-    margin: 0;
-    padding: 0.4rem 0.6rem;
-    border: 0;
-    color: #edc58b;
 }
 .mobile-app .mobile-optimizer-sections button {
     display: flex;

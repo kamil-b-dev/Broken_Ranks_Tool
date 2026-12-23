@@ -79,33 +79,6 @@
     color: #6d4a2a;
 }
 
-.optimizer-back-action {
-    display: flex;
-    min-width: 12.5rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    margin: 0.55rem;
-    padding: 0.55rem 1rem;
-    border: 1px solid rgba(145, 98, 45, 0.74);
-    color: #cba05b;
-    font-family: var(--ui-font);
-    font-size: 0.66rem;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    background: rgba(5, 5, 5, 0.76);
-    transition:
-        border-color 150ms ease,
-        color 150ms ease,
-        background-color 150ms ease;
-}
-
-.optimizer-back-action:hover {
-    border-color: rgba(219, 159, 75, 0.92);
-    color: #edc57d;
-    background-color: rgba(47, 30, 15, 0.66);
-}
-
 .optimizer-console {
     min-height: 0;
     padding: 0;

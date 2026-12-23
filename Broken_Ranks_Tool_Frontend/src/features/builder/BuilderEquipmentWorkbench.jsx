@@ -14,7 +14,6 @@ const BuilderEquipmentWorkbench = ({
     onOverviewItemDrop,
     getBackpackEquipWarning,
     onMaximizeLevels,
-    onShowStats,
     levelWarnings = [],
     children,
     equipmentView = "character",
@@ -31,12 +30,6 @@ const BuilderEquipmentWorkbench = ({
                     <h2>{t("Ekwipunek")}</h2>
                 </div>
                 <div className="builder-equipment-toolbar">
-                    {equipmentView === "character" && onShowStats && (
-                        <button className="builder-stats-jump" type="button" onClick={onShowStats}>
-                            {t("Statystyki buildu")}
-                            <span aria-hidden="true"> ↓</span>
-                        </button>
-                    )}
                     <EquipmentHistoryControls />
                     {onEquipmentViewChange && (
                         <BuilderEquipmentViewSwitch

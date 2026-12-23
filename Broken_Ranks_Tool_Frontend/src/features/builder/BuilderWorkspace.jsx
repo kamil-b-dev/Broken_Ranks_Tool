@@ -7,7 +7,7 @@ import "./styles/builder-theme.css";
 import "../../shared/styles/equipment-icons.css";
 import "../../shared/styles/workbench.css";
 import { maximizeStoneLevels } from "./maximizeStoneLevels";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useBuilderWorkspace } from "./useBuilderWorkspace";
 import CharacterPanel from "./character/CharacterPanel";
 import ItemDatabase from "./item-database/ItemDatabase";
@@ -48,7 +48,6 @@ const BuilderWorkspace = ({
 }) => {
     const { t } = useTranslation();
 
-    const statsSection = useRef(null);
     const [resourceSource, setResourceSource] = useState("database");
     const [equipmentView, setEquipmentView] = useState("character");
     const backpackModel = useBackpackWorkspace({
@@ -109,10 +108,6 @@ const BuilderWorkspace = ({
             />
             <div className="builder-workspace-grid">
                 <BuilderEquipmentWorkbench
-                    onShowStats={() => {
-                        statsSection.current?.scrollIntoView?.({ block: "start" });
-                        statsSection.current?.focus({ preventScroll: true });
-                    }}
                     model={model}
                     data={data}
                     requestData={requestData}
@@ -206,7 +201,7 @@ const BuilderWorkspace = ({
                     </div>
                 </aside>
                 {equipmentView === "character" && (
-                    <div className="builder-stats-region" ref={statsSection} tabIndex={-1}>
+                    <div className="builder-stats-region">
                         <StatsPanel
                             compact
                             requestData={requestData}

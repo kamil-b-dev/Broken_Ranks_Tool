@@ -7,7 +7,7 @@
     gap: 0.1rem;
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-content: center;
     align-items: center;
@@ -36,7 +36,7 @@
 }
 .optimizer-console .optimizer-flow-run-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
     gap: 0.25rem 0.5rem;
 }
@@ -84,13 +84,6 @@
     grid-row: 1;
     align-self: start;
 }
-.optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: start;
-    margin-top: 0.15rem;
-    font-size: 0.72rem;
-}
 /* Descriptive text remains in the accessibility tree. The headings and
    visible help links carry the same labels without imposing a wizard. */
 .optimizer-console .optimizer-phase-heading {
@@ -107,11 +100,6 @@
 }
 .optimizer-console .optimizer-flow-options > .optimizer-phase-heading h2 {
     color: #d2c1a8;
-}
-.optimizer-console .optimizer-flow-result .optimizer-phase-heading .optimizer-flow-jump {
-    color: #c9bba8;
-    font-size: 0.71rem;
-    min-height: 29px;
 }
 /* A priority is an editable game decision, not a secondary label. */
 .optimizer-console .optimizer-priority-name,
@@ -301,10 +289,6 @@
         grid-column: 1;
         grid-row: 1;
         justify-content: start;
-    }
-    .optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
-        grid-column: 2;
-        grid-row: 1;
     }
 }
 @media (max-width: 360px) {

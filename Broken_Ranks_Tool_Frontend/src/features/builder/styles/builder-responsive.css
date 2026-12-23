@@ -251,18 +251,6 @@
     color: #c3ad8b;
     font: 0.8rem/1.45 var(--ui-font);
 }
-.builder-stats-jump {
-    min-height: 36px;
-    padding: 0.5rem 0.75rem;
-    color: #e5c692;
-    border: 1px solid #8a643b;
-    background: #0e0b08;
-    font: 600 0.8rem var(--ui-font);
-}
-.builder-stats-jump:hover {
-    color: #fff0cc;
-    border-color: #e5c692;
-}
 .builder-bulk-tools {
     display: grid;
     gap: 0.65rem;

@@ -8,7 +8,6 @@ const OptimizerOverviewBar = ({
     slots = {},
     lockedSlots = [],
     lockedDrifs = {},
-    onBackToBuilder,
     mobile = false,
 }) => {
     const { t } = useTranslation();
@@ -51,18 +50,6 @@ const OptimizerOverviewBar = ({
                     </dd>
                 </div>
             </dl>
-            {onBackToBuilder && (
-                <button type="button" className="optimizer-back-action" onClick={onBackToBuilder}>
-                    {mobile ? (
-                        t("← Edytuj ekwipunek")
-                    ) : (
-                        <>
-                            <span aria-hidden="true">←</span>
-                            {t("Wróć do kreatora")}
-                        </>
-                    )}
-                </button>
-            )}
         </section>
     );
 };

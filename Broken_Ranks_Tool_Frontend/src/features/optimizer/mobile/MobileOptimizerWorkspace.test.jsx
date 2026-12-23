@@ -35,17 +35,12 @@ const section = (name) =>
             { name, exact: true }
         )
     );
-const back = vi.fn();
 
 function Workspace({ initialSettings }) {
     const { loading } = useEquipment();
     const [settings, setSettings] = useState({ ...DEFAULT_OPTIMIZER_SETTINGS, ...initialSettings });
     return loading ? null : (
-        <MobileOptimizerWorkspace
-            settings={settings}
-            onSettingsChange={setSettings}
-            onBackToBuilder={back}
-        />
+        <MobileOptimizerWorkspace settings={settings} onSettingsChange={setSettings} />
     );
 }
 const mount = (initialSettings = {}) =>
@@ -61,7 +56,6 @@ describe("mobile optimizer integration", () => {
         writeEquipmentDraft(optimizerBuild);
         window.history.replaceState(null, "", "/optimizer?ui=mobile");
         vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-        back.mockClear();
         HTMLDialogElement.prototype.showModal = vi.fn(function () {
             this.open = true;
         });
@@ -99,8 +93,9 @@ describe("mobile optimizer integration", () => {
         );
         pickMode("ADVISOR");
         expect(button("Analizuj build")).toHaveAccessibleDescription(/nie zmienia buildu/);
-        fireEvent.click(within(source).getByRole("button", { name: "← Edytuj ekwipunek" }));
-        expect(back).toHaveBeenCalledOnce();
+        expect(
+            within(source).queryByRole("button", { name: /Edytuj ekwipunek/ })
+        ).not.toBeInTheDocument();
     });
 
     it("keeps advanced goals and options across sections and sends their normalized values", async () => {
@@ -283,7 +278,5 @@ describe("mobile optimizer integration", () => {
         expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Cele");
         expect(screen.getByLabelText("Waga priorytetu dla Szansa na krytyk")).toHaveValue("25");
-        click("← Edytuj ekwipunek");
-        expect(back).toHaveBeenCalledOnce();
     });
 });

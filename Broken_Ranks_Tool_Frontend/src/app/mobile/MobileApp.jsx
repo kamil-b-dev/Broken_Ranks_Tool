@@ -192,7 +192,6 @@ export default function MobileApp() {
                         <MobileOptimizerWorkspace
                             settings={settings}
                             onSettingsChange={setSettings}
-                            onBackToBuilder={() => goTo("builder")}
                         />
                     ) : (
                         <BuildLibraryWorkspace

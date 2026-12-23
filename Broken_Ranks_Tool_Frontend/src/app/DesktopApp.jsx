@@ -102,7 +102,6 @@ export default function DesktopApp() {
                     <OptimizerWorkspace
                         settings={optimizerSettings}
                         onSettingsChange={setOptimizerSettings}
-                        onBackToBuilder={() => navigate("builder")}
                     />
                 )}
                 {!unavailable && mainView === "builds" && (

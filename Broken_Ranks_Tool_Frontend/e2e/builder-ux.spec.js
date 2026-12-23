@@ -52,7 +52,9 @@ test("desktop keeps direct equipment selection and catalog search without a dupl
     await expect(directSelect).toHaveValue("1");
     await directSelect.selectOption("101");
     await expect(directSelect).toHaveValue("101");
-    await page.getByRole("button", { name: "Statystyki buildu", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Statystyki buildu", exact: true })).toHaveCount(
+        0
+    );
     await expect(page.getByRole("heading", { name: "Wynik buildu" })).toBeVisible();
     await page.getByRole("button", { name: "Przelicz statystyki", exact: true }).click();
     await page.getByRole("tab", { name: "Drify", exact: true }).click();
