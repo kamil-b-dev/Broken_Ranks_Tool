@@ -96,3 +96,75 @@ it("shows a save failure, keeps marks in memory and retries the pending checkpoi
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).completed).toEqual([20]);
 });
+
+it("imports a checkpoint only after recomputation and saves it only with explicit action", async () => {
+    const { projectBackupPayload } = await import("./progressionProjectBackup");
+    const { newProject, stageFromPayload } = await import("./progressionProject");
+    const { progressionInputKey, progressionPlanKey } = await import("./progressionProgress");
+    const project = { ...newProject(), target: stageFromPayload(payload, data) };
+    const progress = {
+        version: 1,
+        inputKey: progressionInputKey(project),
+        planKey: await progressionPlanKey(report()),
+        playerLevel: 42,
+        completed: [20],
+        prepared: [],
+    };
+    const previous = JSON.stringify({ ...progress, inputKey: "other", completed: [140] });
+    localStorage.setItem(PROGRESSION_PROGRESS_KEY, previous);
+    const user = userEvent.setup();
+    const { container } = render(
+        <ProgressionWorkspace data={data} createSnapshot={createSnapshot} />
+    );
+    const file = {
+        size: 10,
+        text: async () => JSON.stringify(projectBackupPayload(project, progress)),
+    };
+    fireEvent.change(container.querySelector('input[accept=".json"]'), {
+        target: { files: [file] },
+    });
+    await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Zaplanuj ścieżkę" })).toBeEnabled()
+    );
+    expect(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).toBe(previous);
+    await user.click(screen.getByRole("button", { name: "Zaplanuj ścieżkę" }));
+    expect(await screen.findByRole("checkbox", { name: "Poziom 20 wykonany" })).toBeChecked();
+    expect(screen.getByLabelText("Twój poziom")).toHaveValue(42);
+    expect(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).toBe(previous);
+    await user.click(screen.getByRole("button", { name: "Zapisz przywrócony postęp" }));
+    expect(JSON.parse(localStorage.getItem(PROGRESSION_PROGRESS_KEY))).toEqual(progress);
+});
+
+it("does not restore marks from an import with mismatching plan hash", async () => {
+    const { projectBackupPayload } = await import("./progressionProjectBackup");
+    const { newProject, stageFromPayload } = await import("./progressionProject");
+    const { progressionInputKey } = await import("./progressionProgress");
+    const project = { ...newProject(), target: stageFromPayload(payload, data) };
+    const progress = {
+        version: 1,
+        inputKey: progressionInputKey(project),
+        planKey: "a".repeat(64),
+        playerLevel: 42,
+        completed: [20],
+        prepared: [],
+    };
+    const previous = JSON.stringify({ ...progress, playerLevel: 15 });
+    localStorage.setItem(PROGRESSION_PROGRESS_KEY, previous);
+    const user = userEvent.setup();
+    const { container } = render(
+        <ProgressionWorkspace data={data} createSnapshot={createSnapshot} />
+    );
+    const file = {
+        size: 10,
+        text: async () => JSON.stringify(projectBackupPayload(project, progress)),
+    };
+    fireEvent.change(container.querySelector('input[accept=".json"]'), {
+        target: { files: [file] },
+    });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Odtwórz plan" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Odtwórz plan" }));
+    expect(await screen.findByRole("checkbox", { name: "Poziom 20 wykonany" })).not.toBeChecked();
+    expect(screen.getByLabelText("Twój poziom")).toHaveValue(1);
+    expect(screen.getByText(/Plan z pliku nie jest zgodny/)).toBeVisible();
+    expect(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).toBe(previous);
+});
