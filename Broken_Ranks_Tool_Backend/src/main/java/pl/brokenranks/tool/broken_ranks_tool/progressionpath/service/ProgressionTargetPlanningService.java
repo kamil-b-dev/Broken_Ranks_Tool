@@ -215,7 +215,9 @@ public class ProgressionTargetPlanningService {
             var next = current.stage().equipment();
             for (String key : reserved) {
                 var slot = next.getSlots().get(key);
-                if (slot != null && slot.getItemId() != null)
+                if (slot != null
+                        && slot.getItemId() != null
+                        && !(i == 0 && input.startingPoint() != null))
                     throw new IllegalStateException("Zajęto slot res.");
             }
             var transition = transitions.toStage(inventory, previous, next, i, true);
@@ -237,7 +239,16 @@ public class ProgressionTargetPlanningService {
                                                 key, ProgressionEquipmentSequence.stars(slot));
                                 });
             var changes = changes(previous, next, context, sequence, ownedItems, ownedItemSlots);
-            if (i == 0)
+            if (i > 0) {
+                for (String key : new TreeSet<>(reserved)) {
+                    var before = previous.getSlots().get(key);
+                    if (before != null && before.getItemId() != null)
+                        changes.add(
+                                EQUIPMENT_SLOT.fromKey(key).label()
+                                        + ": zdejmij przedmiot, zachowaj go i kamienie; slot res.");
+                }
+            }
+            if (i == 0 && input.startingPoint() == null)
                 reserved.stream()
                         .sorted()
                         .forEach(

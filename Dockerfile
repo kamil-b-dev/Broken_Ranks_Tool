@@ -22,7 +22,7 @@ FROM eclipse-temurin:21-jre-jammy@sha256:affcab5356e1270ac35d2361ee83135af2f03e8
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -o Acquire::Retries=0 --only-upgrade --no-install-recommends -y \
-        apt libapt-pkg6.0 libbrotli1 libssl3 openssl \
+        apt libapt-pkg6.0 libbrotli1 libc-bin libc6 locales libssl3 openssl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system app && useradd --system --gid app --home-dir /app app \
     && mkdir -p /app/data

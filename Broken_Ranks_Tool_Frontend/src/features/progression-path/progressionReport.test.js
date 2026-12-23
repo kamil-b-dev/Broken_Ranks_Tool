@@ -17,6 +17,26 @@ describe("player progression summary", () => {
         expect(group.purchases).toEqual([]);
         expect(group.prepareCount).toBe(0);
     });
+    it("treats a reserved ring in the starting snapshot as owned and shows its removal", () => {
+        const report = legendReport();
+        report.stages = report.stages.slice(0, 2);
+        report.stages[0].stage.id = "starting-point";
+        report.stages[1].stage.characterLevel = report.stages[0].stage.characterLevel;
+        report.stages[0].stage.equipment.slots.ring1 = { itemId: 99, itemStars: 3 };
+        report.stages[1].stage.equipment.slots.ring1 = { itemId: null };
+        report.stages[0].actions = [];
+        report.stages[0].orbActions = [];
+        report.stages[1].actions = [];
+        report.stages[1].orbActions = [];
+        report.resSlots = ["ring1"];
+        const group = createProgressionView(report, reportData).groups[0];
+        expect(group.before.slots.ring1.itemId).toBe(99);
+        expect(
+            group.paths.find((path) => path.slot === "ring1").states.map((slot) => slot.itemId)
+        ).toEqual([99, null]);
+        expect(group.purchases.some((purchase) => purchase.itemId === 99)).toBe(false);
+        expect(group.itemUpgrades.some((path) => path.slot === "ring1")).toBe(false);
+    });
     it("distinguishes starring a purchased replacement from upgrading an epic to its legend", () => {
         const data = {
             items: [

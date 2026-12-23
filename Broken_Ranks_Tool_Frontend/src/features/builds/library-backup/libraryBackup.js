@@ -102,12 +102,11 @@ export async function readLibraryBackup(file, data) {
     return parseLibraryBackup(payload, data);
 }
 
+const nameKey = (name) => name.trim().toLocaleLowerCase("pl-PL");
+
 export const libraryConflicts = (existing, incoming) =>
     existing.filter(
-        (record) =>
-            record.id === incoming.id ||
-            record.name.trim().toLocaleLowerCase("pl-PL") ===
-                incoming.name.trim().toLocaleLowerCase("pl-PL")
+        (record) => record.id === incoming.id || nameKey(record.name) === nameKey(incoming.name)
     );
 
 export function planLibraryImport(existing, incoming, decisions = {}) {
@@ -165,7 +164,7 @@ export function mergeLibraryBackup(
         );
     const result = structuredClone(existing);
     const usedIds = new Set([...existing, ...incoming].map((entry) => entry.id));
-    const usedNames = new Set([...existing, ...incoming].map((entry) => entry.name));
+    const usedNames = new Set([...existing, ...incoming].map((entry) => nameKey(entry.name)));
     for (const { record, choice, targetId } of plan.actions) {
         if (choice === "skip") continue;
         const next = structuredClone(record);
@@ -186,8 +185,8 @@ export function mergeLibraryBackup(
                 do {
                     const ending = ` (${suffix++})`;
                     name = normalizeBuildName(record.name.slice(0, 48 - ending.length) + ending);
-                } while (usedNames.has(name));
-                usedNames.add(name);
+                } while (usedNames.has(nameKey(name)));
+                usedNames.add(nameKey(name));
                 next.name = name;
             }
             result.push(next);

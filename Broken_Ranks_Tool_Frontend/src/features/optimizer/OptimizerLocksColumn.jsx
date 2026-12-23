@@ -133,6 +133,7 @@ const OptimizerLocksColumn = ({
                                         title={t(
                                             slotLocked ? "Odblokuj slot" : "Zablokuj cały slot"
                                         )}
+                                        aria-pressed={slotLocked}
                                         className="optimizer-lock-button"
                                     >
                                         <LockIcon locked={slotLocked} />
@@ -172,6 +173,7 @@ const OptimizerLocksColumn = ({
                                                             onToggleDrif(slot.key, index)
                                                         }
                                                         disabled={slotLocked}
+                                                        aria-pressed={drifLocked}
                                                         title={t(
                                                             drifLocked
                                                                 ? "Odblokuj drif"

@@ -11,6 +11,7 @@ import { APP_ROUTES } from "../useAppRoute";
 import LanguageSwitcher from "../../shared/i18n/LanguageSwitcher";
 import OptimizerLabelSettings from "../../features/optimizer/OptimizerLabelSettings";
 import HelpButton from "../../features/help/HelpButton";
+import { MAX_SAVED_BUILDS } from "../../features/builds/buildLibraryStorage";
 import "./app-header.css";
 
 const AppHeader = ({
@@ -120,7 +121,9 @@ const AppHeader = ({
                     </span>
                     <span className="main-switch-label">
                         {t("Buildy lokalne")}
-                        <small>{t(buildCount)}/10</small>
+                        <small>
+                            {t(buildCount)}/{t(MAX_SAVED_BUILDS)}
+                        </small>
                     </span>
                 </a>
                 <HelpButton
@@ -137,8 +140,10 @@ const AppHeader = ({
                 <button
                     type="button"
                     onClick={onSaveBuild}
-                    disabled={disabled || buildCount >= 10}
-                    title={t(buildCount >= 10 ? "Biblioteka lokalna jest pełna" : undefined)}
+                    disabled={disabled || buildCount >= MAX_SAVED_BUILDS}
+                    title={t(
+                        buildCount >= MAX_SAVED_BUILDS ? "Biblioteka lokalna jest pełna" : undefined
+                    )}
                     className="header-action header-action-primary"
                 >
                     <svg aria-hidden="true" viewBox="0 0 24 24">

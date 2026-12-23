@@ -98,7 +98,11 @@ const countSupplies = (entries, keyFor) => {
 /** Presentation only: keep every original snapshot and operation in chronological order. */
 export const createProgressionView = (report, data, t = identity) => {
     const groups = [];
-    let previous = { slots: {} };
+    // An explicit starting frame is already owned and equipped; it is not a purchase or upgrade.
+    let previous =
+        report.stages[0]?.stage.id === "starting-point"
+            ? report.stages[0].stage.equipment
+            : { slots: {} };
     for (const result of report.stages) {
         const level = result.stage.characterLevel;
         if (groups.at(-1)?.level !== level) groups.push({ level, steps: [], before: previous });
