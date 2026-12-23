@@ -379,7 +379,6 @@ export default function ProgressionWorkspace({
             <div className="progression-sources">
                 <section className="progression-source">
                     <h2>{t("Cel rozwoju")}</h2>
-                    <p>{t("Wybierz końcowy build, do którego chcesz dojść.")}</p>
                     <label>
                         {t("Docelowy build")}
                         <select
@@ -476,11 +475,6 @@ export default function ProgressionWorkspace({
                         {t(hasAdvancedSettings ? "Własne ustawienia" : "Domyślne ustawienia")}
                     </span>
                 </summary>
-                <p>
-                    {t(
-                        "Dostosuj częstotliwość wymiany, statystyki, resy i obowiązkowe przedmioty."
-                    )}
-                </p>
                 <div className="progression-advanced-options">
                     <label
                         className="progression-gap"
@@ -537,7 +531,7 @@ export default function ProgressionWorkspace({
                 <ProgressionRequiredItems project={project} update={update} data={data} />
             </details>
             {!project.target && (
-                <p id={targetHintId} className="progression-run-hint">
+                <p id={targetHintId} className="sr-only">
                     {t("Wybierz docelowy build, aby zaplanować ścieżkę.")}
                 </p>
             )}

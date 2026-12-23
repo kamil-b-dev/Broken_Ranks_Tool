@@ -28,7 +28,6 @@ export default function ProgressionStartingControls({
     return (
         <div className="progression-starting-controls">
             <h2>{t("Punkt startowy")}</h2>
-            <p>{t("Wybierz posiadany build i plecak albo zacznij od poziomu 1.")}</p>
             <label>
                 {t("Początek ścieżki")}
                 <select
