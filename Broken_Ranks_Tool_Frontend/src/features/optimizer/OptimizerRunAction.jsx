@@ -83,7 +83,10 @@ const OptimizerRunAction = ({
                     </button>
                 )}
             </div>
-            <p className="optimizer-action-hint" id={hintId}>
+            <p
+                className={priorityCount === 0 ? "optimizer-action-hint" : "sr-only"}
+                id={hintId}
+            >
                 {t(optimizerRunHint({ mode, backpackOnly, priorityCount }))}
             </p>
             <CalculationCooldownNotice id={cooldownId} seconds={cooldownSeconds} />

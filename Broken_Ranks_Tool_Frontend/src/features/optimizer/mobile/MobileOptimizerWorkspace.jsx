@@ -361,7 +361,14 @@ export default function MobileOptimizerWorkspace({
                     className={`mobile-optimizer-actions ${navigation.section === "result" ? "is-result" : ""}`}
                 >
                     <p className="optimizer-flow-mobile-run-label">{t("Uruchom zadanie")}</p>
-                    <p className="optimizer-action-hint" id={hintId}>
+                    <p
+                        className={
+                            !advisory && !reorganize && !model.prioritizedBonuses.length
+                                ? "optimizer-action-hint"
+                                : "sr-only"
+                        }
+                        id={hintId}
+                    >
                         {t(
                             optimizerRunHint({
                                 mode: settings.mode,
