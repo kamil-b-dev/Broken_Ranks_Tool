@@ -96,7 +96,7 @@
 }
 
 .app-shell-home .app-masthead .optimizer-label-setting option {
-    color: #e8e0d4;
+    color: var(--ui-text);
     background: #100e0c;
 }
 
@@ -113,7 +113,7 @@
         .header-actions .header-action,
         .header-actions .header-action-label small
     ) {
-    color: var(--color-stone-100, #f5f5f4);
+    color: var(--ui-text);
 }
 
 .home-workspace {
@@ -156,7 +156,7 @@
 .home-intro h2 {
     max-width: 12ch;
     margin: 0;
-    color: #f0e9df;
+    color: var(--ui-text);
     font-family: var(--display-font);
     font-size: clamp(2.8rem, 4vw, 4.8rem);
     font-weight: 500;

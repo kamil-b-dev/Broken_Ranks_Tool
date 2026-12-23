@@ -2,7 +2,7 @@
 .optimizer-workflow-intro {
     min-width: 0;
     padding: 1.15rem;
-    color: #e8dfd1;
+    color: var(--ui-text);
     background:
         linear-gradient(110deg, #292018dd, #11100ef5),
         url("../../../assets/dark-forged-metal-texture.webp") center / 28rem;
@@ -21,13 +21,13 @@
     font-size: 0.73rem;
 }
 .optimizer-workflow-intro h2 {
-    color: #f3e7d3;
+    color: var(--ui-text);
     font: 600 clamp(1.25rem, 2.2vw, 1.95rem)/1.15 var(--display-font);
 }
 .optimizer-workflow-intro-caption p,
 .optimizer-workflow-current-copy {
     font: 0.86rem/1.5 var(--ui-font);
-    color: #cbbba8;
+    color: var(--ui-text-muted);
 }
 .optimizer-workflow-current-copy {
     display: none;
@@ -59,7 +59,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    color: #f1e0c3;
+    color: var(--ui-text);
     text-align: left;
 }
 .optimizer-workflow-intro .optimizer-mode-choice-button:disabled {
@@ -79,10 +79,10 @@
 }
 .optimizer-workflow-intro .optimizer-mode-window strong {
     font-size: 1.02rem;
-    color: #f0dfc2;
+    color: var(--ui-text);
 }
 .optimizer-workflow-intro .optimizer-mode-window small {
-    color: #d3c3af;
+    color: var(--ui-text);
     font-size: 0.83rem;
     line-height: 1.45;
 }
@@ -134,7 +134,7 @@
     scroll-margin-top: 1.5rem;
 }
 .optimizer-phase-heading p {
-    color: #cbbba8;
+    color: var(--ui-text-muted);
     margin-top: 0.25rem;
     font: 0.85rem/1.4 var(--ui-font);
 }
@@ -264,7 +264,7 @@
     display: grid;
     gap: 0.6rem;
     padding: 0.5rem 0.25rem;
-    color: #e8d6b7;
+    color: var(--ui-text);
 }
 .optimizer-flow-run-card .optimizer-run-bar {
     position: static;
@@ -541,7 +541,7 @@
 .optimizer-flow-configuration .optimizer-flow-empty-goals {
     margin: 0.75rem;
     padding: 1.1rem;
-    color: #d3c3af;
+    color: var(--ui-text);
     background: #1c1510;
     border: 1px dashed #8a643b;
     font: 0.86rem/1.5 var(--ui-font);
@@ -568,7 +568,7 @@
     font-weight: 700;
 }
 .reorganization-task-description {
-    color: #cbbba8;
+    color: var(--ui-text-muted);
     font: 0.86rem/1.5 var(--ui-font);
     margin-top: -0.5rem;
 }
@@ -845,7 +845,7 @@
 }
 .optimizer-console .optimizer-flow-result .optimizer-status-metrics dt {
     margin: 0;
-    color: #b7a99a;
+    color: var(--ui-text-muted);
 }
 .optimizer-console .optimizer-flow-result .optimizer-status-details {
     margin-top: 0.4rem;

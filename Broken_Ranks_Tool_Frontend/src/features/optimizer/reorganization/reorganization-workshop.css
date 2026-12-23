@@ -67,7 +67,7 @@
 }
 :is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
     .reorganization-add:disabled {
-    color: #af9a81;
+    color: var(--ui-text-muted);
 }
 :is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-preflight {
     margin: 0;
@@ -120,7 +120,7 @@
     min-width: 0;
 }
 .optimizer-console.is-reorganization .reorganization-protection-values {
-    color: #c3b39e;
+    color: var(--ui-text-muted);
     line-height: 1.45;
     font-size: 0.69rem;
 }
@@ -140,7 +140,7 @@
 }
 .reorganization-space-metrics dt {
     font-size: 0.73rem;
-    color: #d3c3aa;
+    color: var(--ui-text);
 }
 .reorganization-space-metrics dd {
     margin: 0.1rem 0 0;
@@ -197,7 +197,7 @@
     font-weight: 750;
 }
 .reorganization-operation-heading > span {
-    color: #e3d7c6;
+    color: var(--ui-text);
     font-size: 0.84rem;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -211,7 +211,7 @@
     line-height: 1.4;
 }
 .reorganization-route-from {
-    color: #c8b9a6;
+    color: var(--ui-text-muted);
     font-size: 0.81rem;
     overflow-wrap: anywhere;
 }
@@ -220,14 +220,14 @@
     font-size: 1rem;
 }
 .reorganization-route-to {
-    color: #f1dfbf;
+    color: var(--ui-text);
     font-size: 0.87rem;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 .reorganization-operation-location {
     margin-top: 0.3rem;
-    color: #c3b29a;
+    color: var(--ui-text-muted);
     font-size: 0.76rem;
 }
 .reorganization-report .reorganization-destination-list {
@@ -253,7 +253,7 @@
     align-items: center;
     padding: 0.4rem 0.5rem;
     border-bottom: 1px solid #674b30;
-    color: #e9dcc8;
+    color: var(--ui-text);
     font-size: 0.85rem;
 }
 .reorganization-comparison .reorganization-route {

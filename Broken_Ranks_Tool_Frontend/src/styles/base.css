@@ -7,6 +7,39 @@
     --font-serif: var(--ui-font);
 }
 
+/* Legacy neutral text utilities use the same palette without altering
+   stone backgrounds, borders, rarity colors or other semantic utilities. */
+@layer utilities {
+    .text-stone-100 {
+        color: var(--ui-text-bright);
+    }
+    .text-stone-200,
+    .text-stone-300 {
+        color: var(--ui-text);
+    }
+    .text-stone-400,
+    .text-stone-500 {
+        color: var(--ui-text-muted);
+    }
+    .text-stone-600 {
+        color: var(--ui-text-dim);
+    }
+    @media (hover: hover) {
+        .hover\:text-stone-200:hover,
+        .hover\:text-stone-300:hover,
+        :where(.group:hover) .group-hover\:text-stone-200 {
+            color: var(--ui-text);
+        }
+        .hover\:text-stone-400:hover,
+        :where(.group:hover) .group-hover\:text-stone-400 {
+            color: var(--ui-text-muted);
+        }
+    }
+    .disabled\:text-stone-600:disabled {
+        color: var(--ui-text-dim);
+    }
+}
+
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
@@ -37,9 +70,14 @@
     --ui-line: rgba(121, 92, 60, 0.48);
     --ui-line-bright: rgba(193, 144, 75, 0.72);
     --ui-gold: #d4a454;
+    --ui-gold-bright: #e4ba70;
     --ui-gold-soft: #a87a3d;
-    --ui-text: #e8e0d4;
-    --ui-text-muted: #948c82;
+    /* Shared equipment-gold typography. Only neutral text uses these
+       tokens; category, rarity and feedback colors retain their meanings. */
+    --ui-text: var(--ui-gold-bright);
+    --ui-text-bright: #f4d8a4;
+    --ui-text-muted: #bda67f;
+    --ui-text-dim: #a18a69;
     --builder-accent: #c62949;
     --builder-accent-dark: #541222;
     --optimizer-accent: #a76bff;
@@ -52,7 +90,8 @@ html {
 }
 
 body {
-    @apply text-gray-200 font-sans;
+    @apply font-sans;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     min-width: 320px;
     min-height: 100vh;
@@ -88,7 +127,7 @@ input:focus-visible {
     left: 0.75rem;
     padding: 0.7rem 0.9rem;
     border: 1px solid #d39a45;
-    color: #fff7e8;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.72rem;
     font-weight: 700;
@@ -151,7 +190,7 @@ input:focus-visible {
 .build-file-notice button {
     width: 1.8rem;
     height: 1.8rem;
-    color: #aaa49c;
+    color: var(--ui-text-muted);
     font-size: 1.25rem;
     line-height: 1;
     transition:
@@ -179,7 +218,7 @@ input:focus-visible {
     gap: 1rem;
     padding: 2rem;
     border: 1px solid rgba(113, 82, 48, 0.54);
-    color: #a59d92;
+    color: var(--ui-text-muted);
     text-align: left;
     background:
         radial-gradient(circle at 50% 0%, rgba(127, 35, 35, 0.13), transparent 24rem),
@@ -202,7 +241,7 @@ input:focus-visible {
 
 .workspace-state h2 {
     margin: 0;
-    color: #e1d8cb;
+    color: var(--ui-text);
     font-family: var(--display-font);
     font-size: 1.1rem;
     letter-spacing: 0.08em;

@@ -23,7 +23,7 @@
     max-width: 100%;
     font-size: 1rem;
     border-color: #71604d;
-    color: #f0e9df;
+    color: var(--ui-text);
 }
 .mobile-app .mobile-optimizer :is(input, select):focus-visible {
     outline: 2px solid var(--mobile-gold);
@@ -420,7 +420,7 @@
         calc(1rem + env(safe-area-inset-bottom, 0px));
     border: 1px solid var(--mobile-border);
     background: #181614;
-    color: #f0e9df;
+    color: var(--ui-text);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -582,13 +582,13 @@
 
 .mobile-app .mobile-optimizer-mode-help {
     margin: -0.5rem 0 0.9rem;
-    color: #d0c4b4;
+    color: var(--ui-text);
     font-size: 0.875rem;
     line-height: 1.45;
 }
 .mobile-app .mobile-optimizer .mobile-page-title h1 {
     font-size: clamp(1.35rem, 5vw, 1.75rem);
-    color: #f6e8d3;
+    color: var(--ui-text);
 }
 .mobile-app .mobile-optimizer-sections {
     background: #171512;

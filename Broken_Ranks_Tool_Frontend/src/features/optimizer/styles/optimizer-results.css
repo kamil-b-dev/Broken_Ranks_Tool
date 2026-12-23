@@ -104,7 +104,7 @@
     gap: 0.45rem;
     padding: 0.48rem;
     border: 1px solid rgba(77, 61, 47, 0.72);
-    color: #a9a198;
+    color: var(--ui-text-muted);
     text-align: left;
     background:
         linear-gradient(105deg, rgba(19, 14, 11, 0.74), rgba(2, 3, 3, 0.92)),
@@ -144,7 +144,7 @@
 .optimizer-variant-copy strong,
 .optimizer-variant-score strong {
     overflow: hidden;
-    color: #c5bdb4;
+    color: var(--ui-text-muted);
     font-size: 0.6rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -153,7 +153,7 @@
 .optimizer-variant-copy small,
 .optimizer-variant-score small {
     margin-top: 0.12rem;
-    color: #756d67;
+    color: var(--ui-text-dim);
     font-size: 0.48rem;
 }
 
@@ -171,7 +171,7 @@
     margin-top: 0.55rem;
     padding: 0.65rem;
     border: 1px solid rgba(197, 48, 62, 0.96);
-    color: #ebd3bc;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.62rem;
     font-weight: 700;
@@ -223,7 +223,7 @@
 
 .optimizer-change-item small {
     overflow: hidden;
-    color: #746d67;
+    color: var(--ui-text-dim);
     font-size: 0.48rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -238,7 +238,7 @@
 
 .optimizer-change-placement > span {
     overflow: hidden;
-    color: #736b65;
+    color: var(--ui-text-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -460,7 +460,7 @@
 .advisor-action-list {
     list-style: decimal;
     padding-left: 1.4rem;
-    color: #d4cbc1;
+    color: var(--ui-text);
     font-size: 0.8rem;
     line-height: 1.65;
 }

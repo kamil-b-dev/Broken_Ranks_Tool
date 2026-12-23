@@ -34,7 +34,7 @@
 }
 
 .app-shell .app-masthead .main-switch a:not([aria-current]):not([aria-disabled="true"]) {
-    color: #b6aa98;
+    color: var(--ui-text-muted);
 }
 
 .app-shell .app-masthead .main-switch-icon {

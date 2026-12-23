@@ -161,6 +161,66 @@ test("all workspace titles and controls use the same equipment UI font", async (
     }
 });
 
+test("equipment gold is the default text color in every workspace", async ({ page }) => {
+    const gold = "rgb(228, 186, 112)";
+    const cases = [
+        ["/builder?ui=desktop", ".builder-theme .workbench-heading h2"],
+        ["/optimizer?ui=desktop", ".optimizer-overview dd"],
+        ["/builds?ui=desktop", ".library-backup-actions button"],
+        ["/progression-path?ui=desktop", ".progression-source select"],
+        ["/?ui=desktop", ".home-intro h2"],
+        ["/builder?ui=mobile", ".mobile-builder .mobile-page-title h1"],
+        ["/optimizer?ui=mobile", ".mobile-optimizer"],
+        ["/builds?ui=mobile", ".build-library-theme"],
+        ["/progression-path?ui=mobile", ".progression-source select"],
+    ];
+    for (const [url, selector] of cases) {
+        const mobile = url.includes("ui=mobile");
+        await page.setViewportSize({ width: mobile ? 390 : 1440, height: 900 });
+        await page.goto(url);
+        const target = page.locator(selector).first();
+        await expect(target).toBeVisible();
+        await expect(page.locator("body")).toHaveCSS("color", gold);
+        await expect(target).toHaveCSS("color", gold);
+    }
+    await page.goto("/builder?ui=desktop");
+    await page.locator(".builder-theme").evaluate((container) => {
+        for (const [name, className] of [
+            ["neutral", "text-stone-300"],
+            ["muted", "text-stone-400"],
+            ["offense", "text-red-400"],
+            ["defense", "text-sky-400"],
+            ["utility", "text-emerald-400"],
+            ["background", "bg-stone-950"],
+        ]) {
+            const element = document.createElement("span");
+            element.dataset.colorProbe = name;
+            element.className = className;
+            element.textContent = name;
+            container.append(element);
+        }
+    });
+    await expect(page.locator('[data-color-probe="neutral"]')).toHaveCSS("color", gold);
+    await expect(page.locator('[data-color-probe="muted"]')).toHaveCSS(
+        "color",
+        "rgb(189, 166, 127)"
+    );
+    for (const name of ["offense", "defense", "utility"]) {
+        await expect(page.locator(`[data-color-probe="${name}"]`)).not.toHaveCSS("color", gold);
+    }
+    expect(
+        await page.locator('[data-color-probe="background"]').evaluate((element) => {
+            const probe = document.createElement("span");
+            probe.style.backgroundColor = "var(--color-stone-950)";
+            element.append(probe);
+            return (
+                getComputedStyle(element).backgroundColor ===
+                getComputedStyle(probe).backgroundColor
+            );
+        })
+    ).toBe(true);
+});
+
 test("desktop scroll panes extend to the bottom of the full optional lock column and follow its height", async ({
     page,
 }) => {

@@ -206,7 +206,7 @@
     gap: 0.18rem;
     padding: 0.75rem 1.5rem;
     border: 1px solid #991b1b;
-    color: #e7e5e4;
+    color: var(--ui-text);
     background-image:
         linear-gradient(rgba(62, 4, 13, 0.44), rgba(5, 2, 3, 0.72)),
         url("../../../assets/ui/crimson-lacquer-texture.webp");
@@ -228,7 +228,7 @@
 }
 
 .optimizer-mode-window:has(button[aria-current="page"]) {
-    color: #e7e5e4;
+    color: var(--ui-text);
     box-shadow:
         0 0 15px rgba(153, 27, 27, 0.35),
         inset 0 -2px rgba(248, 113, 113, 0.58);
@@ -242,7 +242,7 @@
 }
 
 .optimizer-mode-window small {
-    color: #776f68;
+    color: var(--ui-text-dim);
     font-size: 0.53rem;
     line-height: 1.3;
 }
@@ -409,7 +409,7 @@
     gap: 0.35rem;
     min-height: 4.5rem;
     padding: 0.75rem 1rem;
-    color: #ede3d4;
+    color: var(--ui-text);
     border: 1px solid #554638;
     border-radius: 0;
     background:
@@ -425,7 +425,7 @@
     box-shadow: none;
 }
 .optimizer-mode-window:has(button[aria-current="page"]) {
-    color: #f9e6c6;
+    color: var(--ui-text);
     background:
         linear-gradient(110deg, #4a2717, #170e0a),
         url("../../../assets/ui/crimson-lacquer-texture.webp") center / 18rem;
@@ -440,7 +440,7 @@
     text-transform: none;
 }
 .optimizer-mode-window small {
-    color: #c9bfb1;
+    color: var(--ui-text-muted);
     font-size: 0.82rem;
     line-height: 1.4;
 }
@@ -469,7 +469,7 @@
 .optimizer-empty-result p {
     font-size: 0.85rem;
     line-height: 1.5;
-    color: #c9bfb1;
+    color: var(--ui-text-muted);
 }
 .optimizer-workflow-heading p {
     margin-top: 0.2rem;
@@ -493,7 +493,7 @@
     min-height: 44px;
 }
 .optimizer-settings-mode-choice small {
-    color: #c9bfb1;
+    color: var(--ui-text-muted);
     line-height: 1.3;
     font-size: 0.72rem;
     font-weight: 400;
@@ -504,7 +504,7 @@
 }
 .optimizer-settings-options label span {
     font-size: 0.8rem;
-    color: #d1c5b7;
+    color: var(--ui-text);
 }
 .optimizer-settings-options input[type="checkbox"] {
     width: 1.05rem;
@@ -554,7 +554,7 @@
 .optimizer-stat-change-list .optimizer-comparison-key {
     grid-column: 1 / -1;
     margin: 0 0 0.35rem;
-    color: #d1c5b7;
+    color: var(--ui-text);
     font-size: 0.76rem;
     line-height: 1.4;
 }
@@ -587,7 +587,7 @@
     order: 0;
     display: flex;
     justify-content: flex-start;
-    color: #c9bfb1;
+    color: var(--ui-text-muted);
     font-size: 0.75rem;
 }
 .optimizer-run-bar :is(.optimizer-run-action, .optimizer-apply-variant) {
@@ -619,7 +619,7 @@
 }
 .optimizer-overview dt,
 .optimizer-overview-locks dd small {
-    color: #c2b5a4;
+    color: var(--ui-text-muted);
 }
 @media (min-width: 1024px) {
     .optimizer-console .optimizer-main-grid.without-locks {

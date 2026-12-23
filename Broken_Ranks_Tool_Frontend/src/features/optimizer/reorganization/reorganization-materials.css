@@ -45,7 +45,7 @@
     button[data-reorganization-task] {
     background: linear-gradient(125deg, var(--reorg-inactive-wash), #09090a 95%);
     border: 1px solid var(--reorg-edge);
-    color: #cfc4b4;
+    color: var(--ui-text);
 }
 :is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
     .reorganization-tasks
@@ -56,7 +56,7 @@
     background-position: center;
     border-color: var(--reorg-accent);
     border-left-width: 3px;
-    color: #f3e7d4;
+    color: var(--ui-text);
     box-shadow:
         inset 0 -2px var(--reorg-accent),
         inset 0 1px #ffffff12;
@@ -80,7 +80,7 @@
     .reorganization-tasks
     button[data-reorganization-task]:hover:not(:disabled) {
     border-color: var(--reorg-accent);
-    color: #f3e7d4;
+    color: var(--ui-text);
 }
 
 /* Use the material as a workshop surface, with a dark veil under editable

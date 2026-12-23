@@ -30,11 +30,11 @@
     padding: 8px;
     border: 1px solid var(--ui-line);
     background: #1c1917;
-    color: #e7e5e4;
+    color: var(--ui-text);
     border-radius: 0;
 }
 .progression-shopping p {
-    color: #bdb5ad;
+    color: var(--ui-text-muted);
     font-size: 0.8rem;
     margin: 12px 0;
 }
@@ -67,7 +67,7 @@
 }
 .progression-shopping small {
     display: block;
-    color: #bdb5ad;
+    color: var(--ui-text-muted);
     margin-top: 4px;
 }
 .progression-shopping section:last-child {

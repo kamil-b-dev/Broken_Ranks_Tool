@@ -45,7 +45,7 @@
     border: 0;
     border-left: 1px solid rgba(162, 120, 61, 0.35);
     border-radius: 0;
-    color: #eee4d1;
+    color: var(--ui-text);
     background-color: rgba(0, 0, 0, 0.28);
     font: inherit;
 }
@@ -57,7 +57,7 @@
     outline-offset: -3px;
 }
 .equipment-profession-control option {
-    color: #eee4d1;
+    color: var(--ui-text);
     background: #12100e;
 }
 .equipment-requirements ul {

@@ -67,7 +67,7 @@
 }
 
 .optimizer-overview-locks dd small {
-    color: #82776d;
+    color: var(--ui-text-dim);
     font-size: 0.58rem;
     font-weight: 400;
     letter-spacing: 0.06em;
@@ -177,7 +177,7 @@
 }
 
 .optimizer-column-heading p {
-    color: #776f69;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.62rem;
     line-height: 1.35;
@@ -208,7 +208,7 @@
 .optimizer-lock-filters button {
     padding: 0.52rem 0.4rem;
     border-right: 1px solid rgba(94, 62, 31, 0.64);
-    color: #77716d;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.58rem;
     letter-spacing: 0.1em;
@@ -316,7 +316,7 @@
 
 .optimizer-lock-copy strong {
     overflow: hidden;
-    color: #c6c0b8;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.68rem;
     text-overflow: ellipsis;
@@ -334,7 +334,7 @@
     align-items: center;
     justify-content: center;
     border-left: 1px solid rgba(94, 65, 37, 0.6);
-    color: #70675e;
+    color: var(--ui-text-dim);
     background: rgba(0, 0, 0, 0.36);
 }
 
@@ -413,7 +413,7 @@
 
 .optimizer-lock-empty {
     padding: 1rem;
-    color: #6b625b;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.65rem;
     font-style: italic;

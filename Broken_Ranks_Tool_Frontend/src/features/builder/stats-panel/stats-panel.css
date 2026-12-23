@@ -50,7 +50,7 @@
 }
 .stat-columns-heading {
     padding: 6px;
-    color: #b9afa0;
+    color: var(--ui-text-muted);
     font-size: 11px;
     font-weight: 500;
 }
@@ -62,7 +62,7 @@
 }
 .stat-drif-count,
 .stat-drif-multiplier {
-    color: #d6cfc3;
+    color: var(--ui-text);
     font-size: 12px;
 }
 .stat-columns-grid .stat-value {
@@ -83,7 +83,7 @@
     font-variant-numeric: tabular-nums;
 }
 .stat-cap {
-    color: #b9afa0;
+    color: var(--ui-text-muted);
     font: 400 11px/1.5 var(--ui-font);
     letter-spacing: normal;
     text-transform: none;

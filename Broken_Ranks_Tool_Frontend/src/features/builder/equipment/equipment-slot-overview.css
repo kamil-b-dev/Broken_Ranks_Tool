@@ -8,7 +8,7 @@
     gap: 0.65rem;
     padding: 0.45rem 0.6rem;
     border: 1px solid rgba(116, 78, 42, 0.78);
-    color: #a59e95;
+    color: var(--ui-text-muted);
     text-align: left;
     background:
         linear-gradient(105deg, rgba(34, 26, 20, 0.82), rgba(5, 7, 7, 0.94) 58%),
@@ -78,7 +78,7 @@
     justify-content: space-between;
     gap: 0.45rem;
     overflow: hidden;
-    color: #ddd3c5;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.78rem;
     font-weight: 700;
@@ -91,7 +91,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.45rem;
-    color: #746e68;
+    color: var(--ui-text-dim);
     font-size: 0.58rem;
 }
 
@@ -171,7 +171,7 @@
 
 .equipment-slot-overview-empty {
     margin: auto 0;
-    color: #625c57;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.68rem;
     font-style: italic;

@@ -23,7 +23,7 @@
 .build-record-tools select {
     width: 100%;
     padding: 0.5rem;
-    color: #eee7da;
+    color: var(--ui-text);
     background: #12100e;
     border: 1px solid #665136;
     border-radius: 0;

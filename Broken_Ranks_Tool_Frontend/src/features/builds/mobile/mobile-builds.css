@@ -2,7 +2,7 @@
 .mobile-app .build-library-theme {
     min-width: 0;
     font-family: var(--ui-font);
-    color: #f0e9df;
+    color: var(--ui-text);
 }
 .mobile-app .build-library-theme :is(h2, h3, strong, small, span, label, button, time) {
     font-family: var(--ui-font);
@@ -58,7 +58,7 @@
     padding: 0.6rem;
     border: 1px solid rgba(124, 88, 47, 0.78);
     border-radius: 0;
-    color: #f0e9df;
+    color: var(--ui-text);
     font-size: 1rem;
     background: var(--mobile-material-control);
     background-blend-mode: normal, soft-light;

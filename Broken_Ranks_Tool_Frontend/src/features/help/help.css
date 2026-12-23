@@ -27,8 +27,8 @@
     --help-line: rgba(166, 116, 55, 0.78);
     --help-line-soft: rgba(126, 90, 47, 0.38);
     --help-gold: #e4ba70;
-    --help-text: #e8e0d4;
-    --help-muted: #b9afa0;
+    --help-text: var(--ui-text);
+    --help-muted: var(--ui-text-muted);
     --help-panel:
         linear-gradient(155deg, rgba(24, 22, 20, 0.96), rgba(5, 6, 7, 0.98) 68%),
         url("../../assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
@@ -227,7 +227,7 @@
     padding: 9px 10px;
     border: 1px solid transparent;
     border-bottom-color: var(--help-line-soft);
-    color: #c2b6a4;
+    color: var(--ui-text-muted);
     font-size: 13px;
     text-decoration: none;
 }
@@ -363,7 +363,7 @@
     border: 1px solid rgba(157, 116, 56, 0.65);
     border-left: 3px solid #c3924b;
     background: linear-gradient(110deg, rgba(88, 61, 21, 0.28), rgba(8, 7, 5, 0.8));
-    color: #dbc6a5;
+    color: var(--ui-text);
 }
 .help-related {
     display: flex;

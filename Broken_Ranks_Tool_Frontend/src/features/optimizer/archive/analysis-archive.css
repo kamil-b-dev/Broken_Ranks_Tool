@@ -1,6 +1,6 @@
 .analysis-archive {
     min-width: 0;
-    color: #c5b9ad;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.75rem;
     line-height: 1.5;
@@ -10,7 +10,7 @@
     margin-left: auto;
     padding: 0.1rem 0.45rem;
     border: 1px solid rgba(124, 83, 39, 0.55);
-    color: #a99b88;
+    color: var(--ui-text-muted);
     font-size: 0.65rem;
     font-weight: 400;
     letter-spacing: normal;
@@ -52,7 +52,7 @@
 
 .analysis-archive-save {
     border-color: rgba(197, 48, 62, 0.85);
-    color: #ead6c4;
+    color: var(--ui-text);
     background: linear-gradient(180deg, rgba(93, 10, 20, 0.85), rgba(26, 4, 8, 0.95));
 }
 
@@ -128,7 +128,7 @@
 }
 
 .analysis-archive-select time {
-    color: #aa9e91;
+    color: var(--ui-text-muted);
     font-size: 0.7rem;
     overflow-wrap: anywhere;
 }
@@ -175,7 +175,7 @@
 }
 
 .analysis-archive-empty {
-    color: #aa9e91;
+    color: var(--ui-text-muted);
 }
 
 .analysis-archive-error {
@@ -211,7 +211,7 @@
     flex-wrap: wrap;
     align-items: end;
     gap: 0.6rem;
-    color: #c4b8a6;
+    color: var(--ui-text-muted);
 }
 
 .analysis-archive-filters label {
@@ -226,14 +226,14 @@
     min-height: 44px;
     padding: 0.5rem;
     border: 1px solid rgba(128, 86, 42, 0.75);
-    color: #e8e0d4;
+    color: var(--ui-text);
     font: inherit;
     font-size: 1rem;
     background: #080707;
 }
 
 .analysis-archive-hint {
-    color: #c4b8a6;
+    color: var(--ui-text-muted);
     line-height: 1.5;
 }
 .analysis-archive-preview-label {

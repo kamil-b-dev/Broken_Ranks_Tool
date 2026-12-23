@@ -14,7 +14,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Przebudowano warsztat drifów wokół trzech zadań: **Od zera**, **Doradca** i **Reorganizacja**. Na komputerze cele, ustawienia i wynik można porównywać obok siebie; na telefonie konfiguracja i raport mają czytelne osobne widoki.
 - Wyróżniono priorytety, wartości docelowe i osiągnięte wyniki, ograniczono powtarzające się opisy i mało istotne informacje. Blokady i zaawansowane ustawienia pozostają dostępne.
 - Lista priorytetów i limitów przewija się we własnym obszarze, gdy jest długa; pasek narzędzi pozostaje poza przewijaniem. Działa również z klawiaturą i na telefonie. Na szerokim desktopie obie listy (bonusy i priorytety) dopasowują się do wysokości kolumny ustawień i blokad.
-- Dodano trzy lekkie, autorskie ikony wektorowe warsztatu drifów i ujednolicono typografię wszystkich obszarów z krojem używanym w ekwipunku.
+- Dodano trzy lekkie, autorskie ikony wektorowe warsztatu drifów i ujednolicono typografię wszystkich obszarów z krojem oraz domyślnym złotym kolorem tekstu używanym w ekwipunku. Zachowano kolory kategorii, ostrzeżeń i błędów.
 - Uporządkowano raport Doradcy: widoczna propozycja, plan działań, porównanie statystyk, ochrona parametrów i jawne zastosowanie rekomendacji.
 - Rozróżniono operacje reorganizacji (ulepszanie, wstawianie, zwalnianie miejsca), wykorzystując istniejące tekstury. Instrukcje zmian wyraźniej pokazują źródło, cel, zużycie pojemności i efekt przed/po.
 - Uproszczono planer rozwoju: wybór punktu startowego i celu przed szczegółowymi ustawieniami; wyeksponowano następny etap, zakupy, ulepszenia i przeniesienia.

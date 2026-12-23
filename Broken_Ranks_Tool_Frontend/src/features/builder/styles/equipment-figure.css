@@ -137,7 +137,7 @@
     gap: 0.65rem;
     padding: 0.55rem;
     border: 1px solid rgba(116, 78, 42, 0.72);
-    color: #8e847a;
+    color: var(--ui-text-dim);
     background:
         linear-gradient(105deg, rgba(31, 24, 19, 0.86), rgba(4, 6, 6, 0.95) 62%),
         url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 18rem;

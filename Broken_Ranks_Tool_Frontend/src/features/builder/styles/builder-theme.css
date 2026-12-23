@@ -3,7 +3,7 @@
     --builder-crimson-bright: #cf3e50;
     --builder-crimson-dark: rgba(55, 7, 16, 0.86);
     --builder-gold: #d3a052;
-    --builder-gold-bright: #e4ba70;
+    --builder-gold-bright: var(--ui-gold-bright);
     --builder-gold-line: rgba(166, 116, 55, 0.78);
 }
 

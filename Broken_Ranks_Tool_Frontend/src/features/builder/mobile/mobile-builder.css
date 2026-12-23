@@ -1,8 +1,8 @@
 .mobile-app:has(.mobile-builder) {
     --mobile-border: rgba(166, 116, 55, 0.78);
-    --mobile-muted: #a59e95;
+    --mobile-muted: var(--ui-text-muted);
     --mobile-surface: #090909;
-    --mobile-gold: #e4ba70;
+    --mobile-gold: var(--ui-gold-bright);
     background:
         linear-gradient(rgba(7, 7, 7, 0.48), rgba(4, 5, 5, 0.7)),
         url("../../../assets/mobile/builder-page-backdrop-texture.webp") center top / 68rem 68rem
@@ -113,7 +113,7 @@
 }
 .mobile-app .mobile-slot-copy strong {
     font-size: 1rem;
-    color: #f0e9df;
+    color: var(--ui-text);
 }
 .mobile-app .mobile-slot-copy > span {
     font-size: 0.875rem;
@@ -194,7 +194,7 @@
     min-width: 0;
     max-width: 100%;
     font-size: 1rem;
-    color: #e5daca;
+    color: var(--ui-text);
     padding: 0.5rem 0.15rem;
     border: 1px solid rgba(124, 88, 47, 0.78);
     border-radius: 0.2rem;
@@ -307,7 +307,7 @@
         linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
         url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 34rem;
     background-blend-mode: normal, soft-light;
-    color: #f0e9df;
+    color: var(--ui-text);
     border: 1px solid rgba(166, 116, 55, 0.78);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -383,7 +383,7 @@
 }
 .mobile-app .mobile-builder .mobile-page-title h1 {
     font-size: clamp(1.35rem, 5vw, 1.75rem);
-    color: #f6e8d3;
+    color: var(--ui-text);
 }
 .mobile-app .mobile-sections {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -406,7 +406,7 @@
     color: #ffdfaa;
 }
 .mobile-builder-guidance {
-    color: #d0c4b4;
+    color: var(--ui-text);
     font-size: 0.875rem;
     line-height: 1.5;
     margin: 0.6rem 0 0.75rem;
@@ -428,7 +428,7 @@
     border-color: #ae884d;
 }
 .mobile-app .mobile-slot-copy > span {
-    color: #c2b5a5;
+    color: var(--ui-text-muted);
 }
 @media (min-width: 360px) and (max-width: 600px) {
     .mobile-app .mobile-builder .mobile-slot-list {

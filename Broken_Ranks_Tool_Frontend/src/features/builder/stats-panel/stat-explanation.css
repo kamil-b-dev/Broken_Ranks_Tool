@@ -2,11 +2,11 @@
     --stat-line: rgba(166, 116, 55, 0.78);
     --stat-line-soft: rgba(126, 90, 47, 0.45);
     --stat-gold: #e4ba70;
-    --stat-muted: #b9afa0;
+    --stat-muted: var(--ui-text-muted);
     font: 400 14px/1.6 var(--ui-font);
     letter-spacing: normal;
     text-transform: none;
-    color: #e8e0d4;
+    color: var(--ui-text);
     background:
         linear-gradient(155deg, rgba(24, 22, 20, 0.96), rgba(5, 6, 7, 0.98) 68%),
         url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 28rem;

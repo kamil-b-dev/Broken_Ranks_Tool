@@ -7,7 +7,7 @@ dialog.mobile-item-picker {
     max-height: min(90dvh, 60rem);
     max-width: 100%;
     padding: 1.15rem;
-    color: #eee7da;
+    color: var(--ui-text);
     background:
         linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
         url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 34rem;
@@ -43,7 +43,7 @@ dialog.mobile-item-picker::backdrop {
     border: 1px solid #74532e;
     border-radius: 0;
     background-color: #11100e;
-    color: #eee4d1;
+    color: var(--ui-text);
     padding: 0.6rem;
     min-height: 44px;
     min-width: 0;
@@ -80,7 +80,7 @@ dialog.mobile-item-picker::backdrop {
     margin-top: 0;
 }
 .mobile-item-picker .mobile-muted {
-    color: #c0b4a4;
+    color: var(--ui-text-muted);
     margin-bottom: 0.5rem;
 }
 .mobile-item-picker .mobile-picker-results {
@@ -100,7 +100,7 @@ dialog.mobile-item-picker::backdrop {
 }
 .mobile-item-picker .mobile-picker-results span,
 .mobile-item-picker .picker-current {
-    color: #c7b9a2;
+    color: var(--ui-text-muted);
     font-size: 0.82rem;
 }
 .mobile-item-picker .mobile-picker-detail dl > div {

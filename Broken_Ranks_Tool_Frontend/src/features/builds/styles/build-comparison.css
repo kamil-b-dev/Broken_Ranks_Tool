@@ -31,7 +31,7 @@
 .build-comparison-hero strong {
     overflow: hidden;
     margin-top: 0.2rem;
-    color: #d8ccbd;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 1.08rem;
     text-overflow: ellipsis;
@@ -40,7 +40,7 @@
 
 .build-comparison-hero small {
     margin-top: 0.2rem;
-    color: #776f66;
+    color: var(--ui-text-dim);
     font-size: 0.75rem;
 }
 
@@ -63,7 +63,7 @@
 .build-comparison-difference-strip > span {
     padding: 0.45rem 0.55rem;
     border-right: 1px solid rgba(82, 61, 43, 0.52);
-    color: #756d65;
+    color: var(--ui-text-dim);
     font-size: 0.75rem;
     text-align: center;
     text-transform: uppercase;
@@ -97,7 +97,7 @@
     padding: 0.55rem 0.8rem;
     border: 1px solid transparent;
     border-bottom: 0;
-    color: #776f67;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.87rem;
     font-weight: 700;
@@ -112,7 +112,7 @@
 }
 
 .build-comparison-toolbar > label {
-    color: #81776d;
+    color: var(--ui-text-dim);
     font-size: 0.825rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -167,7 +167,7 @@
 
 .build-comparison-row strong {
     overflow: hidden;
-    color: #bfb4a8;
+    color: var(--ui-text-muted);
     font-size: 0.9rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -175,7 +175,7 @@
 
 .build-comparison-row small {
     margin-top: 0.18rem;
-    color: #6f675f;
+    color: var(--ui-text-dim);
     font-size: 0.72rem;
 }
 
@@ -201,7 +201,7 @@
 
 .build-comparison-header > * {
     background: #090807;
-    color: #81766a;
+    color: var(--ui-text-dim);
     font-size: 0.78rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -209,14 +209,14 @@
 
 .build-comparison-no-differences {
     margin: 2rem;
-    color: #6f675f;
+    color: var(--ui-text-dim);
     font-size: 0.96rem;
     text-align: center;
 }
 
 .build-comparison-hint {
     margin: 0.55rem 0 0;
-    color: #776d64;
+    color: var(--ui-text-dim);
     font-size: 0.81rem;
 }
 
@@ -263,7 +263,7 @@
 .build-drif-analysis-heading small,
 .build-drif-result-heading small {
     margin-top: 0.12rem;
-    color: #726960;
+    color: var(--ui-text-dim);
     font-size: 0.735rem;
 }
 
@@ -318,13 +318,13 @@
     flex-direction: column;
     padding: 0.55rem 0.65rem;
     border-left: 1px solid rgba(76, 57, 41, 0.52);
-    color: #bfb3a4;
+    color: var(--ui-text-muted);
     font-size: 0.87rem;
 }
 
 .build-drif-profile-grid > strong small {
     margin-top: 0.15rem;
-    color: #70685f;
+    color: var(--ui-text-dim);
     font-size: 0.705rem;
     font-weight: 400;
 }
@@ -361,7 +361,7 @@
 
 .build-drif-profile-label small {
     margin-top: 0.12rem;
-    color: #675f58;
+    color: var(--ui-text-dim);
     font-size: 0.66rem;
 }
 
@@ -377,13 +377,13 @@
 
 .build-drif-profile-row > div > strong {
     grid-row: 1 / span 2;
-    color: #d0c1b1;
+    color: var(--ui-text);
     font-family: var(--display-font);
     font-size: 1.5rem;
 }
 
 .build-drif-profile-row > div > span {
-    color: #7e756c;
+    color: var(--ui-text-dim);
     font-size: 0.705rem;
 }
 
@@ -396,7 +396,7 @@
 .build-drif-profile-row > div i,
 .build-drif-token > i {
     border: 1px solid rgba(88, 73, 60, 0.64);
-    color: #5d5751;
+    color: var(--ui-text-dim);
     font-size: 0.66rem;
     font-style: normal;
 }
@@ -419,7 +419,7 @@
 .build-drif-category-groups > div > span {
     display: block;
     margin-bottom: 0.3rem;
-    color: #81766b;
+    color: var(--ui-text-dim);
     font-size: 0.735rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -466,7 +466,7 @@
 
 .build-drif-token > span strong {
     overflow: hidden;
-    color: #c8bbad;
+    color: var(--ui-text-muted);
     font-size: 0.81rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -474,7 +474,7 @@
 
 .build-drif-token > span small {
     overflow: hidden;
-    color: #716860;
+    color: var(--ui-text-dim);
     font-size: 0.645rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -493,7 +493,7 @@
 
 .build-drif-token > em {
     grid-column: 2 / -1;
-    color: #8d7f71;
+    color: var(--ui-text-dim);
     font-size: 0.645rem;
     font-style: normal;
 }
@@ -501,7 +501,7 @@
 .build-drif-empty {
     margin: 0;
     padding: 0.85rem;
-    color: #716860;
+    color: var(--ui-text-dim);
     font-size: 0.825rem;
     text-align: center;
 }
@@ -533,7 +533,7 @@
 
 .build-drif-unique-grid article > small {
     padding: 0.55rem 0;
-    color: #6f665d;
+    color: var(--ui-text-dim);
     font-size: 0.72rem;
     line-height: 1.45;
 }

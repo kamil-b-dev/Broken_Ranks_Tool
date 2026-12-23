@@ -1,11 +1,11 @@
 /* Every selector is scoped to the mobile presentation. Desktop is untouched. */
 .mobile-app {
     --mobile-border: #494038;
-    --mobile-muted: #b6aca0;
+    --mobile-muted: var(--ui-text-muted);
     --mobile-surface: #191716;
-    --mobile-gold: #e6bc79;
+    --mobile-gold: var(--ui-gold-bright);
     font-family: var(--ui-font);
-    color: #f0e9df;
+    color: var(--ui-text);
     min-height: 100dvh;
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         calc(5rem + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
@@ -162,7 +162,7 @@
 .mobile-app .mobile-home h1 {
     max-width: 12ch;
     margin: 0;
-    color: #f0e9df;
+    color: var(--ui-text);
     font-family: var(--display-font);
     font-size: clamp(2.5rem, 12vw, 4.4rem);
     font-weight: 500;
@@ -191,7 +191,7 @@
 }
 .mobile-app select :is(option, optgroup) {
     background-color: var(--mobile-surface);
-    color: #f0e9df;
+    color: var(--ui-text);
 }
 .mobile-app select option:checked {
     background-color: #4c321d;
@@ -238,7 +238,7 @@
     border: 1px solid #71604d;
     border-radius: 0;
     background: #100f0e;
-    color: #f0e9df;
+    color: var(--ui-text);
     font-size: 1rem;
 }
 .mobile-app .mobile-back {
@@ -260,9 +260,9 @@
 /* The optimizer and library inherit the mobile builder's material palette. */
 .mobile-app:has(.mobile-optimizer, .build-library-theme) {
     --mobile-border: rgba(166, 116, 55, 0.78);
-    --mobile-muted: #b6aca0;
+    --mobile-muted: var(--ui-text-muted);
     --mobile-surface: #090909;
-    --mobile-gold: #e4ba70;
+    --mobile-gold: var(--ui-gold-bright);
     --mobile-material-panel:
         linear-gradient(155deg, rgba(25, 24, 24, 0.98), rgba(7, 8, 8, 0.99) 62%),
         url("../../assets/dark-forged-metal-texture.webp") center / 28rem;

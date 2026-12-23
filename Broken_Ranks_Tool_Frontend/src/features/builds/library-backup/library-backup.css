@@ -2,7 +2,7 @@
     padding: 1rem;
     border: 1px solid #655239;
     background: #13120fea;
-    color: #eee5d6;
+    color: var(--ui-text);
     font-family: var(--ui-font);
 }
 .library-backup-actions {
@@ -20,7 +20,7 @@
     padding: 0.5rem 0.8rem;
     border: 1px solid #92764e;
     background: #211c15;
-    color: #f5e5c7;
+    color: var(--ui-text);
     font: inherit;
     cursor: pointer;
 }

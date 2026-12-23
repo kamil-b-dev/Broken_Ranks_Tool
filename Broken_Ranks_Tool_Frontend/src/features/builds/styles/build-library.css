@@ -14,7 +14,7 @@
 .build-library-heading h2,
 .build-library-panel-heading h3 {
     margin: 0;
-    color: #e6ddcf;
+    color: var(--ui-text);
     font-family: var(--display-font);
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -28,7 +28,7 @@
 .build-library-heading > div > p:last-child {
     max-width: 46rem;
     margin: 0.55rem 0 0;
-    color: #8e857b;
+    color: var(--ui-text-dim);
     font-size: 0.76rem;
     line-height: 1.55;
 }
@@ -60,13 +60,13 @@
     border: 1px solid rgba(126, 87, 44, 0.7);
     border-right: 0;
     padding: 0.7rem 0.8rem;
-    color: #ded4c7;
+    color: var(--ui-text);
     font-size: 0.76rem;
     background: rgba(2, 3, 3, 0.82);
 }
 
 .build-library-save-form select {
-    color: #b9a994;
+    color: var(--ui-text-muted);
 }
 
 .build-library-save-form button {
@@ -94,7 +94,7 @@
 .build-library-save-form > small {
     display: block;
     margin-top: 0.35rem;
-    color: #746b61;
+    color: var(--ui-text-dim);
     font-size: 0.56rem;
     text-align: right;
 }
@@ -131,7 +131,7 @@
 
 .build-library-panel-heading > span,
 .build-library-panel-heading > button {
-    color: #877a6c;
+    color: var(--ui-text-dim);
     font-size: 0.56rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -161,7 +161,7 @@
     align-items: center;
     justify-content: center;
     padding: 2rem;
-    color: #6e655c;
+    color: var(--ui-text-dim);
     text-align: center;
 }
 
@@ -181,7 +181,7 @@
 
 .build-library-empty strong,
 .build-comparison-empty strong {
-    color: #bcaa94;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.78rem;
     letter-spacing: 0.09em;
@@ -222,7 +222,7 @@
 
 .saved-build-compare {
     grid-column: 2;
-    color: #8f8172;
+    color: var(--ui-text-dim);
     font-size: 0.63rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -297,7 +297,7 @@
 
 .saved-build-copy strong {
     overflow: hidden;
-    color: #ddd1c1;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.78rem;
     text-overflow: ellipsis;
@@ -307,13 +307,13 @@
 .saved-build-copy small,
 .saved-build-copy span,
 .saved-build-card time {
-    color: #756d64;
+    color: var(--ui-text-dim);
     font-size: 0.6rem;
 }
 
 .saved-build-copy small {
     margin-top: 0.16rem;
-    color: #9b8b78;
+    color: var(--ui-text-dim);
 }
 
 .saved-build-card time {
@@ -333,7 +333,7 @@
 .saved-build-actions button {
     padding: 0.28rem 0.45rem;
     border: 1px solid rgba(89, 75, 62, 0.68);
-    color: #8f877e;
+    color: var(--ui-text-dim);
     font-size: 0.58rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -342,7 +342,7 @@
 
 .saved-build-actions button:hover {
     border-color: rgba(170, 125, 72, 0.82);
-    color: #d9c8b3;
+    color: var(--ui-text);
 }
 
 .saved-build-actions .is-primary {
@@ -364,7 +364,7 @@
 .build-library-matches,
 .build-library-filters label,
 .build-library-comparison-summary {
-    color: #c4b8a6;
+    color: var(--ui-text-muted);
     font-size: 0.8rem;
 }
 
@@ -396,7 +396,7 @@
 }
 
 .build-library-filters input::placeholder {
-    color: #b6aa99;
+    color: var(--ui-text-muted);
 }
 
 .build-library-comparison-summary {

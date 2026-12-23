@@ -26,7 +26,7 @@
 .optimizer-report-view-switch button {
     min-height: 2.5rem;
     padding: 0.5rem;
-    color: #aa9e91;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.72rem;
     background: rgba(4, 4, 5, 0.76);
@@ -150,7 +150,7 @@
 
 .optimizer-status-applied {
     margin-top: 0.4rem;
-    color: #c5b9ad;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.8rem;
     line-height: 1.5;
@@ -160,7 +160,7 @@
     margin-top: 0.8rem;
     font-family: var(--ui-font);
     font-size: 0.8rem;
-    color: #c5b9ad;
+    color: var(--ui-text-muted);
 }
 
 .optimizer-status-details > summary {
@@ -229,7 +229,7 @@
 }
 
 .optimizer-status-metrics dd {
-    color: #d6c4b1;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.82rem;
     font-weight: 700;
@@ -238,7 +238,7 @@
 
 .optimizer-status-metrics dt {
     margin-top: 0.12rem;
-    color: #71685f;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.68rem;
     text-align: center;
@@ -264,7 +264,7 @@
 
 .optimizer-status-empty p {
     max-width: 16rem;
-    color: #6f6862;
+    color: var(--ui-text-dim);
     font-style: italic;
 }
 
@@ -290,14 +290,14 @@
 .optimizer-goal-row strong,
 .optimizer-goal-row > div > span {
     overflow: hidden;
-    color: #bdb5ad;
+    color: var(--ui-text-muted);
     font-size: 0.58rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .optimizer-goal-row small {
-    color: #6f6862;
+    color: var(--ui-text-dim);
     font-size: 0.46rem;
     text-transform: uppercase;
 }
@@ -334,7 +334,7 @@
 }
 
 .optimizer-report-empty {
-    color: #6d655f;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.6rem;
     font-style: italic;

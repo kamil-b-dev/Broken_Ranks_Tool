@@ -336,5 +336,5 @@
     max-width: 100%;
 }
 .builder-workspace-grid .equipment-slot-overview-empty {
-    color: #b7a99a;
+    color: var(--ui-text-muted);
 }

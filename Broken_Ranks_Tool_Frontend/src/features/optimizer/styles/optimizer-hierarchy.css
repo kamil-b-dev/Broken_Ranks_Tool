@@ -14,7 +14,7 @@
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview-title {
     padding-block: 0.2rem;
-    color: #b6a48b;
+    color: var(--ui-text-muted);
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview-title strong {
     font-size: 0.75rem;
@@ -25,11 +25,11 @@
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview dl dt {
     font-size: 0.65rem;
-    color: #b6a99a;
+    color: var(--ui-text-muted);
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview dl dd {
     font-size: 0.92rem;
-    color: #d7c5a5;
+    color: var(--ui-text);
 }
 .optimizer-console .optimizer-flow-rail .optimizer-overview-locks dd {
     font-size: 0.92rem;
@@ -99,12 +99,12 @@
     border-left-color: #81613c;
 }
 .optimizer-console .optimizer-flow-options > .optimizer-phase-heading h2 {
-    color: #d2c1a8;
+    color: var(--ui-text);
 }
 /* A priority is an editable game decision, not a secondary label. */
 .optimizer-console .optimizer-priority-name,
 .mobile-app .mobile-optimizer .optimizer-priority-name {
-    color: #f0dfc2;
+    color: var(--ui-text);
     font-size: 0.85rem;
     font-weight: 720;
     white-space: normal;
@@ -118,7 +118,7 @@
 }
 .optimizer-console .optimizer-priority-compact-meta,
 .mobile-app .mobile-optimizer .optimizer-priority-compact-meta {
-    color: #bcae9c;
+    color: var(--ui-text-muted);
     font-size: 0.68rem;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -172,7 +172,7 @@
     min-width: 0;
 }
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-name strong {
-    color: #eee1cc;
+    color: var(--ui-text);
     white-space: normal;
     overflow: visible;
     overflow-wrap: anywhere;
@@ -180,7 +180,7 @@
     line-height: 1.3;
 }
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-row small {
-    color: #b7a99a;
+    color: var(--ui-text-muted);
     font-size: 0.65rem;
     text-transform: none;
     line-height: 1.35;
@@ -212,7 +212,7 @@
     justify-content: flex-start;
 }
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-target > span {
-    color: #f0e2c9;
+    color: var(--ui-text);
     font-size: 0.98rem;
     font-weight: 700;
     white-space: normal;
@@ -224,7 +224,7 @@
     justify-content: flex-start;
 }
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-count > span {
-    color: #c7b9a7;
+    color: var(--ui-text-muted);
     font-size: 0.79rem;
     white-space: normal;
 }
@@ -254,7 +254,7 @@
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-status-applied {
     border-left: 2px solid #a48b66;
     padding-left: 0.45rem;
-    color: #dfd1bd;
+    color: var(--ui-text);
     font-weight: 600;
 }
 :is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-variant-card.is-active {
@@ -274,7 +274,7 @@
     .optimizer-flow-result
     .optimizer-report-view-switch
     button:not([aria-pressed="true"]) {
-    color: #b8a99a;
+    color: var(--ui-text-muted);
     background: #110e0c;
 }
 @media (max-width: 1279px) {
