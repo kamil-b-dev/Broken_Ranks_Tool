@@ -64,13 +64,12 @@ test("desktop keeps direct equipment selection and catalog search without a dupl
                 top: style.borderTopWidth,
                 bottom: style.borderBottomWidth,
                 color: style.borderTopColor,
-                last: row.matches(":last-child"),
             };
         })
     );
     for (const border of borders) {
         expect(border.top).toBe("1px");
-        expect(border.bottom).toBe(border.last ? "1px" : "0px");
+        expect(border.bottom).toBe("1px");
         expect(border.color).not.toBe("rgba(0, 0, 0, 0)");
     }
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 1440);
