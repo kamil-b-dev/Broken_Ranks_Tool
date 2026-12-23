@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_BONUS_TYPE;
+import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.ModifierValueRules;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.dto.EquipmentRequest;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.EquipmentStatsCalculatorService;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.advisor.AdvisorOptimizationService;
@@ -124,7 +125,32 @@ class OptimizationArcherPerformanceBenchmark {
         var advisorResponse = advisor.optimize(advisorRequest);
         assertNotNull(advisorResponse.getAdvisorReport());
         assertTrue(advisorResponse.getAdvisorReport().evaluatedStates() > 0);
-        assertEquals(response.getCalculationResult(), advisorResponse.getCalculationResult());
+        // The advisor may improve the initial solution. Verify both calculator results
+        // and the default zero-loss protections instead of requiring no improvement.
+        assertEquals(
+                calculator.calculateWithSources(response.getOptimizedSetup()),
+                response.getCalculationResult());
+        assertEquals(
+                calculator.calculateWithSources(advisorResponse.getOptimizedSetup()),
+                advisorResponse.getCalculationResult());
+        for (DRIF_BONUS_TYPE type : DRIF_BONUS_TYPE.values()) {
+            double before =
+                    useful(
+                            type,
+                            response.getCalculationResult()
+                                    .stats()
+                                    .getOrDefault(type.name(), "0%"));
+            double after =
+                    useful(
+                            type,
+                            advisorResponse
+                                    .getCalculationResult()
+                                    .stats()
+                                    .getOrDefault(type.name(), "0%"));
+            assertTrue(
+                    after + 0.000001 >= before,
+                    () -> type + " lost useful value: " + before + " -> " + after);
+        }
         for (var variant : advisorResponse.getSummary().getNextVariants()) {
             assertEquals(
                     calculator.calculateWithSources(variant.setup()), variant.calculationResult());
@@ -134,6 +160,13 @@ class OptimizationArcherPerformanceBenchmark {
                         + advisorResponse.getAdvisorReport().evaluatedStates()
                         + " status="
                         + advisorResponse.getAdvisorReport().status());
+    }
+
+    private double useful(DRIF_BONUS_TYPE type, String displayValue) {
+        double value =
+                ModifierValueRules.directed(
+                        type, Double.parseDouble(displayValue.replace("%", "").replace(",", ".")));
+        return type.getMaxCap() == null ? value : Math.min(Math.abs(type.getMaxCap()), value);
     }
 
     private void assertBoundedCaches(OptimizationResponse response) {

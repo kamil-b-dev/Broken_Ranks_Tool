@@ -60,12 +60,12 @@ public final class OptimizationSelectedBonusMaximizer {
             for (SlotContext slot : slots) {
                 if (!slot.optimizable() || placementOperations.isSlotLocked(slot, context))
                     continue;
-                DrifTemplate candidate = candidateForType(slot, type);
-                if (candidate == null) continue;
-                bestState =
-                        bestReplacementInSlot(
-                                state, bestState, slot, candidate, maximizedTypes, context);
-                if (context.maximizationSearchBudget().exhausted()) return bestState;
+                for (DrifTemplate candidate : candidatesForType(slot, type)) {
+                    bestState =
+                            bestReplacementInSlot(
+                                    state, bestState, slot, candidate, maximizedTypes, context);
+                    if (context.maximizationSearchBudget().exhausted()) return bestState;
+                }
             }
         }
         return bestState;
@@ -84,6 +84,9 @@ public final class OptimizationSelectedBonusMaximizer {
             Placement replaced = placements.get(index);
             if (!canReplace(state, placements, slot, index, replaced, candidate, context)) continue;
             for (Integer level : fittingCandidateLevels(placements, slot, candidate, index)) {
+                if (replaced != null
+                        && candidate.getId().equals(replaced.drif().getId())
+                        && level == replaced.level()) continue;
                 if (!context.maximizationSearchBudget().tryConsume()) return bestState;
                 BuildState trial = state.copy();
                 trial.setPlacement(slot.key(), index, new Placement(candidate, level, false));
@@ -107,7 +110,6 @@ public final class OptimizationSelectedBonusMaximizer {
         DRIF_BONUS_TYPE type = candidate.getBonusType();
         if (slot.lockedIndices().contains(index)
                 || (replaced != null && replaced.locked())
-                || (replaced != null && replaced.drif().getBonusType() == type)
                 || placementOperations.containsBonusExcept(placements, type, index)) return false;
 
         DRIF_BONUS_TYPE replacedType = replaced != null ? replaced.drif().getBonusType() : null;
@@ -117,11 +119,14 @@ public final class OptimizationSelectedBonusMaximizer {
                         state, candidate, replaced != null ? replaced.drif() : null);
     }
 
-    private DrifTemplate candidateForType(SlotContext slot, DRIF_BONUS_TYPE type) {
+    private List<DrifTemplate> candidatesForType(SlotContext slot, DRIF_BONUS_TYPE type) {
         return slot.candidates().stream()
                 .filter(drif -> drif.getBonusType() == type)
-                .findFirst()
-                .orElse(null);
+                .sorted(
+                        Comparator.comparingInt((DrifTemplate drif) -> drif.getSize().getMaxLevel())
+                                .reversed()
+                                .thenComparing(DrifTemplate::getId))
+                .toList();
     }
 
     private List<Integer> fittingCandidateLevels(
