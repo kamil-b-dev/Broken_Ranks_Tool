@@ -1,7 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { getRarityColor, getStarColor } from "./gearSlotPresentation";
-import { useRef, useState } from "react";
-import MobileItemPicker from "../mobile/MobileItemPicker";
 
 /**
  * Renders item selection, upgrade level, and drag-and-drop behavior for a slot.
@@ -27,7 +25,6 @@ const ItemSection = ({
     handleDrop,
     hookData,
     allowEmptyItem = true,
-    previewContext,
 }) => {
     const { t } = useTranslation();
 
@@ -45,8 +42,6 @@ const ItemSection = ({
         setDrifLevels,
     } = hookData;
 
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const opener = useRef(null);
     const chooseItem = (value) => {
         setSelectedItem(value);
         setItemStars(1);
@@ -86,30 +81,6 @@ const ItemSection = ({
                     </small>
                 </div>
             </div>
-            {previewContext && (
-                <button
-                    ref={opener}
-                    className="builder-picker-open"
-                    type="button"
-                    onClick={() => setPickerOpen(true)}
-                >
-                    {t("Szukaj i porównaj przedmioty")}
-                </button>
-            )}
-            {pickerOpen && (
-                <MobileItemPicker
-                    openerRef={opener}
-                    currentItem={fullSelectedItem}
-                    previewContext={previewContext}
-                    items={items}
-                    slotLabel={label}
-                    onClose={() => setPickerOpen(false)}
-                    onSelect={(item) => {
-                        chooseItem(String(item.id));
-                        setPickerOpen(false);
-                    }}
-                />
-            )}
             <select
                 value={selectedItem}
                 aria-label={t("Wybierz przedmiot dla slotu {0}", [t(label)])}

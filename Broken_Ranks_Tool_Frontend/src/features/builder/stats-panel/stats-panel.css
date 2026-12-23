@@ -21,10 +21,16 @@
     margin: 0;
     padding: 0;
 }
+/* A single category-coloured divider above every result, including the first
+   row under the column headings. Close the list without doubling separators. */
 .stat-result-row {
+    border-top-width: 1px;
+    border-top-style: solid;
+    transition: background-color 150ms;
+}
+.stat-result-row:last-child {
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    transition: background-color 150ms;
 }
 .mobile-stats .stat-result-row {
     border-color: #44403c;

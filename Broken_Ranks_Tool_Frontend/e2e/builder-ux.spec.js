@@ -17,12 +17,24 @@ const mockBuilder = async (page) => {
     await page.route("**/api/calculator/calculate", (route) => {
         const helmet = route.request().postDataJSON().slots.helmet;
         return route.fulfill({
-            json: { stats: { Siła: String(helmet?.itemId) === "101" ? 9 : 5 } },
+            json: {
+                stats: {
+                    Siła: String(helmet?.itemId) === "101" ? 9 : 5,
+                    CRITICAL_CHANCE: "2%",
+                    MANA_REGEN: "5%",
+                    STAMINA_REGEN: "5%",
+                },
+                drifCategories: {
+                    CRITICAL_CHANCE: "OFFENSIVE",
+                    MANA_REGEN: "UTILITY",
+                    STAMINA_REGEN: "UTILITY",
+                },
+            },
         });
     });
 };
 
-test("desktop compares a filtered candidate and changes equipment only after confirmation", async ({
+test("desktop keeps direct equipment selection and catalog search without a duplicate picker", async ({
     page,
 }) => {
     await mockBuilder(page);
@@ -30,21 +42,37 @@ test("desktop compares a filtered candidate and changes equipment only after con
     await page.goto("/builder");
     const directSelect = page.getByLabel("Wybierz przedmiot dla slotu Hełm");
     await expect(directSelect).toBeVisible();
+    await expect(page.getByRole("button", { name: "Szukaj i porównaj przedmioty" })).toHaveCount(0);
     await directSelect.selectOption("1");
-    await page.getByRole("button", { name: "Szukaj i porównaj przedmioty" }).click();
-    const dialog = page.getByRole("dialog", { name: /Hełm/ });
-    await expect(dialog).toBeVisible();
-    await dialog.getByLabel("Tier").selectOption("XI");
-    await dialog.getByLabel("Poziom maksymalny").selectOption("40");
-    await dialog.getByRole("button", { name: /Hełm lepszy/ }).click();
-    await dialog.getByRole("button", { name: "Sprawdź zmianę" }).click();
-    await expect(dialog.getByText(/5 → 9/)).toBeVisible();
+    await page.getByLabel("Wyszukaj przedmioty").fill("Hełm lepszy");
+    await expect(
+        page.locator(".database-result-row").filter({ hasText: "Hełm lepszy" })
+    ).toBeVisible();
     await expect(directSelect).toHaveValue("1");
-    await dialog.getByRole("button", { name: "Wybierz przedmiot", exact: true }).click();
-    await expect(dialog).toHaveCount(0);
+    await directSelect.selectOption("101");
     await expect(directSelect).toHaveValue("101");
     await page.getByRole("button", { name: "Statystyki buildu", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Wynik buildu" })).toBeVisible();
+    await page.getByRole("button", { name: "Przelicz statystyki", exact: true }).click();
+    await page.getByRole("tab", { name: "Drify", exact: true }).click();
+    const rows = page.locator(".stat-rows-with-drifs .stat-result-row");
+    await expect(rows).toHaveCount(3);
+    const borders = await rows.evaluateAll((elements) =>
+        elements.map((row) => {
+            const style = getComputedStyle(row);
+            return {
+                top: style.borderTopWidth,
+                bottom: style.borderBottomWidth,
+                color: style.borderTopColor,
+                last: row.matches(":last-child"),
+            };
+        })
+    );
+    for (const border of borders) {
+        expect(border.top).toBe("1px");
+        expect(border.bottom).toBe(border.last ? "1px" : "0px");
+        expect(border.color).not.toBe("rgba(0, 0, 0, 0)");
+    }
     await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 1440);
 });
 

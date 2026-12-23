@@ -118,8 +118,7 @@ dialog.mobile-item-picker::backdrop {
     gap: 0.4rem;
     margin-bottom: 0.65rem;
 }
-.mobile-item-picker .mobile-picker-detail .mobile-primary,
-.builder-picker-open {
+.mobile-item-picker .mobile-picker-detail .mobile-primary {
     border: 1px solid #bc9159;
     background:
         linear-gradient(135deg, #3b2111b3, #0d0a07db),
@@ -129,9 +128,6 @@ dialog.mobile-item-picker::backdrop {
     font-weight: 650;
     min-height: 44px;
     padding: 0.55rem 0.75rem;
-}
-.builder-picker-open:hover {
-    border-color: #f0d7a6;
 }
 .mobile-item-picker .mobile-picker-detail .mobile-primary {
     width: 100%;
