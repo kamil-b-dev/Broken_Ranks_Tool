@@ -1,9 +1,6 @@
 .synergetic-editor {
     padding: 0.75rem;
-    font:
-        0.875rem Inter,
-        system-ui,
-        sans-serif;
+    font: 0.875rem var(--ui-font);
 }
 .synergetic-editor summary {
     color: #d5ae69;

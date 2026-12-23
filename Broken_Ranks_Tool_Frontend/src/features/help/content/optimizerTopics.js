@@ -8,7 +8,7 @@ export const optimizerTopics = [
             "Doradca: szukaj ulepszeń aktualnego zestawu w granicach dozwolonych przez Ciebie zmian.",
             "Reorganizacja: przełóż posiadane drify, aby zmieścić ulepszenie, wstawić kamień lub zwolnić miejsce.",
         ],
-        note: "Tryb prosty korzysta z gotowych ustawień dla wybranej profesji. W trybie zaawansowanym sam ustawiasz priorytety bonusów, cele procentowe i limity drifów.",
+        note: "W trybie Od zera sam ustawiasz priorytety bonusów, cele procentowe i limity drifów.",
         related: ["from-scratch", "advisor", "reorganization"],
     },
     {
@@ -16,8 +16,7 @@ export const optimizerTopics = [
         title: "Optymalizacja od zera",
         intro: "Ten tryb dobiera rozmieszczenie i poziomy drifów. Przedmioty, gwiazdki i orby przygotuj wcześniej w kreatorze.",
         steps: [
-            "W trybie prostym wybierz profesję i preferowaną liczbę drifów obrażeń oraz celności. Są to preferencje — wynik może użyć innej liczby.",
-            "W trybie zaawansowanym ustaw priorytety bonusów, minimalną i maksymalną liczbę drifów oraz dozwolone rozmiary.",
+            "Ustaw priorytety bonusów, minimalną i maksymalną liczbę drifów oraz dozwolone rozmiary.",
             "„Dąż do capa” i „Wymuś %” wskazują pożądane wartości bonusu. Jeśli nie uda się ich osiągnąć, otrzymasz najlepszy znaleziony poprawny zestaw z ostrzeżeniem.",
             "Sprawdź blokady i uruchom optymalizację. Poprawny wynik zostanie od razu zastosowany do zestawu.",
         ],

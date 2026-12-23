@@ -11,7 +11,6 @@ import AppNotice from "../../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../../shared/ui/DraftSaveWarning";
 import { useOptimizerWorkspace } from "../useOptimizerWorkspace";
 import AdvisorGoalsPanel from "../advisor/AdvisorGoalsPanel";
-import SimpleProfileGoalsPanel from "../simple-profile/SimpleProfileGoalsPanel";
 import OptimizerLocksColumn from "../OptimizerLocksColumn";
 import OptimizerPriorityList from "../OptimizerPriorityList";
 import OptimizerPriorityToolbar from "../OptimizerPriorityToolbar";
@@ -26,7 +25,6 @@ import HelpButton from "../../help/HelpButton";
 import AdvisorExclusions from "../advisor/AdvisorExclusions";
 import { useProfessionOptimizerSettings } from "../useProfessionOptimizerSettings";
 import { optimizerRunHint } from "../optimizerModeCopy";
-import OptimizerSettingsPanel from "../OptimizerSettingsPanel";
 import { OptimizerWorkflowIntro, OptimizerPhaseHeading } from "../OptimizerWorkflow";
 import { optimizerWorkflow } from "../optimizerWorkflowCopy";
 import OptimizerOverviewBar from "../OptimizerOverviewBar";
@@ -51,7 +49,6 @@ export default function MobileOptimizerWorkspace({
     });
     const advisory = settings.mode === "ADVISOR";
     const reorganize = settings.mode === "REORGANIZE";
-    const simple = !advisory && !reorganize && settings.configurationMode === "SIMPLE";
     const navigation = useMobileOptimizerNavigation(advisory);
     const heading = useRef(null);
     const goalsHeading = useRef(null);
@@ -59,11 +56,11 @@ export default function MobileOptimizerWorkspace({
     const locksHeading = useRef(null);
     const resultHeading = useRef(null);
     const bonusOpener = useRef(null);
-    const mode = reorganize ? "REORGANIZE" : advisory ? "ADVISOR" : simple ? "SIMPLE" : "ADVANCED";
+    const mode = settings.mode;
     const workflow = optimizerWorkflow(settings.mode);
     const showingResult = navigation.section === "result";
     const sections = [
-        ["goals", advisory ? "Cel i ochrony" : simple ? "Profil" : "Cele"],
+        ["goals", advisory ? "Cel i ochrony" : "Cele"],
         ...(advisory ? [["changes", "Dozwolone zmiany"]] : []),
         ["locks", advisory ? "Build i blokady" : "Blokady"],
         ["result", advisory ? "Porady" : "Wynik"],
@@ -165,14 +162,6 @@ export default function MobileOptimizerWorkspace({
                             description={workflow.description}
                             headingRef={goalsHeading}
                         />
-                        {!advisory && !reorganize && (
-                            <OptimizerSettingsPanel
-                                settings={settings}
-                                onChange={onSettingsChange}
-                                section="choice"
-                                disabled={model.isOptimizing}
-                            />
-                        )}
                         <section
                             className="mobile-optimizer-goals"
                             aria-label={t(advisory ? "Cel i ochrony" : "Konfiguracja celów")}
@@ -191,11 +180,6 @@ export default function MobileOptimizerWorkspace({
                                     onChange={onSettingsChange}
                                     disabled={model.isOptimizing}
                                     result={model.displayedStatus}
-                                />
-                            ) : simple ? (
-                                <SimpleProfileGoalsPanel
-                                    settings={settings}
-                                    onChange={onSettingsChange}
                                 />
                             ) : (
                                 <>
@@ -241,7 +225,6 @@ export default function MobileOptimizerWorkspace({
                                         onToggle={model.toggleExpanded}
                                         onRemove={model.removeBonus}
                                         onUpdate={model.updateBonus}
-                                        configurationMode="ADVANCED"
                                     />
                                     <MobileOptimizerOptions
                                         settings={settings}
@@ -391,11 +374,9 @@ export default function MobileOptimizerWorkspace({
                         {t(
                             optimizerRunHint({
                                 mode: settings.mode,
-                                backpackOnly: !simple && settings.backpackOnly,
+                                backpackOnly: settings.backpackOnly,
                                 priorityCount:
-                                    advisory || simple || reorganize
-                                        ? 1
-                                        : model.prioritizedBonuses.length,
+                                    advisory || reorganize ? 1 : model.prioritizedBonuses.length,
                             })
                         )}
                     </p>
@@ -411,10 +392,7 @@ export default function MobileOptimizerWorkspace({
                             (reorganize &&
                                 model.displayedStatus?.applied &&
                                 model.displayedStatus.reorganizationOptions?.task !== "ARRANGE") ||
-                            (!advisory &&
-                                !reorganize &&
-                                !simple &&
-                                !model.prioritizedBonuses.length) ||
+                            (!advisory && !reorganize && !model.prioritizedBonuses.length) ||
                             (advisory && !model.stats)
                         }
                         aria-describedby={cooldownSeconds > 0 ? cooldownId : hintId}
@@ -453,7 +431,7 @@ export default function MobileOptimizerWorkspace({
                             </div>
                         )}
                 </div>
-                {!advisory && !simple && navigation.picking && (
+                {!advisory && !reorganize && navigation.picking && (
                     <MobileBonusPicker
                         openerRef={bonusOpener}
                         model={model}

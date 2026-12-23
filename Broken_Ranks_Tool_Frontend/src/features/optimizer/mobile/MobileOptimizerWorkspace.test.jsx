@@ -21,15 +21,12 @@ const change = (name, value) =>
     fireEvent.change(screen.getByLabelText(name), { target: { value } });
 const pickMode = (mode) => {
     const task = {
-        SIMPLE: "Od zera",
         ADVANCED: "Od zera",
         ADVISOR: "Doradca",
         REORGANIZE: "Reorganizacja",
     }[mode];
     const navigation = screen.getByRole("navigation", { name: "Tryb optymalizatora" });
     fireEvent.click(within(navigation).getByRole("button", { name: task, exact: true }));
-    if (mode === "SIMPLE" || mode === "ADVANCED")
-        click(mode === "SIMPLE" ? "Prosty" : "Zaawansowany");
 };
 const section = (name) =>
     fireEvent.click(
@@ -94,7 +91,7 @@ describe("mobile optimizer integration", () => {
         expect(within(source).getByText("Aktualny build")).toBeVisible();
         expect(within(source).getByText("Drify")).toBeVisible();
         expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
-            /zakładany automatycznie/
+            /Dodaj przynajmniej jeden cel/
         );
         pickMode("ADVANCED");
         expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
@@ -172,7 +169,6 @@ describe("mobile optimizer integration", () => {
     it("offers owned drifs in advanced mode and hides incompatible variants across sections", async () => {
         mount({ generateVariants: true });
         await screen.findByRole("heading", { name: "Optymalizator" });
-        expect(screen.queryByLabelText("Wyłącznie zawartość plecaka")).not.toBeInTheDocument();
         pickMode("ADVANCED");
         fireEvent.click(screen.getByText("Opcje i warianty"));
         fireEvent.click(screen.getByLabelText("Wyłącznie zawartość plecaka"));
@@ -265,7 +261,7 @@ describe("mobile optimizer integration", () => {
         );
     });
 
-    it("closes a directly linked picker, handles browser Back and keeps simple profile settings", async () => {
+    it("closes a directly linked picker, handles browser Back and keeps goal settings", async () => {
         window.history.replaceState(null, "", "/optimizer?section=invalid&pick=bonus");
         mount({ configurationMode: "ADVANCED" });
         await screen.findByRole("dialog");
@@ -280,13 +276,13 @@ describe("mobile optimizer integration", () => {
         await user.click(button("＋ Dodaj cel"));
         fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-        pickMode("SIMPLE");
-        change("Profil prostego optymalizatora", "DRUID");
-        change("Styl buildu", "DEFENSIVE");
+        click("＋ Dodaj cel");
+        click("Szansa na krytyk");
+        change("Waga priorytetu dla Szansa na krytyk", "25");
         section("Wynik");
         expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
-        section("Profil");
-        expect(screen.getByLabelText("Styl buildu")).toHaveValue("DEFENSIVE");
+        section("Cele");
+        expect(screen.getByLabelText("Waga priorytetu dla Szansa na krytyk")).toHaveValue("25");
         click("← Edytuj ekwipunek");
         expect(back).toHaveBeenCalledOnce();
     });

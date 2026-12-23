@@ -110,13 +110,38 @@ test("runs the reported Archer 12/12 configuration through browser and backend",
     page,
     request,
 }) => {
+    await page.addInitScript(() => {
+        if (!localStorage.getItem("broken-ranks-tool.optimizer-draft.v1"))
+            localStorage.setItem(
+                "broken-ranks-tool.optimizer-draft.v1",
+                JSON.stringify({
+                    version: 1,
+                    value: {
+                        format: "broken-ranks-tool-optimizer-config",
+                        version: 1,
+                        settings: {
+                            mode: "BUILD_FROM_SCRATCH",
+                            configurationMode: "SIMPLE",
+                            simpleProfile: "ARCHER",
+                            simpleOptions: {
+                                damageDrifs: 12,
+                                accuracyDrifs: 12,
+                                percentageDamageReduction: true,
+                                damageReductionChance: true,
+                            },
+                        },
+                        priorities: [],
+                    },
+                })
+            );
+    });
     await importBuild(page, "archer-endgame-build.json");
     await page.getByRole("link", { name: /Optymalizator drifów/ }).click();
-    await page.getByLabel("Profil prostego optymalizatora").selectOption("ARCHER");
-    await page.getByLabel("Drify obrażeń", { exact: true }).fill("12");
-    await page.getByLabel("Drify celności", { exact: true }).fill("12");
-    await page.getByLabel("Redukcja obrażeń procentowych", { exact: true }).check();
-    await page.getByLabel("Holm — szansa redukcji obrażeń", { exact: true }).check();
+    await expect(page.getByText(/Wczytano dawną konfigurację prostą/)).toBeVisible();
+    await expect(page.getByLabel("Profil prostego optymalizatora")).toHaveCount(0);
+    const outgoing = page.waitForRequest(
+        (req) => req.url().endsWith("/api/optimizer/drifs") && req.method() === "POST"
+    );
     const result = page.waitForResponse(
         (response) =>
             response.url().endsWith("/api/optimizer/drifs") &&
@@ -129,12 +154,12 @@ test("runs the reported Archer 12/12 configuration through browser and backend",
     expect(Date.now() - started).toBeLessThan(30000);
     const response = await http.json();
     expect(response.summary.drifsPlaced).toBeGreaterThan(0);
-    expect(response.summary.success).toBe(false);
-    expect(response.summary.outcome).toBe("VALID_BUILD_SOFT_TARGETS_UNMET");
-    expect(response.summary.warnings.length).toBeGreaterThan(0);
-    expect(response.summary.message).toBe(
-        "Znaleziono układ drifów, ale nie wszystkie cele zostały osiągnięte."
-    );
+    const migrated = (await outgoing).postDataJSON();
+    expect(migrated.configurationMode).toBe("ADVANCED");
+    expect(migrated.simpleProfile).toBeUndefined();
+    expect(migrated.targetQuantities.DAMAGE_PHYSICAL).toEqual({ min: 0, max: 12 });
+    expect(migrated.targetQuantities.HIT_CHANCE_RANGED).toEqual({ min: 0, max: 12 });
+    expect(["VALID_BUILD", "VALID_BUILD_SOFT_TARGETS_UNMET"]).toContain(response.summary.outcome);
     expect(response.summary.goalResults.length).toBeGreaterThan(0);
     expect(response.summary.goalResults.every((goal) => goal.quantitySatisfied)).toBe(true);
     await assertCalculatorParity(request, response);

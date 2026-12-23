@@ -11,6 +11,8 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Uporządkowano kreator ekwipunku: wspólne wyszukiwanie i filtrowanie przedmiotów, podgląd różnic statystyk przed wyborem, szybszy dostęp do aktywnego slotu i podsumowania buildu.
 - Przebudowano warsztat drifów wokół trzech zadań: **Od zera**, **Doradca** i **Reorganizacja**. Na komputerze cele, ustawienia i wynik można porównywać obok siebie; na telefonie konfiguracja i raport mają czytelne osobne widoki.
 - Wyróżniono priorytety, wartości docelowe i osiągnięte wyniki, ograniczono powtarzające się opisy i mało istotne informacje. Blokady i zaawansowane ustawienia pozostają dostępne.
+- Lista priorytetów i limitów przewija się we własnym obszarze, gdy jest długa; pasek narzędzi pozostaje poza przewijaniem. Działa również z klawiaturą i na telefonie.
+- Dodano trzy lekkie, autorskie ikony wektorowe warsztatu drifów i ujednolicono typografię wszystkich obszarów z krojem używanym w ekwipunku.
 - Uporządkowano raport Doradcy: widoczna propozycja, plan działań, porównanie statystyk, ochrona parametrów i jawne zastosowanie rekomendacji.
 - Rozróżniono operacje reorganizacji (ulepszanie, wstawianie, zwalnianie miejsca), wykorzystując istniejące tekstury. Instrukcje zmian wyraźniej pokazują źródło, cel, zużycie pojemności i efekt przed/po.
 - Uproszczono planer rozwoju: wybór punktu startowego i celu przed szczegółowymi ustawieniami; wyeksponowano następny etap, zakupy, ulepszenia i przeniesienia.
@@ -24,6 +26,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Dla złożonych buildów dodano ograniczony budżetem etap skoordynowanych zamian i ponownego podziału pojemności. Wynik nadal podlega walidacji i ocenie według ustalonych przez gracza celów.
 - W teście Maga Ognia 140 wzorowanym na publicznym buildzie osiągnięto 99,25% Abafa zamiast 93,96% oraz wszystkie pozostałe cele tego testu, bez wymuszania rozmieszczenia drifów.
 - Nie zmieniono reguł gry, wzorów kalkulatora ani formatu żądań optymalizatora. Algorytm pozostaje heurystyczny; nie gwarantuje globalnie optymalnego rozwiązania.
+- Usunięto z interfejsu tryb prosty. Tworzenie od zera odbywa się według jawnie edytowalnych priorytetów i limitów. Import dawnych ustawień zachowuje zapisane własne cele oraz dane profilu; jeżeli brak własnych celów, proponuje ich migrację do zwykłych priorytetów. Dawne miękkie preferencje ilościowe nie mają dokładnego odpowiednika, dlatego migracja informuje o konieczności przeglądu limitów. Zachowano obsługę starszego kontraktu API.
 
 ### Zapisy i kopie zapasowe
 
@@ -51,7 +54,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 
 - Wersja integracyjna (`cd7700d`) przeszła lokalnie 919 testów backendu, 1106 testów frontendu, kontrakty API oraz sześć scenariuszy przeglądarkowych.
 - Nowy interfejs wymaga przeglądu właściciela. W eksperymencie Łucznika 12/12 algorytm znalazł układ z większą wartością obronną, kosztem części ofensywy względem 1.0; ten kompromis wymaga oceny przed wydaniem.
-- Tryb prosty nie został jeszcze usunięty. Ewentualne zastąpienie go presetami profesji oraz przyrostowe przeliczanie statystyk to osobne, przyszłe prace.
+- Presety profesji zastępujące dawny tryb prosty oraz przyrostowe przeliczanie statystyk to osobne, przyszłe prace.
 
 Szczegóły: [redesign UX](docs/ux-redesign.md), [warsztat drifów](docs/optimizer-redesign.md), [eksperyment optymalizatora](docs/eksperyment-optymalizator-2026-12-23.md), [wydajność kalkulatora i katalogu](docs/wydajnosc-kalkulatora-i-katalogu.md).
 

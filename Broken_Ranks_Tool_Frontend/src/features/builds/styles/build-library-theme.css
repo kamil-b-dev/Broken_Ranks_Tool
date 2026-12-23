@@ -142,10 +142,7 @@
 .build-library-theme :is(.library-backup button, .build-library-panel-heading > button) {
     min-height: 44px;
     padding: 8px 12px;
-    font:
-        600 12px/1.4 Inter,
-        system-ui,
-        sans-serif;
+    font: 600 12px/1.4 var(--ui-font);
 }
 
 .build-library-theme

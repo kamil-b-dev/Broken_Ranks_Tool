@@ -5,8 +5,10 @@ ciemne tło, złote akcenty, prostokątne obramowania i czytelną hierarchię.
 
 ## Przepływ
 
-1. **Od zera** — wybór profilu profesji (prosty) lub własnych celów i priorytetów
-   (zaawansowany).
+1. **Od zera** — własne cele, priorytety i limity. Dawny wybór trybu prostego
+   usunięto z interfejsu; wczytane stare ustawienia są migrowane do edytowalnych
+   celów, a nie do nowego presetu profesji. Publiczny kontrakt API zachowuje
+   dotychczasową obsługę starszych żądań.
 2. **Doradca** — cel poprawy aktualnego buildu, strategia i ochrona wybranych
    parametrów, następnie zakres dopuszczalnych zmian.
 3. **Reorganizacja** — ulepszenie, wstawienie drifa lub zwolnienie miejsca z
@@ -18,8 +20,10 @@ zostawia miejsce na równoczesny podgląd celów, ustawień i raportu. Przy szer
 od 1280 px są trzy kolumny; od 1024 px cele i raport są obok siebie, z ustawieniami
 poniżej celów. Blokady są domyślnie rozwinięte na desktopie, ale można je zwinąć;
 stan rozwinięcia nie resetuje się przy zmianie zadania.
+Długa lista priorytetów ma własne przewijanie, z paskiem narzędzi na zewnątrz.
 Na telefonie blokady i dopuszczalne zmiany można rozwinąć bez opuszczania
-konfiguracji; wynik pozostaje osobnym widokiem. Poprzednie adresy sekcji
+konfiguracji; wynik pozostaje osobnym widokiem. Każdy z trzech trybów ma
+spójny, dekoracyjny emblemat SVG bez dodatkowego pobierania grafik. Poprzednie adresy sekcji
 mobilnych nadal działają. Dłuższy raport lub lista przedmiotów mogą wymagać
 przewijania, lecz nie trzeba zmieniać widoku, aby porównać ustawienia i rezultat.
 

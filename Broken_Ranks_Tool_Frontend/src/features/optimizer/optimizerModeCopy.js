@@ -1,8 +1,6 @@
 // Presentation copy only: mode selection and request construction remain in existing model code.
 export const OPTIMIZER_MODE_COPY = {
     BUILD_FROM_SCRATCH: "Nowy układ drifów",
-    SIMPLE: "Wybierz profil profesji i najważniejsze preferencje.",
-    ADVANCED: "Ustaw własne cele, priorytety i ograniczenia drifów.",
     ADVISOR: "Popraw aktualny build",
     REORGANIZE: "Wykorzystaj posiadane drify",
 };

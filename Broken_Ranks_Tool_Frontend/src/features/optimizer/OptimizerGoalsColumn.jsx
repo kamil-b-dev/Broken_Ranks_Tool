@@ -4,7 +4,6 @@ import AdvisorGoalsPanel from "./advisor/AdvisorGoalsPanel";
 import OptimizerBonusColumn from "./OptimizerBonusColumn";
 import OptimizerPriorityList from "./OptimizerPriorityList";
 import OptimizerPriorityToolbar from "./OptimizerPriorityToolbar";
-import SimpleProfileGoalsPanel from "./simple-profile/SimpleProfileGoalsPanel";
 
 /** Editable goals, priorities, and settings. */
 const OptimizerGoalsColumn = ({
@@ -67,8 +66,6 @@ const OptimizerGoalsColumn = ({
                     disabled={isOptimizing}
                     result={reorganizationStatus}
                 />
-            ) : settings.configurationMode === "SIMPLE" ? (
-                <SimpleProfileGoalsPanel settings={settings} onChange={onSettingsChange} />
             ) : (
                 <div className="optimizer-goals-workspace">
                     <OptimizerBonusColumn
@@ -115,11 +112,6 @@ const OptimizerGoalsColumn = ({
                             onToggle={onTogglePriority}
                             onRemove={onRemovePriority}
                             onUpdate={onUpdatePriority}
-                            configurationMode={
-                                settings.mode === "REORGANIZE"
-                                    ? "ADVANCED"
-                                    : settings.configurationMode || "ADVANCED"
-                            }
                         />
                     </div>
                 </div>

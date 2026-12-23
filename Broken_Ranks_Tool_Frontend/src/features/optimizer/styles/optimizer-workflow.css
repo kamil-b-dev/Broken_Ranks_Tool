@@ -22,7 +22,7 @@
 }
 .optimizer-workflow-intro h2 {
     color: #f3e7d3;
-    font: 600 clamp(1.25rem, 2.2vw, 1.95rem)/1.15 var(--display-font, Georgia);
+    font: 600 clamp(1.25rem, 2.2vw, 1.95rem)/1.15 var(--display-font);
 }
 .optimizer-workflow-intro-caption p,
 .optimizer-workflow-current-copy {
@@ -155,7 +155,10 @@
     overflow-y: auto;
 }
 .optimizer-flow-configuration .optimizer-priority-list {
-    overflow: visible;
+    max-height: clamp(18rem, 55vh, 32rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding-inline-end: 0.35rem;
 }
 .optimizer-flow-configuration .optimizer-column-heading {
     min-height: 0;
@@ -947,8 +950,11 @@
 }
 .mobile-app .mobile-optimizer .optimizer-workflow-intro .optimizer-mode-choice-button {
     display: flex;
+    width: 100%;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    text-align: center;
     gap: 0.2rem;
 }
 .mobile-app .mobile-optimizer .optimizer-workflow-current-copy {
@@ -966,4 +972,24 @@
     .app-shell-optimizer .app-masthead > .header-actions {
         flex: 1 1 100%;
     }
+}
+
+/* Short lists stay compact; long lists scroll locally without hiding the toolbar.
+   The mobile reset keeps the natural height, but not unbounded vertical growth. */
+.mobile-app .mobile-optimizer .optimizer-priority-list.custom-scrollbar {
+    max-height: clamp(15rem, 50vh, 28rem);
+    max-height: clamp(15rem, 50dvh, 28rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding-inline-end: 0.35rem;
+}
+.optimizer-priority-list:focus-visible {
+    outline: 2px solid #d0a45d;
+    outline-offset: -2px;
+}
+.optimizer-workflow-intro .optimizer-choice-marker svg {
+    display: block;
+    width: 78%;
+    height: 78%;
+    flex: none;
 }

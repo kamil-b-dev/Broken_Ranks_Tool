@@ -1,6 +1,6 @@
 .build-record-tools,
 .shared-build-preview {
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     min-width: 0;
 }
 .build-record-tools {

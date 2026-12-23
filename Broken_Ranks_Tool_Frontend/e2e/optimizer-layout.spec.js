@@ -93,7 +93,6 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
 test("advanced goals, constraints and report share the desktop workspace without overflow", async ({
     page,
 }) => {
-    await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     await page.locator(".optimizer-bonus-card").filter({ hasText: "Szansa na krytyk" }).click();
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();

@@ -38,7 +38,7 @@ for (const [layout, width] of [
         await page.goto(`/optimizer?ui=${layout}`);
         const tasks = page.getByRole("navigation", { name: "Tryb optymalizatora" });
         await expect(tasks.getByRole("button")).toHaveCount(3);
-        await selectOptimizerMode(page, "SIMPLE");
+        await selectOptimizerMode(page, "ADVANCED");
         await expect(
             page.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
         ).toBeVisible();

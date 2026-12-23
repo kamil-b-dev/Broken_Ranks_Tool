@@ -1647,5 +1647,8 @@
     "Miejsce po reorganizacji": "Space after reorganization",
     "{0} ({1}, {2} lvl)": "{0} ({1}, level {2})",
     "{0} {1} lvl": "{0} level {1}",
-    "{0} → {1}": "{0} → {1}"
+    "{0} → {1}": "{0} → {1}",
+    "Ustaw własne cele i priorytety.": "Set your own goals and priorities.",
+    "Wczytano dawną konfigurację prostą. Sprawdź priorytety i limity przed uruchomieniem; preferowana liczba drifów nie jest już osobną opcją.": "Legacy simple configuration loaded. Review priorities and limits before running; the preferred drif count is no longer a separate option.",
+    "Wczytano dawną konfigurację prostą. Zachowano zapisane własne priorytety oraz dane dawnego profilu w pliku konfiguracji.": "Legacy simple configuration loaded. Your saved custom priorities and former profile data have been retained in the configuration file."
 }

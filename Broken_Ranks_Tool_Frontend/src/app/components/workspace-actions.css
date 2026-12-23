@@ -2,7 +2,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 
 .storage-warning-actions button {
@@ -24,7 +24,7 @@
 
 .storage-warning {
     flex-wrap: wrap;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 
 .storage-warning p {

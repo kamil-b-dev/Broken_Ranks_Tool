@@ -3,7 +3,7 @@ const WORKFLOWS = {
     BUILD_FROM_SCRATCH: {
         title: "Dobierz drify od zera",
         goal: "Zdefiniuj build, który chcesz uzyskać",
-        description: "Wybierz gotowy profil profesji lub ustaw własne cele i priorytety.",
+        description: "Ustaw własne cele i priorytety.",
         options: "Zabezpiecz wyposażenie, które chcesz zachować.",
         result: "Porównaj osiągnięte wartości z celami i obejrzyj alternatywne warianty.",
     },

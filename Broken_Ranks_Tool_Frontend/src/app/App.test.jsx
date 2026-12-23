@@ -167,7 +167,6 @@ describe("App", () => {
         expect(
             await screen.findByRole("heading", { name: "Co chcesz osiągnąć?" }, { timeout: 10000 })
         ).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Zaawansowany" }));
         const optimizerSearch = screen.getByPlaceholderText("Szukaj statystyki...");
         await user.type(optimizerSearch, "krytyk");
         expect(

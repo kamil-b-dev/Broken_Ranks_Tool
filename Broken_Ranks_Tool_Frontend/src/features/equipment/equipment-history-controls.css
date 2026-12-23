@@ -3,7 +3,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 0.3rem;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 
 .equipment-history-actions button {

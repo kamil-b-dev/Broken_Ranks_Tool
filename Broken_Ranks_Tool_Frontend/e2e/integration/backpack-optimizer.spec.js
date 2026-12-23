@@ -203,7 +203,7 @@ for (const layout of ["desktop", "mobile"]) {
         if (layout === "mobile") {
             await selectOptimizerMode(page, "ADVANCED");
             await page.getByText("Opcje i warianty", { exact: true }).click();
-        } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
+        }
         await page
             .getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true })
             .check();

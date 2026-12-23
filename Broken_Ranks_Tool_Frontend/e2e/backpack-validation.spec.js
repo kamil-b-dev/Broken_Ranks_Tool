@@ -295,7 +295,7 @@ const configureOptimizer = async (page, layout) => {
     if (layout === "mobile") {
         await selectOptimizerMode(page, "ADVANCED");
         await page.getByText("Opcje i warianty", { exact: true }).click();
-    } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
+    }
     await page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true }).check();
     if (layout === "mobile") {
         await page.getByRole("button", { name: "＋ Dodaj cel", exact: true }).click();

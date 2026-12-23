@@ -137,15 +137,9 @@ const OptimizerPanel = ({
                 />
                 <OptimizerMobileNavigation
                     activeColumn={activeMobileColumn}
-                    priorityCount={
-                        optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                        optimizerSettings.configurationMode === "SIMPLE"
-                            ? 1
-                            : prioritizedBonuses.length
-                    }
+                    priorityCount={prioritizedBonuses.length}
                     onChange={selectColumn}
                     mode={optimizerSettings.mode}
-                    configurationMode={optimizerSettings.configurationMode}
                 />
                 <div className="optimizer-main-grid optimizer-flow-grid">
                     <aside className="optimizer-flow-rail" aria-label={t("Źródło i uruchomienie")}>
@@ -168,11 +162,7 @@ const OptimizerPanel = ({
                             <div className="optimizer-run-bar optimizer-flow-run">
                                 <OptimizerRunAction
                                     priorityCount={
-                                        ["ADVISOR", "REORGANIZE"].includes(
-                                            optimizerSettings.mode
-                                        ) ||
-                                        (optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                                            optimizerSettings.configurationMode === "SIMPLE")
+                                        ["ADVISOR", "REORGANIZE"].includes(optimizerSettings.mode)
                                             ? 1
                                             : prioritizedBonuses.length
                                     }
@@ -192,10 +182,7 @@ const OptimizerPanel = ({
                                     onRun={handleOptimizeClick}
                                     onCancel={handleCancel}
                                     mode={optimizerSettings.mode}
-                                    backpackOnly={Boolean(
-                                        optimizerSettings.backpackOnly &&
-                                        optimizerSettings.configurationMode === "ADVANCED"
-                                    )}
+                                    backpackOnly={Boolean(optimizerSettings.backpackOnly)}
                                 />
                             </div>
                             {!isOptimizing && optimizationStatus && (
@@ -219,12 +206,6 @@ const OptimizerPanel = ({
                             title={workflow.goal}
                             description={workflow.description}
                             headingRef={goalsHeading}
-                        />
-                        <OptimizerSettingsPanel
-                            settings={optimizerSettings}
-                            onChange={onOptimizerSettingsChange}
-                            section="choice"
-                            disabled={isOptimizing}
                         />
                         <OptimizerGoalsColumn
                             activeMobileColumn={

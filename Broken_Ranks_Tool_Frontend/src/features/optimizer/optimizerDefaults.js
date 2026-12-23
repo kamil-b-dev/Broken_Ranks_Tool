@@ -2,7 +2,7 @@ import { defaultSimpleOptions } from "./simple-profile/simpleProfileDefinitions"
 
 export const DEFAULT_OPTIMIZER_SETTINGS = {
     mode: "BUILD_FROM_SCRATCH",
-    configurationMode: "SIMPLE",
+    configurationMode: "ADVANCED",
     backpackOnly: false,
     reorganization: { task: "UPGRADE", allowUnequip: false },
     simpleProfile: "BARBARIAN",

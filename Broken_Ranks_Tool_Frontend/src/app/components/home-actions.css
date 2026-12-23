@@ -2,7 +2,7 @@
 .home-dashboard,
 .home-welcome,
 .home-storage-note {
-    font-family: var(--ui-font, Inter, system-ui, sans-serif);
+    font-family: var(--ui-font);
 }
 .home-welcome .home-kicker {
     display: block;

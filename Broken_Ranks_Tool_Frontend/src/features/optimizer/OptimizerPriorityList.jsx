@@ -13,7 +13,6 @@ const PriorityCard = memo(function PriorityCard({
     onToggle,
     onRemove,
     onUpdate,
-    configurationMode,
 }) {
     const { getName } = useOptimizerLabelContext();
     const name = getName(bonus.key, bonus.value);
@@ -38,7 +37,6 @@ const PriorityCard = memo(function PriorityCard({
                 expanded={expanded}
                 onToggle={toggle}
                 onRemove={remove}
-                simple={configurationMode === "SIMPLE"}
             />
             {expanded && (
                 <OptimizerPriorityForm
@@ -46,7 +44,6 @@ const PriorityCard = memo(function PriorityCard({
                     potential={potential}
                     maxCap={maxCap}
                     onChange={update}
-                    simple={configurationMode === "SIMPLE"}
                     weightLabel={`Waga priorytetu dla ${name}`}
                 />
             )}
@@ -63,11 +60,15 @@ const OptimizerPriorityList = ({
     onToggle,
     onRemove,
     onUpdate,
-    configurationMode,
 }) => {
     const { t } = useTranslation();
     return (
-        <div className="optimizer-priority-list custom-scrollbar">
+        <div
+            className="optimizer-priority-list custom-scrollbar"
+            role="region"
+            aria-label={t("Priorytety i limity")}
+            tabIndex={0}
+        >
             {priorities.length === 0 && hiddenCount > 0 && (
                 <p className="optimizer-priority-hidden-message" role="status">
                     {t("Priorytety są ukryte.")}
@@ -84,7 +85,6 @@ const OptimizerPriorityList = ({
                     onToggle={onToggle}
                     onRemove={onRemove}
                     onUpdate={onUpdate}
-                    configurationMode={configurationMode}
                 />
             ))}
         </div>

@@ -80,18 +80,19 @@ for (const layout of ["desktop", "mobile"]) {
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
         ).toBe(true);
         await page.getByRole("link", { name: /Optymalizator/ }).click();
-        await expect(page.getByLabel("Profil prostego optymalizatora")).toHaveValue("FIRE_MAGE");
+        await expect(page.getByLabel("Profil prostego optymalizatora")).toHaveCount(0);
+        await expect(page.getByText(/Wczytano dawną konfigurację prostą/)).toBeVisible();
         await page.getByRole("button", { name: /Uruchom optymalizację/i }).click();
-        await expect.poll(() => request?.simpleProfile).toBe("FIRE_MAGE");
-        await page.getByLabel("Profil prostego optymalizatora").selectOption("DRUID");
+        await expect.poll(() => request?.configurationMode).toBe("ADVANCED");
+        expect(request?.simpleProfile).toBeUndefined();
         await page.getByRole("link", { name: /Ścieżka rozwoju/ }).click();
-        await expect(profession()).toHaveValue("DRUID");
+        await expect(profession()).toHaveValue("FIRE_MAGE");
         await profession().selectOption("ARCHER");
         await page.getByRole("link", { name: /Kreator/ }).click();
         await expect(profession()).toHaveValue("ARCHER");
         await page.reload();
         await expect(profession()).toHaveValue("ARCHER");
         await page.getByRole("link", { name: /Optymalizator/ }).click();
-        await expect(page.getByLabel("Profil prostego optymalizatora")).toHaveValue("ARCHER");
+        await expect(page.getByLabel("Profil prostego optymalizatora")).toHaveCount(0);
     });
 }

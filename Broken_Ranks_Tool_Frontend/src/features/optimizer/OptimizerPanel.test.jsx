@@ -292,6 +292,7 @@ describe("OptimizerPanel", () => {
             advisorProfession: "AUTO",
             advisorPurchaseScope: "GOAL_ONLY",
             configurationMode: "ADVANCED",
+            legacySimple: null,
             maxVariantLossPercent: 0,
             simpleProfile: "BARBARIAN",
             simpleOptions: expect.objectContaining({

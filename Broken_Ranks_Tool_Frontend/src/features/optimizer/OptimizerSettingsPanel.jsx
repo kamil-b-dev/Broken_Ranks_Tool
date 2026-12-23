@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
+import OptimizerModeIcon from "./OptimizerModeIcon";
 const MODES = [
     ["BUILD_FROM_SCRATCH", "Od zera"],
     ["ADVISOR", "Doradca"],
@@ -48,13 +49,13 @@ export const OptimizerModeNavigation = ({ settings, onChange, disabled = false, 
     const { t } = useTranslation();
     return (
         <nav className="optimizer-mode-navigation" aria-label={t("Tryb optymalizatora")}>
-            {MODES.map(([value, label], index) => (
+            {MODES.map(([value, label]) => (
                 <ModeChoice
                     key={value}
                     className="optimizer-mode-window"
                     current={settings.mode === value}
                     disabled={disabled}
-                    marker={["◇", "✧", "⇄"][index]}
+                    marker={<OptimizerModeIcon mode={value} />}
                     label={t(label)}
                     description={t(OPTIMIZER_MODE_COPY[value])}
                     onClick={() => {
@@ -113,20 +114,16 @@ const VariantsOptions = ({ settings, onChange, label }) => {
 };
 
 /** Shows only settings meaningful for the currently selected workspace. */
-const OptimizerSettingsPanel = ({ settings, onChange, section = "all", disabled = false }) => {
+const OptimizerSettingsPanel = ({ settings, onChange, section = "all" }) => {
     const { t } = useTranslation();
 
     const advisory = settings.mode === "ADVISOR";
     const reorganize = settings.mode === "REORGANIZE";
-    const configurationMode = settings.configurationMode || "ADVANCED";
-    const showChoice = section !== "options" && !advisory && !reorganize;
-    const showOptions = section !== "choice" && (advisory || configurationMode === "ADVANCED");
-    if (reorganize || (!showChoice && !showOptions)) return null;
+    const showOptions = section !== "choice";
+    if (reorganize || !showOptions) return null;
     return (
         <section className="optimizer-settings-strip" hidden={reorganize}>
-            <h3 className={section === "options" ? "sr-only" : undefined}>
-                {t(section === "choice" ? "Tryb doboru" : "Ustawienia")}
-            </h3>
+            <h3 className={section === "options" ? "sr-only" : undefined}>{t("Ustawienia")}</h3>
             <div className="optimizer-settings-options">
                 {advisory && showOptions && (
                     <label className="flex items-center gap-3 text-[11px] text-stone-400">
@@ -144,29 +141,7 @@ const OptimizerSettingsPanel = ({ settings, onChange, section = "all", disabled 
                         </select>
                     </label>
                 )}
-                {showChoice && (
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="optimizer-settings-mode flex border border-purple-900/80 optimizer-accent-frame bg-black p-0.5">
-                            {[
-                                ["SIMPLE", "Prosty"],
-                                ["ADVANCED", "Zaawansowany"],
-                            ].map(([value, label]) => (
-                                <ModeChoice
-                                    key={value}
-                                    pressed={configurationMode === value}
-                                    disabled={disabled}
-                                    label={t(label)}
-                                    description={t(OPTIMIZER_MODE_COPY[value])}
-                                    onClick={() =>
-                                        onChange({ ...settings, configurationMode: value })
-                                    }
-                                    className={`optimizer-settings-mode-choice ${configurationMode === value ? "bg-purple-900 optimizer-accent-surface text-purple-100 optimizer-accent-text" : "text-stone-400"}`}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
-                {showOptions && !advisory && configurationMode === "ADVANCED" && (
+                {showOptions && !advisory && (
                     <label className="optimizer-settings-choice flex items-center gap-3 cursor-pointer select-none">
                         <input
                             type="checkbox"
@@ -187,7 +162,7 @@ const OptimizerSettingsPanel = ({ settings, onChange, section = "all", disabled 
                         </span>
                     </label>
                 )}
-                {showOptions && !advisory && configurationMode === "ADVANCED" && (
+                {showOptions && !advisory && (
                     <label className="optimizer-settings-choice flex items-center gap-3 cursor-pointer select-none">
                         <input
                             type="checkbox"
@@ -211,20 +186,17 @@ const OptimizerSettingsPanel = ({ settings, onChange, section = "all", disabled 
                         </span>
                     </label>
                 )}
-                {showOptions &&
-                    !advisory &&
-                    configurationMode === "ADVANCED" &&
-                    !settings.backpackOnly && (
-                        <VariantsOptions
-                            settings={settings}
-                            onChange={onChange}
-                            label={t(
-                                advisory
-                                    ? "Pokaż alternatywne rekomendacje"
-                                    : "Obliczaj dodatkowe warianty"
-                            )}
-                        />
-                    )}
+                {showOptions && !advisory && !settings.backpackOnly && (
+                    <VariantsOptions
+                        settings={settings}
+                        onChange={onChange}
+                        label={t(
+                            advisory
+                                ? "Pokaż alternatywne rekomendacje"
+                                : "Obliczaj dodatkowe warianty"
+                        )}
+                    />
+                )}
             </div>
         </section>
     );

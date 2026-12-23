@@ -141,9 +141,7 @@ for (const layout of ["desktop", "mobile"]) {
             const naming = page.getByLabel("Nazwy modów", { exact: true });
             await expect(naming).toHaveValue("MODIFIERS");
             await naming.selectOption("DRIFS");
-            if (mode === "SIMPLE")
-                await expect(page.getByLabel("Drify Abaf", { exact: true })).toBeVisible();
-            else if (mode === "ADVISOR") {
+            if (mode === "ADVISOR") {
                 await expect(page.getByLabel("Główny cel")).toContainText("Popraw: Abaf");
                 await expect(page.getByLabel("Dopuszczalny spadek: Band")).toBeVisible();
             } else if (mode === "REORGANIZE") {

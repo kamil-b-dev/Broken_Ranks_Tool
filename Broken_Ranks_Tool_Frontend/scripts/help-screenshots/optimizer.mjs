@@ -7,10 +7,6 @@ export async function captureOptimizer({ page, catalog, capture, importBuild, fi
         viewportWidth: 1100,
     });
     await page.getByRole("button", { name: "Prosty", exact: true }).click();
-    await capture("simple-profile", page.locator(".simple-profile-panel"), {
-        lastContent: ".simple-profile-toggle",
-    });
-    await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     const clear = page
         .locator(".optimizer-priority-toolbar")
         .getByRole("button", { name: "Wyczyść", exact: true });
@@ -137,7 +133,6 @@ export async function captureOptimizer({ page, catalog, capture, importBuild, fi
     await importBuild(payload);
     await page.goto("/optimizer?ui=desktop");
     await page.getByRole("button", { name: "Od zera", exact: true }).click();
-    await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     await page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true }).check();
     await capture("backpack-drifs", page.locator(".optimizer-settings-strip"), {
         viewportWidth: 1100,

@@ -16,7 +16,7 @@ dialog.mobile-item-picker {
     border-radius: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    font: 0.9rem/1.45 var(--ui-font, system-ui);
+    font: 0.9rem/1.45 var(--ui-font);
 }
 dialog.mobile-item-picker::backdrop {
     background: #000c;
@@ -31,7 +31,7 @@ dialog.mobile-item-picker::backdrop {
 }
 .mobile-item-picker h2,
 .mobile-item-picker h3 {
-    font-family: var(--display-font, Georgia);
+    font-family: var(--display-font);
     color: #eed3a1;
     font-size: 1.15rem;
     overflow-wrap: anywhere;

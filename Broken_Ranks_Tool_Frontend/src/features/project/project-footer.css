@@ -6,7 +6,7 @@
     border: 1px solid rgba(143, 105, 56, 0.5);
     border-radius: 0.2rem;
     color: #b9b0a3;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     font-size: 0.8125rem;
     line-height: 1.6;
     background: linear-gradient(135deg, rgba(30, 25, 19, 0.86), rgba(8, 8, 9, 0.96) 65%);

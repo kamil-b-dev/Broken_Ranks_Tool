@@ -49,7 +49,7 @@ const accessible = async (page) => {
     expect(scan.violations).toEqual([]);
 };
 
-test("simple optimization keeps its run between sections and shows unmet target values", async ({
+test("optimization keeps its run between sections and shows unmet target values", async ({
     page,
 }) => {
     let request;
@@ -62,13 +62,13 @@ test("simple optimization keeps its run between sections and shows unmet target 
         await route.fulfill({ json: optimizerResponse() });
     });
     await page.goto("/optimizer");
-    await page.getByLabel("Profil prostego optymalizatora").selectOption("DRUID");
-    await page.getByLabel("Styl buildu").selectOption("DEFENSIVE");
+    await page.getByRole("button", { name: "＋ Dodaj cel" }).tap();
+    await page.getByRole("button", { name: "Szansa na krytyk", exact: true }).tap();
     await page.setViewportSize({ width: 320, height: 740 });
     await noOverflow(page);
     await accessible(page);
     await page.getByRole("button", { name: "Uruchom optymalizację" }).tap();
-    await expect.poll(() => request?.configurationMode).toBe("SIMPLE");
+    await expect.poll(() => request?.configurationMode).toBe("ADVANCED");
     await section(page, "Blokady").tap();
     await expect(page.getByRole("button", { name: /Analiza trwa/ })).toBeDisabled();
     finish();

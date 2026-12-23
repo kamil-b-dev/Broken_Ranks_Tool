@@ -1,5 +1,5 @@
 .progression-shopping {
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     border: 1px solid var(--ui-line);
     border-radius: 0;
     margin: 16px 0;

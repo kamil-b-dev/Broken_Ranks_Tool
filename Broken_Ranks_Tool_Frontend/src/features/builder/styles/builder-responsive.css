@@ -249,7 +249,7 @@
 }
 .builder-workbench-guidance {
     color: #c3ad8b;
-    font: 0.8rem/1.45 var(--ui-font, system-ui);
+    font: 0.8rem/1.45 var(--ui-font);
 }
 .builder-stats-jump {
     min-height: 36px;
@@ -257,7 +257,7 @@
     color: #e5c692;
     border: 1px solid #8a643b;
     background: #0e0b08;
-    font: 600 0.8rem var(--ui-font, system-ui);
+    font: 600 0.8rem var(--ui-font);
 }
 .builder-stats-jump:hover {
     color: #fff0cc;
@@ -271,7 +271,7 @@
 }
 .builder-bulk-tools h3 {
     color: #d7bc90;
-    font: 600 0.8rem var(--ui-font, system-ui);
+    font: 600 0.8rem var(--ui-font);
 }
 .builder-workspace-grid .equipment-character-figure {
     min-height: 0;

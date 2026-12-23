@@ -12,10 +12,7 @@
         0 14px 32px #000b,
         inset 0 0 0 3px #070708,
         inset 0 1px #c59a5633;
-    font:
-        400 13px/1.65 Inter,
-        system-ui,
-        sans-serif;
+    font: 400 13px/1.65 var(--ui-font);
     letter-spacing: normal;
     text-transform: none;
     overflow-wrap: anywhere;
@@ -31,7 +28,7 @@
     background: linear-gradient(90deg, transparent, #dfb66a77, transparent);
 }
 .item-database-tooltip :is(h4, span, div, p) {
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 .item-database-tooltip .app-tooltip-header {
     border-bottom-color: #916934;

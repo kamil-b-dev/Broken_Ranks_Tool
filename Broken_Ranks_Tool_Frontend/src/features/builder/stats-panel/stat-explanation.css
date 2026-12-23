@@ -3,10 +3,7 @@
     --stat-line-soft: rgba(126, 90, 47, 0.45);
     --stat-gold: #e4ba70;
     --stat-muted: #b9afa0;
-    font:
-        400 14px/1.6 Inter,
-        system-ui,
-        sans-serif;
+    font: 400 14px/1.6 var(--ui-font);
     letter-spacing: normal;
     text-transform: none;
     color: #e8e0d4;
@@ -73,10 +70,7 @@
         linear-gradient(rgba(6, 5, 4, 0.67), rgba(2, 3, 4, 0.88)),
         url("../../../assets/ui/panel-aged-leather-texture.webp") center / 18rem;
     color: #ebc991;
-    font:
-        600 12px/1.4 Inter,
-        system-ui,
-        sans-serif;
+    font: 600 12px/1.4 var(--ui-font);
     cursor: pointer;
 }
 .stat-explanation button:hover {
@@ -201,7 +195,7 @@
     overflow-wrap: anywhere;
 }
 .stat-explain-trigger {
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     display: flex;
     justify-content: space-between;
     align-items: center;

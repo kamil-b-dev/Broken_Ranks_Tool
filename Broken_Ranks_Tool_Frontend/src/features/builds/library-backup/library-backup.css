@@ -3,7 +3,7 @@
     border: 1px solid #655239;
     background: #13120fea;
     color: #eee5d6;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 .library-backup-actions {
     display: flex;

@@ -1,12 +1,10 @@
 export const fromScratchTopics = [
     {
         id: "simple-profile",
-        title: "Profil i opcje trybu prostego",
+        title: "Starsze konfiguracje optymalizatora",
         steps: [
-            "Profil profesji dobiera gotowy zestaw priorytetów. Zmiana profesji przywraca domyślne opcje nowego profilu, więc sprawdź ponownie preferowane liczby drifów.",
-            "Rycerz i Druid mają styl ofensywny i defensywny. Zmiana stylu aktualizuje domyślne liczby drifów, zachowując wpisane własne liczby; styl defensywny włącza redukcję obrażeń biernych.",
-            "Barbarzyńca wybiera żywioł drifa w broni. Sheed może wybrać żywioł albo „Bez żywiołu”.",
-            "Włączenie redukcji obrażeń biernych lub procentowych wymaga jednego drifa tego typu. Łucznik, Sheed i Voodoo mogą też włączyć Holma lub Farida, dodając wymaganie odpowiedniego drifa.",
+            "Pliki dawnego trybu prostego i zapisane konfiguracje nadal można wczytać. Aplikacja zachowuje dotychczasowe własne priorytety lub przelicza dawny profil na edytowalne cele.",
+            "Sprawdź limity po wczytaniu. Dawna preferowana liczba drifów nie jest już osobną opcją; minimalne i maksymalne liczby są twardymi warunkami.",
         ],
         related: ["from-scratch", "drif-limits", "results"],
     },
@@ -45,7 +43,7 @@ export const fromScratchTopics = [
         id: "variants",
         title: "Dodatkowe warianty i strata",
         steps: [
-            "„Obliczaj dodatkowe warianty” w zaawansowanym trybie Od zera szuka alternatyw poprawiających wybrane bonusy kosztem innych. Opcja jest niedostępna przy użyciu drifów z plecaka.",
+            "„Obliczaj dodatkowe warianty” w trybie Od zera szuka alternatyw poprawiających wybrane bonusy kosztem innych. Opcja jest niedostępna przy użyciu drifów z plecaka.",
             "Maksymalna strata określa dopuszczalny spadek każdego z pozostałych ocenianych bonusów w punktach procentowych. Przy bonusie 10% i limicie 5 p.p. dopuszczalne minimum wynosi 5%.",
             "Większy limit dopuszcza większe kompromisy. Wariant nadal musi spełniać reguły ekwipunku, blokady i twarde limity.",
             "Wybór wariantu pokazuje podgląd. Kliknij „Zastosuj wybrany wariant”, aby przenieść go do zestawu. Po ręcznych zmianach buildu może być potrzebna ponowna optymalizacja.",

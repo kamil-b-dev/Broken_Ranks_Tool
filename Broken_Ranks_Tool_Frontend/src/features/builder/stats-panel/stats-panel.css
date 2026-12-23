@@ -14,7 +14,7 @@
 }
 .stat-rows {
     container-type: inline-size;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 .stat-result-list {
     list-style: none;
@@ -81,10 +81,7 @@
 }
 .stat-cap {
     color: #b9afa0;
-    font:
-        400 11px/1.5 Inter,
-        system-ui,
-        sans-serif;
+    font: 400 11px/1.5 var(--ui-font);
     letter-spacing: normal;
     text-transform: none;
 }

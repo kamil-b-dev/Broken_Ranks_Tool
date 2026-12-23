@@ -1,3 +1,9 @@
+import {
+    migrateLegacySimple,
+    normalizeLegacySimple,
+    SIMPLE_MIGRATION_NOTICE,
+    SIMPLE_MIGRATION_RETAINED_NOTICE,
+} from "./simple-profile/migrateSimpleConfiguration";
 import { normalizeReorganization } from "./reorganization/reorganizationConfiguration";
 import {
     createBonusOption,
@@ -77,7 +83,10 @@ export const createOptimizerConfigPayload = (priorities, settings, exportedAt = 
     exportedAt: exportedAt.toISOString(),
     settings: {
         mode: settings?.mode || "BUILD_FROM_SCRATCH",
-        configurationMode: settings?.configurationMode || "SIMPLE",
+        configurationMode: "ADVANCED",
+        ...(settings?.legacySimple
+            ? { legacySimple: normalizeLegacySimple(settings.legacySimple) }
+            : {}),
         backpackOnly: Boolean(settings?.backpackOnly),
         reorganization: normalizeReorganization(settings?.reorganization),
         simpleProfile: normalizeSimpleProfile(settings?.simpleProfile),
@@ -144,8 +153,19 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
                 return [bonus.key, bonus];
             })
     );
+    const isLegacy = payload.settings?.configurationMode === "SIMPLE";
+    const legacySimple = normalizeLegacySimple(
+        isLegacy ? payload.settings : payload.settings?.legacySimple
+    );
+    const convert =
+        isLegacy && ["BUILD_FROM_SCRATCH", undefined, null].includes(payload.settings?.mode);
+    // Previous SIMPLE selections and editable advanced priorities were stored side by side.
+    // Never discard those authored priorities to substitute generated ones.
+    const retainOwnGoals = payload.priorities.length > 0;
+    const sourcePriorities =
+        convert && !retainOwnGoals ? migrateLegacySimple(legacySimple) : payload.priorities;
     const usedKeys = new Set();
-    const priorities = payload.priorities.flatMap((entry) => {
+    const priorities = sourcePriorities.flatMap((entry) => {
         if (!entry || typeof entry.key !== "string" || usedKeys.has(entry.key)) return [];
         const bonus = knownBonuses.get(entry.key);
         if (!bonus) return [];
@@ -199,11 +219,15 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
             ? clamp(Math.trunc(importedMaxLoss), 0, 100)
             : null,
         mode: knownModes.has(payload.settings?.mode) ? payload.settings.mode : null,
-        configurationMode: ["SIMPLE", "ADVANCED"].includes(payload.settings?.configurationMode)
-            ? payload.settings.configurationMode
-            : "ADVANCED",
+        configurationMode: "ADVANCED",
+        legacySimple,
+        migrationNotice: convert
+            ? retainOwnGoals
+                ? SIMPLE_MIGRATION_RETAINED_NOTICE
+                : SIMPLE_MIGRATION_NOTICE
+            : null,
         simpleProfile: normalizeSimpleProfile(payload.settings?.simpleProfile),
-        backpackOnly: payload.settings?.backpackOnly === true,
+        backpackOnly: !convert && payload.settings?.backpackOnly === true,
         reorganization:
             payload.settings?.reorganization || payload.settings?.mode === "REORGANIZE"
                 ? {
@@ -229,14 +253,16 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
             : "AUTO",
         advisorGoal:
             typeof payload.settings?.advisorGoal === "string" ? payload.settings.advisorGoal : null,
-        forceMaximizationByDrifBonus:
-            typeof payload.settings?.forceMaximizationByDrifBonus === "boolean"
-                ? payload.settings.forceMaximizationByDrifBonus
-                : null,
-        generateVariants:
-            typeof payload.settings?.generateVariants === "boolean"
-                ? payload.settings.generateVariants
-                : null,
+        forceMaximizationByDrifBonus: convert
+            ? false
+            : typeof payload.settings?.forceMaximizationByDrifBonus === "boolean"
+              ? payload.settings.forceMaximizationByDrifBonus
+              : null,
+        generateVariants: convert
+            ? false
+            : typeof payload.settings?.generateVariants === "boolean"
+              ? payload.settings.generateVariants
+              : null,
         advisorSearch: payload.settings?.advisorSearch
             ? {
                   targetMode: ["MAXIMIZE", "VALUE", "GAIN"].includes(
@@ -307,7 +333,8 @@ export const mergeOptimizerSettings = (previous, imported) => ({
         : {}),
     ...(imported.generateVariants !== null ? { generateVariants: imported.generateVariants } : {}),
     ...(imported.mode !== null ? { mode: imported.mode } : {}),
-    ...(imported.configurationMode ? { configurationMode: imported.configurationMode } : {}),
+    configurationMode: "ADVANCED",
+    legacySimple: imported.legacySimple || null,
     ...(imported.simpleProfile ? { simpleProfile: imported.simpleProfile } : {}),
     ...(imported.simpleOptions ? { simpleOptions: imported.simpleOptions } : {}),
     ...(imported.simpleAspects ? { simpleAspects: imported.simpleAspects } : {}),
@@ -351,7 +378,7 @@ export const findInvalidSizeConstraint = (priorities) =>
 /** Converts editable priority values into the backend optimization contract. */
 export const buildOptimizationConfig = (priorities, settings = {}) => {
     const reorganize = settings.mode === "REORGANIZE";
-    const simple = !reorganize && (settings.configurationMode || "SIMPLE") === "SIMPLE";
+    const simple = !reorganize && settings.configurationMode === "SIMPLE";
     const config = {
         mode: settings.mode || "BUILD_FROM_SCRATCH",
         configurationMode: simple ? "SIMPLE" : "ADVANCED",

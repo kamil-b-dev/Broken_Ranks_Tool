@@ -78,7 +78,7 @@
     min-width: 0;
     flex: 0 0 auto;
     margin-bottom: 0.3rem;
-    font-family: var(--ui-font, Inter, system-ui, sans-serif);
+    font-family: var(--ui-font);
 }
 
 .advisor-exclusions > label {

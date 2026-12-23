@@ -48,13 +48,6 @@ export const HELP_SCREENSHOTS = {
     locks: [screenshot("locks", 2), screenshot("advisor-protections", 3)],
     results: [screenshot("optimizer-result", 1)],
     labels: [screenshot("labels", 1)],
-    "simple-profile": [
-        screenshot(
-            "simple-profile",
-            1,
-            "Tryb prosty: profil profesji, liczby drifów i opcje dodatkowe."
-        ),
-    ],
     priorities: [screenshot("priorities", 1)],
     "drif-limits": [screenshot("drif-limits", 2)],
     maximization: [screenshot("maximization", 1)],

@@ -41,10 +41,9 @@ test("mobile dropdown options stay readable and selectable in every optimizer mo
     await page.goto("/optimizer?ui=mobile");
     const mode = page.getByRole("navigation", { name: "Tryb optymalizatora" });
     await mode.waitFor();
-    for (const value of ["SIMPLE", "ADVANCED", "REORGANIZE", "ADVISOR"]) {
+    for (const value of ["ADVANCED", "REORGANIZE", "ADVISOR"]) {
         await selectOptimizerMode(page, value);
         const task = {
-            SIMPLE: "Od zera",
             ADVANCED: "Od zera",
             REORGANIZE: "Reorganizacja",
             ADVISOR: "Doradca",
@@ -53,14 +52,6 @@ test("mobile dropdown options stay readable and selectable in every optimizer mo
             "aria-current",
             "page"
         );
-        if (["SIMPLE", "ADVANCED"].includes(value)) {
-            await expect(
-                page.getByRole("button", {
-                    name: value === "SIMPLE" ? "Prosty" : "Zaawansowany",
-                    exact: true,
-                })
-            ).toHaveAttribute("aria-pressed", "true");
-        }
         // The advanced picker contains the category select now that task choices are buttons.
         if (value === "ADVANCED") {
             await page.getByRole("button", { name: "＋ Dodaj cel", exact: true }).click();
@@ -70,8 +61,6 @@ test("mobile dropdown options stay readable and selectable in every optimizer mo
             await expect(
                 page.getByRole("combobox", { name: "Przedmiot", exact: true })
             ).toBeVisible();
-        } else if (value === "SIMPLE") {
-            await expect(page.getByLabel("Profil prostego optymalizatora")).toBeVisible();
         } else {
             await expect(page.getByLabel("Główny cel")).toBeVisible();
         }
