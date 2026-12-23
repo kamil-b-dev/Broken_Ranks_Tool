@@ -93,6 +93,7 @@ const OptimizerReportColumn = ({
                             )}
                             <ReorganizationReport
                                 report={status.reorganizationReport}
+                                task={status.reorganizationOptions?.task}
                                 undo={undoControl}
                                 statChanges={status.reorganizationStatChanges}
                                 translations={translations}

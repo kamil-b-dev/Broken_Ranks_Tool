@@ -20,6 +20,7 @@ export default function ReorganizationReport({
     statChanges = [],
     translations = {},
     undo,
+    task,
 }) {
     const { t } = useTranslation();
     const { getName } = useOptimizerLabelContext();
@@ -33,6 +34,7 @@ export default function ReorganizationReport({
     return (
         <section
             className="optimizer-report-section reorganization-report"
+            data-reorganization-task={task}
             aria-label={t("Wynik reorganizacji")}
         >
             {report.sequence?.extraSlotsNeeded > 0 && (

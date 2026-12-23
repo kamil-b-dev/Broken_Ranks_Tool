@@ -229,6 +229,7 @@ export default function ReorganizationGoalsPanel({
     return (
         <fieldset
             className={`reorganization-goals custom-scrollbar ${section === "constraints" ? "reorganization-constraints" : ""}`}
+            data-reorganization-task={options.task}
             disabled={disabled}
         >
             <legend className="sr-only">
@@ -248,6 +249,7 @@ export default function ReorganizationGoalsPanel({
                                 key={task}
                                 type="button"
                                 aria-pressed={options.task === task}
+                                data-reorganization-task={task}
                                 onClick={() => update({ task })}
                             >
                                 <span className="reorganization-task-marker" aria-hidden="true">

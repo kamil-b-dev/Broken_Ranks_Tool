@@ -5,6 +5,7 @@ import "./styles/optimizer-workflow.css";
 import "./styles/optimizer-hierarchy.css";
 import "./advisor/advisor-workshop.css";
 import "./reorganization/reorganization-workshop.css";
+import "./reorganization/reorganization-materials.css";
 
 export function OptimizerWorkflowIntro({ settings, onChange, disabled, onPick }) {
     const { t } = useTranslation();

@@ -72,6 +72,18 @@ dodatkowej pojemności plecaka lub braku potwierdzonej sekwencji.
 Pojemności i statystyki porównują wartości przed i po; cofnięcie jest
 obok instrukcji, z dotychczasową blokadą przy ryzyku nadpisania zmian.
 
+## Materiały wizualne reorganizacji
+
+Trzy operacje wykorzystują istniejące zoptymalizowane tekstury z `src/assets/ui`:
+`hammered-black-iron-texture.webp` (ulepszanie: ciepłe złoto),
+`panel-oxblood-texture.webp` (wstawianie: stonowana czerwień i miedź)
+i `dark-basalt-texture.webp` (zwalnianie miejsca: chłodna stal).
+Materiał wyróżnia aktywną operację, formularz, ograniczenia i instrukcję
+wyniku, ale nie zastępuje czytelnych etykiet ani kolorów ostrzeżeń.
+Raport wykorzystuje zadanie zapisane wraz z wynikiem, a nie aktualnie
+wybraną kartę. Brak nowych plików graficznych; nieaktywne karty nie
+wymagają pobierania własnej tekstury.
+
 ## Granice zmian
 
 Nie zmieniono algorytmów optymalizacji, API, modelu danych ani formatu zapisów.

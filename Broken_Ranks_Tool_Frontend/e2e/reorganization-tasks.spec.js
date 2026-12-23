@@ -127,6 +127,13 @@ for (const layout of ["desktop", "mobile"]) {
         await expect(
             page.getByRole("button", { name: "Ulepsz drify", exact: true })
         ).toHaveAttribute("aria-pressed", "true");
+        const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
+        await expect(form).toHaveAttribute("data-reorganization-task", "UPGRADE");
+        await expect(form).toHaveCSS("background-image", /hammered-black-iron-texture/);
+        await expect(page.getByRole("button", { name: "Ulepsz drify", exact: true })).toHaveCSS(
+            "background-image",
+            /hammered-black-iron-texture/
+        );
         await expect(page.getByLabel("Kamień do ulepszenia")).toHaveValue("helmet:0");
         await expect(page.getByLabel("Docelowy poziom")).toHaveValue("21");
         if (layout === "mobile")
