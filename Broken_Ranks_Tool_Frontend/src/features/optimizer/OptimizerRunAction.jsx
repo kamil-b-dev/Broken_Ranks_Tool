@@ -40,7 +40,7 @@ const OptimizerRunAction = ({
                         </span>
                     )}
                     {lastDurationSeconds !== null && (
-                        <span>
+                        <span className="optimizer-run-last-duration">
                             {t("Ostatnio:")}
                             {t(" ")}
                             <strong className="text-stone-300">

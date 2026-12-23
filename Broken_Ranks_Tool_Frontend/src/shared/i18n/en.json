@@ -1627,5 +1627,6 @@
     "Wybierz bonus z katalogu, aby dodać pierwszy cel. Następnie ustaw jego ważność i wymagania.": "Choose a bonus from the catalogue to add your first goal. Then set its importance and requirements.",
     "Cel analizy": "Analysis goal",
     "Wybrane cele: {0}": "Selected goals: {0}",
-    "Śledź obliczenia": "View calculation progress"
+    "Śledź obliczenia": "View calculation progress",
+    "Osiągnięte cele: {0}/{1}": "Goals achieved: {0}/{1}"
 }

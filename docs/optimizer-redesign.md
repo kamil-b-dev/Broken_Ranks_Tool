@@ -23,6 +23,17 @@ konfiguracji; wynik pozostaje osobnym widokiem. Poprzednie adresy sekcji
 mobilnych nadal działają. Dłuższy raport lub lista przedmiotów mogą wymagać
 przewijania, lecz nie trzeba zmieniać widoku, aby porównać ustawienia i rezultat.
 
+## Hierarchia informacji
+
+Pasek źródła i uruchomienia ma drugorzędną formę; nie powtarza czasu ostatnich
+obliczeń ani numeracji etapów. Komunikat o automatycznym nakładaniu wyniku lub
+konieczności ręcznego zastosowania pozostaje widoczny przy głównej akcji.
+Wybrana statystyka, waga priorytetu i osiągnięta wartość mają większy kontrast
+i rozmiar. Raport pokazuje cel obok wyniku oraz licznik osiągniętych celów
+wyliczony z istniejących statusów prezentacji (także po zmianie wariantu).
+Liczba kamieni, brak kary i informacje techniczne pozostają dostępne; status
+osiągnięcia celu jest oznaczony tekstem, symbolem i kolorem.
+
 ## Granice zmian
 
 Nie zmieniono algorytmów optymalizacji, API, modelu danych ani formatu zapisów.

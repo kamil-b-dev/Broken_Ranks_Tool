@@ -67,7 +67,6 @@ export default function MobileOptimizerReport({ model, advisory }) {
                                     currentDetails={model.reportModDetails}
                                     activeVariant={model.displayedVariant}
                                     maxCaps={model.gameRules.drifMaxCaps}
-                                    showTargetLabel
                                     advisory={advisory}
                                 />
                                 <fieldset

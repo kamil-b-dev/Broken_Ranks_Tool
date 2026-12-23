@@ -133,6 +133,20 @@ test("advanced goals, constraints and report share the desktop workspace without
     await expect(page.locator(".optimizer-goal-row")).toBeVisible();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
+        const row = page.locator(".optimizer-goal-row").first();
+        await expect(row.locator(".optimizer-goal-target")).toBeVisible();
+        await expect(row.locator(".optimizer-goal-status > span")).toBeVisible();
+        expect(
+            await row.evaluate((node) => {
+                const result = node.querySelector(".optimizer-goal-value > span");
+                const count = node.querySelector(".optimizer-goal-count > span");
+                return (
+                    parseFloat(getComputedStyle(result).fontSize) >
+                    parseFloat(getComputedStyle(count).fontSize)
+                );
+            })
+        ).toBe(true);
+        await expect(page.locator(".optimizer-goal-tally")).toContainText(/0\/1/);
         if (width === 1800 || width === 1280)
             await page.screenshot({ path: `../tmp/optimizer-layout-${width}.png` });
     }

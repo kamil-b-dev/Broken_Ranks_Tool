@@ -1,0 +1,324 @@
+/* Hierarchy, not another layer of decoration. Numerical outcomes and task
+   controls have the strongest contrast; explanatory chrome stays secondary. */
+.optimizer-console .optimizer-workflow-intro {
+    padding-block: 0.4rem;
+}
+.optimizer-console .optimizer-workflow-intro-caption {
+    gap: 0.1rem;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview-title {
+    padding-block: 0.2rem;
+    color: #b6a48b;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview-title strong {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview dl > div {
+    padding-block: 0.3rem;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview dl dt {
+    font-size: 0.65rem;
+    color: #b6a99a;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview dl dd {
+    font-size: 0.92rem;
+    color: #d7c5a5;
+}
+.optimizer-console .optimizer-flow-rail .optimizer-overview-locks dd {
+    font-size: 0.92rem;
+}
+.optimizer-console .optimizer-flow-run-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-content: center;
+    gap: 0.25rem 0.5rem;
+}
+/* Do not duplicate the run title or the previous duration already in the
+   report. Keep the action's safety message and cancellation visible. */
+.optimizer-console .optimizer-flow-run-card .optimizer-phase-heading,
+.optimizer-console .optimizer-flow-run-card .optimizer-run-last-duration,
+.optimizer-console .optimizer-phase-description,
+.optimizer-console .optimizer-phase-number {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-flow-run {
+    grid-column: 1;
+    grid-row: 1;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-meta {
+    color: #e9c88d;
+    font-weight: 700;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-run-action {
+    flex: 1 1 12rem;
+    width: auto;
+    min-height: 36px;
+    font-size: 0.85rem;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-apply-variant {
+    flex: 1 1 100%;
+}
+.optimizer-console .optimizer-flow-run-card .optimizer-action-hint {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+.optimizer-console .optimizer-flow-run-copy {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+}
+.optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+}
+/* Descriptive text remains in the accessibility tree. The headings and
+   visible help links carry the same labels without imposing a wizard. */
+.optimizer-console .optimizer-phase-heading {
+    min-height: 37px;
+    padding: 0.32rem 0.6rem;
+    background: #19130e;
+}
+.optimizer-console .optimizer-phase-heading h2 {
+    font-size: 0.92rem;
+    color: #edd4a7;
+}
+.optimizer-console .optimizer-flow-options > .optimizer-phase-heading {
+    border-left-color: #81613c;
+}
+.optimizer-console .optimizer-flow-options > .optimizer-phase-heading h2 {
+    color: #d2c1a8;
+}
+.optimizer-console .optimizer-flow-result .optimizer-phase-heading .optimizer-flow-jump {
+    color: #c9bba8;
+    font-size: 0.71rem;
+    min-height: 29px;
+}
+/* A priority is an editable game decision, not a secondary label. */
+.optimizer-console .optimizer-priority-name,
+.mobile-app .mobile-optimizer .optimizer-priority-name {
+    color: #f0dfc2;
+    font-size: 0.85rem;
+    font-weight: 720;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.optimizer-console .optimizer-priority-weight > div > span:last-child,
+.mobile-app .mobile-optimizer .optimizer-priority-weight > div > span:last-child {
+    color: #f9d38c;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+.optimizer-console .optimizer-priority-compact-meta,
+.mobile-app .mobile-optimizer .optimizer-priority-compact-meta {
+    color: #bcae9c;
+    font-size: 0.68rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.optimizer-console .optimizer-priority-card-expanded {
+    border-left: 3px solid #d5a861;
+}
+.optimizer-console .optimizer-priority-potential {
+    background: #10191b;
+    border-color: #34545a;
+}
+/* Outcome comparison uses the existing per-goal evaluation. Never suppress
+   the target on smaller desktops and never rely on status colour alone. */
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goals-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding-block: 0.15rem 0.4rem;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goals-heading h5 {
+    color: #ecd09a;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-tally {
+    border: 1px solid currentColor;
+    padding: 0.2rem 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #a7df90;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-tally.is-partial {
+    color: #e5ba72;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+    grid-template-areas: "name name status" "value target count";
+    gap: 0.4rem 0.55rem;
+    padding: 0.6rem;
+    border-bottom: 1px solid #553d27;
+    border-left: 3px solid #749a5e;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-row.is-partial {
+    border-left-color: #cf9a43;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-name {
+    grid-area: name;
+    min-width: 0;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-name strong {
+    color: #eee1cc;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    font-size: 0.86rem;
+    line-height: 1.3;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-row small {
+    color: #b7a99a;
+    font-size: 0.65rem;
+    text-transform: none;
+    line-height: 1.35;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-value {
+    grid-area: value;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-value > span {
+    color: #a7df90;
+    font-size: clamp(1.05rem, 1.15vw, 1.3rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer)
+    .optimizer-goal-row.is-partial
+    .optimizer-goal-value
+    > span {
+    color: #f2c578;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-target {
+    display: flex !important;
+    grid-area: target;
+    justify-content: flex-start;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-target > span {
+    color: #f0e2c9;
+    font-size: 0.98rem;
+    font-weight: 700;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-count {
+    grid-area: count;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-count > span {
+    color: #c7b9a7;
+    font-size: 0.79rem;
+    white-space: normal;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-status {
+    grid-area: status;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    color: #a7df90;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer)
+    .optimizer-goal-row.is-partial
+    .optimizer-goal-status {
+    color: #f2c578;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-status > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    overflow: visible;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-goal-status i {
+    flex: none;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-status-applied {
+    border-left: 2px solid #a48b66;
+    padding-left: 0.45rem;
+    color: #dfd1bd;
+    font-weight: 600;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer) .optimizer-variant-card.is-active {
+    border-color: #d2a35d;
+    box-shadow: inset 3px 0 #d2a35d;
+}
+:is(.optimizer-console, .mobile-app .mobile-optimizer)
+    .optimizer-variant-card.is-active
+    .optimizer-variant-copy
+    strong {
+    color: #f2d4a0;
+}
+.optimizer-console .optimizer-flow-result .optimizer-report-view-switch {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.optimizer-console
+    .optimizer-flow-result
+    .optimizer-report-view-switch
+    button:not([aria-pressed="true"]) {
+    color: #b8a99a;
+    background: #110e0c;
+}
+@media (max-width: 1279px) {
+    .optimizer-console .optimizer-flow-run-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .optimizer-console .optimizer-flow-run-card .optimizer-flow-run {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .optimizer-console .optimizer-flow-run-copy {
+        grid-column: 1;
+        grid-row: 1;
+        justify-content: start;
+    }
+    .optimizer-console .optimizer-flow-run-card > .optimizer-flow-jump {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+@media (max-width: 360px) {
+    .mobile-app .mobile-optimizer .optimizer-goal-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "name name" "value target" "count status";
+    }
+}
+/* The mobile report has its own typography rules; keep the achieved value
+   visually larger there as well, even at 320px. */
+.mobile-app .mobile-optimizer .optimizer-goal-row .optimizer-goal-value > span {
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+.mobile-app .mobile-optimizer .optimizer-goal-row .optimizer-goal-count > span {
+    font-size: 0.79rem;
+}

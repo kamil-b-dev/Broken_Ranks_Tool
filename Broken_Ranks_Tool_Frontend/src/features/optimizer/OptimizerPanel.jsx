@@ -153,6 +153,7 @@ const OptimizerPanel = ({
                             <div className="optimizer-flow-run-copy">
                                 <strong>{t(workflow.title)}</strong>
                                 <HelpButton
+                                    compact
                                     topic={
                                         advisory
                                             ? "advisor"
@@ -209,8 +210,9 @@ const OptimizerPanel = ({
                                 type="button"
                                 className="optimizer-flow-jump"
                                 onClick={() => jump(resultHeading)}
+                                aria-label={`${t("Wynik")}: ${t(isOptimizing ? "Śledź obliczenia" : "Przejdź do wyniku")}`}
                             >
-                                {t(isOptimizing ? "Śledź obliczenia" : "Przejdź do wyniku")} ↓
+                                {t("Wynik")} ↓
                             </button>
                         </section>
                     </aside>
@@ -344,8 +346,9 @@ const OptimizerPanel = ({
                                 type="button"
                                 className="optimizer-flow-jump"
                                 onClick={() => jump(goalsHeading)}
+                                aria-label={`${t("Cele")}: ${t("Wróć do ustawień zadania")}`}
                             >
-                                ↑ {t("Wróć do ustawień zadania")}
+                                ↑ {t("Cele")}
                             </button>
                         </OptimizerPhaseHeading>
                         <OptimizerReportColumn

@@ -2,6 +2,7 @@ import { useTranslation } from "../../shared/i18n/useTranslation";
 import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
 import { OptimizerModeNavigation } from "./OptimizerSettingsPanel";
 import "./styles/optimizer-workflow.css";
+import "./styles/optimizer-hierarchy.css";
 
 export function OptimizerWorkflowIntro({ settings, onChange, disabled, onPick }) {
     const { t } = useTranslation();
@@ -36,7 +37,7 @@ export function OptimizerPhaseHeading({ number, title, description, headingRef, 
                 <h2 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>
                     {t(title)}
                 </h2>
-                {description && <p>{t(description)}</p>}
+                {description && <p className="optimizer-phase-description">{t(description)}</p>}
             </div>
             {children}
         </header>
