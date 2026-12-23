@@ -28,6 +28,7 @@ test("plans the current imported build with default options and a reserved ring"
     await page
         .getByRole("combobox", { name: "Docelowy build", exact: true })
         .selectOption("current");
+    await page.getByText("Dodatkowe ustawienia", { exact: true }).click();
     await page.getByRole("checkbox", { name: /Pierścień 1/ }).check();
     const planned = page.waitForResponse(
         (http) =>
@@ -127,6 +128,7 @@ for (const mobile of [false, true]) {
                 http.url().endsWith("/api/progression-path/plan") &&
                 http.request().method() === "POST"
         );
+        await page.getByText("Dodatkowe ustawienia", { exact: true }).click();
         await page.getByLabel("Równomierny rozwój statystyk").check();
         await page.getByLabel(/Pomijaj zmianę ekwipunku/).fill("20");
         await page.getByLabel(/Pomijaj zmianę ekwipunku/).press("Tab");
@@ -272,6 +274,7 @@ for (const mobile of [false, true]) {
             0
         );
         await expect(page.getByLabel("Profesja")).toHaveValue("FIRE_MAGE");
+        await page.getByText("Dodatkowe ustawienia", { exact: true }).click();
         await page.getByLabel("Pierścień 1", { exact: true }).check();
         const planned = page.waitForResponse(
             (http) =>

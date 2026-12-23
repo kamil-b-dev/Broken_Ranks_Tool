@@ -147,7 +147,8 @@ for (const layout of ["desktop", "mobile"]) {
                 await expect(page.getByLabel("Główny cel")).toContainText("Popraw: Abaf");
                 await expect(page.getByLabel("Dopuszczalny spadek: Band")).toBeVisible();
             } else if (mode === "REORGANIZE") {
-                await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+                if (layout === "mobile")
+                    await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
                 await expect(
                     page.getByRole("checkbox", { name: "Band", exact: true })
                 ).toBeVisible();
@@ -178,7 +179,8 @@ for (const layout of ["desktop", "mobile"]) {
                     .toBe(7);
                 await page.reload();
                 await expect(naming).toHaveValue("DRIFS");
-                await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+                if (layout === "mobile")
+                    await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
                 await expect(
                     page.getByRole("checkbox", { name: "Band", exact: true })
                 ).toBeVisible();

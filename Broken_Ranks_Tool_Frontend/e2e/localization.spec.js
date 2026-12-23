@@ -50,6 +50,7 @@ test("changes all desktop workspaces and persists English without changing chara
     await expect(page.getByRole("combobox", { name: "Target build", exact: true })).toHaveText(
         /Current build/
     );
+    await page.getByText("Additional settings", { exact: true }).click();
     await expect(page.getByLabel("Balanced stat development")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("combobox", { name: "Target build", exact: true })).toBeVisible();
@@ -75,6 +76,7 @@ test.describe("mobile localization", () => {
         await expect(
             page.getByRole("combobox", { name: "Target build", exact: true })
         ).toBeVisible();
+        await page.getByText("Additional settings", { exact: true }).click();
         await expect(page.getByLabel("Skip equipment changes within X levels")).toBeVisible();
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)

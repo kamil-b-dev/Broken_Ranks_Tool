@@ -26,7 +26,7 @@
     color: #eee7da;
     background: #12100e;
     border: 1px solid #665136;
-    border-radius: 0.25rem;
+    border-radius: 0;
     font: inherit;
 }
 .build-tools-row {
@@ -40,7 +40,7 @@
 .shared-build-preview button {
     padding: 0.5rem 0.75rem;
     border: 1px solid #665136;
-    border-radius: 0.25rem;
+    border-radius: 0;
 }
 .build-record-tools button:disabled {
     opacity: 0.5;
@@ -54,4 +54,11 @@
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 0.75rem;
     margin-top: 1rem;
+}
+
+.build-record-tools :is(summary, button) {
+    min-height: 44px;
+}
+.build-record-tools summary {
+    padding-block: 0.75rem;
 }

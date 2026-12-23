@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
-import { stageFromPayload, normalizeRequiredItems } from "./progressionProject";
+import { stageFromPayload } from "./progressionProject";
 import { parseBuildFile } from "../builds/buildFile";
 import { createBuildPayload } from "../builds/buildPayload";
 
@@ -16,9 +15,6 @@ export default function ProgressionStartingControls({
     const input = useRef(null);
     const revision = useRef(0);
     const [error, setError] = useState("");
-    const [slot, setSlot] = useState("helmet");
-    const [level, setLevel] = useState("80");
-    const [itemId, setItemId] = useState("");
     useEffect(() => {
         const current = revision;
         return () => {
@@ -29,11 +25,10 @@ export default function ProgressionStartingControls({
         const startingPoint = stageFromPayload(payload, data, "start", name);
         update((previous) => ({ ...previous, startingPoint }));
     };
-    const definition = SLOTS.find((entry) => entry.key === slot);
-    const categories = Array.isArray(definition.cat) ? definition.cat : [definition.cat];
-    const required = project.requiredItems || [];
     return (
         <div className="progression-starting-controls">
+            <h2>{t("Punkt startowy")}</h2>
+            <p>{t("Wybierz posiadany build i plecak albo zacznij od poziomu 1.")}</p>
             <label>
                 {t("Początek ścieżki")}
                 <select
@@ -122,106 +117,6 @@ export default function ProgressionStartingControls({
                     }
                 }}
             />
-            <details>
-                <summary>{t("Obowiązkowe przedmioty pośrednie")}</summary>
-                <ul>
-                    {required.map((entry, index) => (
-                        <li key={`${entry.slot}:${entry.characterLevel}`}>
-                            {entry.characterLevel} ·{" "}
-                            {t(SLOTS.find((slot) => slot.key === entry.slot)?.label || entry.slot)}{" "}
-                            ·{" "}
-                            {
-                                data.items.find((item) => String(item.id) === String(entry.itemId))
-                                    ?.name
-                            }
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    update((previous) => ({
-                                        ...previous,
-                                        requiredItems: required.filter(
-                                            (_, position) => position !== index
-                                        ),
-                                    }))
-                                }
-                            >
-                                {t("Usuń etap obowiązkowy")}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-                <form
-                    className="progression-controls"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        setError("");
-                        try {
-                            const requiredItems = normalizeRequiredItems(
-                                [
-                                    ...required,
-                                    { slot, characterLevel: Number(level), itemId: Number(itemId) },
-                                ],
-                                data,
-                                project.startingPoint?.characterLevel ?? 1,
-                                project.target?.characterLevel ?? 140,
-                                project.resSlots
-                            );
-                            update((previous) => ({ ...previous, requiredItems }));
-                        } catch (failure) {
-                            setError(failure.message);
-                        }
-                    }}
-                >
-                    <label>
-                        {t("Slot etapu")}
-                        <select
-                            value={slot}
-                            onChange={(event) => {
-                                setSlot(event.target.value);
-                                setItemId("");
-                            }}
-                        >
-                            {SLOTS.map((slot) => (
-                                <option key={slot.key} value={slot.key}>
-                                    {t(slot.label)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        {t("Poziom etapu")}
-                        <input
-                            type="number"
-                            min="1"
-                            max="140"
-                            required
-                            step="1"
-                            value={level}
-                            onChange={(event) => setLevel(event.target.value)}
-                        />
-                    </label>
-                    <label>
-                        {t("Przedmiot etapu")}
-                        <select
-                            value={itemId}
-                            required
-                            onChange={(event) => setItemId(event.target.value)}
-                        >
-                            <option value="">{t("Wybierz przedmiot")}</option>
-                            {data.items
-                                .filter((item) => categories.includes(item.category))
-                                .map((item) => (
-                                    <option value={item.id} key={item.id}>
-                                        {item.name}
-                                    </option>
-                                ))}
-                        </select>
-                    </label>
-                    <button type="submit" disabled={required.length >= 24}>
-                        {t("Dodaj etap obowiązkowy")}
-                    </button>
-                </form>
-            </details>
             {error && <p role="alert">{t(error)}</p>}
         </div>
     );

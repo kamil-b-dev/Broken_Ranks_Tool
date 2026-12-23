@@ -11,13 +11,12 @@ public final class ItemBaseStatRules {
         if (stats == null) return;
         stats.forEach(
                 (name, value) -> {
-                    boolean special = SPECIAL_STAT_TYPE.fromDescription(name).isPresent();
                     if (value == null
                             || !Double.isFinite(value)
-                            || (!special
-                                    && (value != Math.rint(value)
+                            || ((value != Math.rint(value)
                                             || value < Integer.MIN_VALUE
-                                            || value > Integer.MAX_VALUE))) {
+                                            || value > Integer.MAX_VALUE)
+                                    && SPECIAL_STAT_TYPE.fromDescription(name).isEmpty())) {
                         throw new IllegalArgumentException(
                                 "Przedmiot "
                                         + itemId

@@ -33,7 +33,6 @@ it.each([
                 mode={mode}
                 hasResult={hasResult}
                 priorityCount={1}
-                lastDurationSeconds={null}
                 onRun={vi.fn()}
             />
         </LanguageContext.Provider>
@@ -49,12 +48,7 @@ it("shows a live translated countdown by the disabled action, keeps it after a m
     const onRun = vi.fn(() => postCalculation("/optimizer/drifs", {}).catch(() => {}));
     const action = (mode) => (
         <LanguageContext.Provider value={{ language: "en", setLanguage: vi.fn() }}>
-            <OptimizerRunAction
-                mode={mode}
-                priorityCount={1}
-                lastDurationSeconds={null}
-                onRun={onRun}
-            />
+            <OptimizerRunAction mode={mode} priorityCount={1} onRun={onRun} />
         </LanguageContext.Provider>
     );
     const { rerender } = render(action("ADVISOR"));
@@ -74,4 +68,57 @@ it("shows a live translated countdown by the disabled action, keeps it after a m
     expect(screen.getByRole("button")).toBeEnabled();
     expect(onRun).toHaveBeenCalledTimes(1);
     expect(apiClient.post).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+    [
+        "BUILD_FROM_SCRATCH",
+        false,
+        "A valid main result is applied automatically. Alternative variants are applied manually.",
+    ],
+    [
+        "BUILD_FROM_SCRATCH",
+        true,
+        "A valid result may automatically update your working build and backpack.",
+    ],
+    [
+        "REORGANIZE",
+        false,
+        "A valid result may automatically update your working build and backpack.",
+    ],
+    ["ADVISOR", false, "The advisor does not change your build until you apply a recommendation."],
+])(
+    "warns about the existing application behavior for %s (backpack=%s)",
+    (mode, backpackOnly, description) => {
+        render(
+            <LanguageContext.Provider value={{ language: "en", setLanguage: vi.fn() }}>
+                <OptimizerRunAction
+                    mode={mode}
+                    backpackOnly={backpackOnly}
+                    priorityCount={1}
+                    onRun={vi.fn()}
+                />
+            </LanguageContext.Provider>
+        );
+        expect(screen.getByRole("button")).toHaveAccessibleDescription(description);
+    }
+);
+
+it("keeps the run hint and enables calculation only when there is a goal, without repeating the goal count", () => {
+    const onRun = vi.fn();
+    const view = render(
+        <OptimizerRunAction mode="BUILD_FROM_SCRATCH" priorityCount={0} onRun={onRun} />
+    );
+    const run = screen.getByRole("button", { name: /Uruchom optymalizację/i });
+    expect(run).toBeDisabled();
+    expect(run).toHaveAccessibleDescription(
+        "Dodaj przynajmniej jeden cel, aby uruchomić optymalizację."
+    );
+    expect(screen.queryByText(/Wybrane cele:/)).not.toBeInTheDocument();
+    view.rerender(<OptimizerRunAction mode="BUILD_FROM_SCRATCH" priorityCount={1} onRun={onRun} />);
+    expect(run).toBeEnabled();
+    expect(screen.queryByText(/Wybrane cele:/)).not.toBeInTheDocument();
+    expect(run).toHaveAccessibleDescription(
+        "Poprawny wynik główny jest zakładany automatycznie. Warianty alternatywne stosujesz ręcznie."
+    );
 });

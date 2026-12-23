@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
     DRIF_MULTIPLIERS,
@@ -61,14 +62,12 @@ const StandardDrifSlot = ({
     const currentType = drifTypes[index] || "";
     const usedTypes = selectedDrifs
         .map((id, position) =>
-            position !== index && id
-                ? drifs.find((drif) => String(drif.id) === String(id))?.bonusType
-                : null
+            position !== index && id ? findCatalogTemplate(drifs, id)?.bonusType : null
         )
         .filter(Boolean);
     const hasOtherElemental = selectedDrifs.some((id, position) => {
         if (position === index || !id) return false;
-        const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+        const drif = findCatalogTemplate(drifs, id);
         return elementalTypes.includes(drif?.bonusType);
     });
     const allowed = drifs.filter((drif) => {
@@ -84,7 +83,7 @@ const StandardDrifSlot = ({
         );
     });
     const grouped = groupByType(allowed);
-    const current = drifs.find((drif) => String(drif.id) === String(drifId));
+    const current = findCatalogTemplate(drifs, drifId);
     const currentCategory = current?.category || grouped[currentType]?.[0]?.category;
     const maximumLevel = current ? getDrifMaxLevel(current.size) : 21;
     const borderClass = locked

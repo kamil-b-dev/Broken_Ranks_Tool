@@ -1,7 +1,6 @@
 package pl.brokenranks.tool.broken_ranks_tool.optimization.engine.rules;
 
 import java.util.List;
-import java.util.Objects;
 import lombok.experimental.UtilityClass;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_SIZE;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.DrifPowerRules;
@@ -44,14 +43,19 @@ public class DrifOptimizationMath {
     }
 
     public static int usedPower(List<Placement> placements) {
-        return placements.stream()
-                .filter(Objects::nonNull)
-                .mapToInt(placement -> power(placement.drif(), placement.level()))
-                .sum();
+        int used = 0;
+        for (Placement placement : placements) {
+            if (placement != null) used += power(placement.drif(), placement.level());
+        }
+        return used;
     }
 
     public static int countPlaced(List<Placement> placements) {
-        return (int) placements.stream().filter(Objects::nonNull).count();
+        int count = 0;
+        for (Placement placement : placements) {
+            if (placement != null) count++;
+        }
+        return count;
     }
 
     public static int usedPowerExcept(List<Placement> placements, int ignoredIndex) {

@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
     await page.goto("/optimizer?ui=desktop");
 });
 
-const assertLayout = async (page, width) => {
+const assertLayout = async (page, width, advisory = false, reorganizing = false) => {
     await page.setViewportSize({ width, height: 1000 });
     const grid = page.locator(".optimizer-main-grid");
     const goals = page.locator(".optimizer-goals-column");
@@ -53,28 +53,58 @@ const assertLayout = async (page, width) => {
     expect(await grid.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
         true
     );
-    expect(goalsBox.width).toBeGreaterThanOrEqual(544);
-    expect(Math.abs(reportBox.x + reportBox.width - (gridBox.x + gridBox.width))).toBeLessThan(2);
-    if (width > 1350) {
-        expect(goalsBox.width).toBeGreaterThan(reportBox.width);
-        expect(Math.abs(goalsBox.y - reportBox.y)).toBeLessThan(2);
-        expect(
-            await grid.evaluate(
-                (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
-            )
-        ).toBe(3);
+    expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
+    if (advisory && width >= 1280) expect(reportBox.width).toBeGreaterThan(goalsBox.width);
+    expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
+    const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
+    const [railBox, goalZone, optionsZone, resultZone] = await Promise.all([
+        rail.boundingBox(),
+        page.locator(".optimizer-flow-goals").boundingBox(),
+        page.locator(".optimizer-flow-options").boundingBox(),
+        page.locator(".optimizer-flow-result").boundingBox(),
+    ]);
+    expect(railBox).not.toBeNull();
+    expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
+    expect(
+        await grid.evaluate(
+            (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
+        )
+    ).toBe(width >= 1280 ? 3 : width >= 1024 ? 2 : 1);
+    if (width >= 1024) {
+        expect(reportBox.width).toBeGreaterThanOrEqual(375);
+        expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
+        expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
+        expect(resultZone.y).toBeLessThan(550);
+        if (width >= 1280) {
+            expect(optionsZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
+            expect(resultZone.x).toBeGreaterThanOrEqual(optionsZone.x + optionsZone.width - 1);
+            expect(Math.abs(optionsZone.y - goalZone.y)).toBeLessThan(3);
+        }
     } else {
-        expect(reportBox.y).toBeGreaterThanOrEqual(goalsBox.y + goalsBox.height - 1);
-        expect(Math.abs(reportBox.width - gridBox.width)).toBeLessThan(2);
+        expect(resultZone.y).toBeGreaterThanOrEqual(optionsZone.y + optionsZone.height - 1);
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+        true
+    );
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
     return goalsBox.width;
 };
 
-test("advanced goals stay readable beside an empty or populated report", async ({ page }) => {
+test("advanced goals, constraints and report share the desktop workspace without overflow", async ({
+    page,
+}) => {
     await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
     await page.locator(".optimizer-bonus-card").filter({ hasText: "Szansa na krytyk" }).click();
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();
+    const disclosure = page.getByRole("button", { name: /Blokady opcjonalne/ });
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
+    await disclosure.click();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         emptyWidths.set(width, await assertLayout(page, width));
@@ -104,8 +134,22 @@ test("advanced goals stay readable beside an empty or populated report", async (
     await expect(page.locator(".optimizer-goal-row")).toBeVisible();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
+        const row = page.locator(".optimizer-goal-row").first();
+        await expect(row.locator(".optimizer-goal-target")).toBeVisible();
+        await expect(row.locator(".optimizer-goal-status > span")).toBeVisible();
+        expect(
+            await row.evaluate((node) => {
+                const result = node.querySelector(".optimizer-goal-value > span");
+                const count = node.querySelector(".optimizer-goal-count > span");
+                return (
+                    parseFloat(getComputedStyle(result).fontSize) >
+                    parseFloat(getComputedStyle(count).fontSize)
+                );
+            })
+        ).toBe(true);
+        await expect(page.locator(".optimizer-goal-tally")).toContainText(/0\/1/);
         if (width === 1800 || width === 1280)
-            await page.screenshot({ path: `../tmp/optimizer-layout-${width}.png`, fullPage: true });
+            await page.screenshot({ path: `../tmp/optimizer-layout-${width}.png` });
     }
 });
 
@@ -116,7 +160,7 @@ test("advisor goals and protection values fit without overlapping recommendation
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
-        emptyWidths.set(width, await assertLayout(page, width));
+        emptyWidths.set(width, await assertLayout(page, width, true));
         const readable = await page.locator(".advisor-modifier-row").evaluateAll((rows) =>
             rows.every((row) => {
                 const [name, loss] = row.querySelectorAll("label");
@@ -134,10 +178,49 @@ test("advisor goals and protection values fit without overlapping recommendation
         expect(readable).toBe(true);
     }
     await page.getByRole("button", { name: /^Analizuj build$/i }).click();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    const plan = page.getByLabel("Plan zmian");
+    await expect(plan).toContainText("Przenieś SUBDRIF Band 6");
+    const result = page.locator(".optimizer-flow-result");
+    expect(
+        await result.evaluate((node) => {
+            const plan = node.querySelector(".advisor-action-list");
+            const comparison = node.querySelector(".optimizer-stat-change-list");
+            const review = node.querySelector(".optimizer-goals-section");
+            const apply = node.querySelector(".optimizer-apply-variant");
+            return Boolean(
+                plan &&
+                comparison &&
+                review &&
+                apply &&
+                plan.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                comparison.compareDocumentPosition(review) & Node.DOCUMENT_POSITION_FOLLOWING &&
+                review.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING
+            );
+        })
+    ).toBe(true);
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
-        expect(await assertLayout(page, width)).toBeCloseTo(emptyWidths.get(width), 0);
+        expect(await assertLayout(page, width, true)).toBeCloseTo(emptyWidths.get(width), 0);
         if (width === 1800 || width === 1280)
-            await page.screenshot({ path: `../tmp/advisor-layout-${width}.png`, fullPage: true });
+            await page.screenshot({ path: `../tmp/advisor-layout-${width}.png` });
+    }
+});
+
+test("reorganization uses the same workspace grid without constricting its operation fields", async ({
+    page,
+}) => {
+    await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
+    for (const width of [1800, 1440, 1366, 1280, 1024]) {
+        await assertLayout(page, width, false, true);
+        const operation = page.getByRole("group", { name: "Zadanie reorganizacji" });
+        await expect(operation).toBeVisible();
+        const box = await operation.boundingBox();
+        expect(box.width).toBeGreaterThan(370);
+        await expect(page.getByLabel("Maksymalna liczba przełożeń")).toBeVisible();
+        expect(
+            await page
+                .locator(".optimizer-flow-options")
+                .getByLabel("Maksymalna liczba przełożeń")
+                .count()
+        ).toBe(1);
     }
 });

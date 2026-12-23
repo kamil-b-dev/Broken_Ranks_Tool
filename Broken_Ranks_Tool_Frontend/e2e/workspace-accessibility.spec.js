@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "./fixtures/test.js";
 import { Buffer } from "node:buffer";
 import { translate } from "../src/shared/i18n/translation.js";
@@ -78,8 +79,7 @@ for (const language of ["pl", "en"]) {
                 await page.goto(`${route}?ui=${layout}`);
                 await expect(page.locator("#workspace-content")).toBeVisible();
                 if (route === "/optimizer") {
-                    if (layout === "mobile")
-                        await page.getByLabel(t("Tryb optymalizatora")).selectOption("REORGANIZE");
+                    if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE", t);
                     else
                         await page
                             .getByRole("button", { name: t("Reorganizacja"), exact: true })
@@ -91,9 +91,15 @@ for (const language of ["pl", "en"]) {
                     await task.focus();
                     await page.keyboard.press("Enter");
                     await expect(task).toHaveAttribute("aria-pressed", "true");
-                    const advanced = page.getByText(t("Ustawienia zaawansowane"), { exact: true });
-                    await advanced.focus();
-                    await page.keyboard.press("Enter");
+                    if (layout === "mobile") {
+                        const advanced = page.getByText(t("Ustawienia zaawansowane"), {
+                            exact: true,
+                        });
+                        await advanced.focus();
+                        await page.keyboard.press("Enter");
+                    } else {
+                        await page.getByLabel(t("Maksymalna liczba przełożeń")).focus();
+                    }
                     await expect(page.getByLabel(t("Maksymalna liczba przełożeń"))).toBeVisible();
                     await page.getByLabel(t("Wymagane wolne gniazda")).fill("3");
                     await page.route("**/api/optimizer/drifs", (route) =>

@@ -14,6 +14,7 @@ const BuilderEquipmentWorkbench = ({
     onOverviewItemDrop,
     getBackpackEquipWarning,
     onMaximizeLevels,
+    onShowStats,
     levelWarnings = [],
     children,
     equipmentView = "character",
@@ -30,6 +31,12 @@ const BuilderEquipmentWorkbench = ({
                     <h2>{t("Ekwipunek")}</h2>
                 </div>
                 <div className="builder-equipment-toolbar">
+                    {equipmentView === "character" && onShowStats && (
+                        <button className="builder-stats-jump" type="button" onClick={onShowStats}>
+                            {t("Statystyki buildu")}
+                            <span aria-hidden="true"> ↓</span>
+                        </button>
+                    )}
                     <EquipmentHistoryControls />
                     {onEquipmentViewChange && (
                         <BuilderEquipmentViewSwitch
@@ -46,23 +53,11 @@ const BuilderEquipmentWorkbench = ({
                 backpackContent
             ) : (
                 <>
-                    <div className="equipment-level-actions">
-                        <button type="button" onClick={() => onMaximizeLevels("orbs")}>
-                            {t("max lvl orby")}
-                        </button>
-                        <button type="button" onClick={() => onMaximizeLevels("drifs")}>
-                            {t("max lvl drify")}
-                        </button>
-                    </div>
-                    <EquipmentRemovalActions actions={equipmentRemoval} />
-                    {levelWarnings.length > 0 && (
-                        <div className="equipment-level-warning" role="status">
-                            <span>{t("Za mało pojemności:")}</span>
-                            {levelWarnings.map((warning, index) => (
-                                <div key={index}>{t(warning)}</div>
-                            ))}
-                        </div>
-                    )}
+                    <p className="builder-workbench-guidance">
+                        {t(
+                            "Kliknij slot, aby zmienić jego wyposażenie. Możesz także przeciągnąć przedmiot z bazy."
+                        )}
+                    </p>
                     <span className="equipment-ornament-divider" aria-hidden="true" />
                     <div className="equipment-figure-heading" aria-live="polite">
                         <strong>
@@ -102,6 +97,26 @@ const BuilderEquipmentWorkbench = ({
                                 );
                             })}
                         </div>
+                    </div>
+                    <div className="builder-bulk-tools">
+                        <h3>{t("Narzędzia dla całego ekwipunku")}</h3>
+                        <div className="equipment-level-actions">
+                            <button type="button" onClick={() => onMaximizeLevels("orbs")}>
+                                {t("max lvl orby")}
+                            </button>
+                            <button type="button" onClick={() => onMaximizeLevels("drifs")}>
+                                {t("max lvl drify")}
+                            </button>
+                        </div>
+                        <EquipmentRemovalActions actions={equipmentRemoval} />
+                        {levelWarnings.length > 0 && (
+                            <div className="equipment-level-warning" role="status">
+                                <span>{t("Za mało pojemności:")}</span>
+                                {levelWarnings.map((warning, index) => (
+                                    <div key={index}>{t(warning)}</div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                     {children}
                 </>

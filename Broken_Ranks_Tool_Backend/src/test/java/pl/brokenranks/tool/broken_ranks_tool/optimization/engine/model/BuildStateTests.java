@@ -127,4 +127,28 @@ class BuildStateTests {
                 List.of(new Placement(large, 21, false), new Placement(missing, 1, false)));
         assertEquals("helmet:9223372036854775807@21,null@1", state.signature());
     }
+
+    @Test
+    void forkedSlotViewsRemainLiveAndIndependentAfterMultipleMutations() {
+        var parent = new BuildState();
+        parent.putSlot("helmet", Arrays.asList(first, null));
+        parent.putSlot("boots", List.of(second));
+        var parentView = parent.slots().get("helmet");
+        parent.signature();
+        var left = parent.copy();
+        var right = parent.copy();
+        var leftView = left.slots().get("helmet");
+        var rightView = right.slots().get("helmet");
+        parent.setPlacement("helmet", 1, second);
+        left.setPlacement("helmet", 0, second);
+        left.setPlacement("helmet", 1, first);
+        right.setPlacement("helmet", 0, null);
+
+        assertEquals(Arrays.asList(first, second), parentView);
+        assertEquals(Arrays.asList(second, first), leftView);
+        assertEquals(Arrays.asList(null, null), rightView);
+        assertEquals("boots:2@6|helmet:1@1,2@6", parent.signature());
+        assertEquals("boots:2@6|helmet:2@6,1@1", left.signature());
+        assertEquals("boots:2@6|helmet:_,_", right.signature());
+    }
 }

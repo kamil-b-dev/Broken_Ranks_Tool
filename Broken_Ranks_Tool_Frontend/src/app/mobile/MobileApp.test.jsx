@@ -91,7 +91,7 @@ describe("mobile application integration", () => {
         const app = mountApp();
         await screen.findByRole("heading", { name: "Broken Ranks Tool" });
         await user.click(screen.getByRole("button", { name: "Utwórz build" }));
-        await screen.findByText("Kreator ekwipunku", { selector: "span.mobile-eyebrow" });
+        await screen.findByRole("heading", { name: "Kreator ekwipunku", level: 1 });
         const home = () => user.click(screen.getByRole("link", { name: "Broken Ranks Tool" }));
         await home();
         const input = app.container.querySelector('input[type="file"]');
@@ -109,12 +109,12 @@ describe("mobile application integration", () => {
                 ],
             },
         });
-        await screen.findByText("Kreator ekwipunku", { selector: "span.mobile-eyebrow" });
+        await screen.findByRole("heading", { name: "Kreator ekwipunku", level: 1 });
         expect(window.location.pathname).toBe("/builder");
         await save();
         await home();
         await user.click(screen.getByRole("button", { name: "Otwórz build: Build 1" }));
-        await screen.findByText("Kreator ekwipunku", { selector: "span.mobile-eyebrow" });
+        await screen.findByRole("heading", { name: "Kreator ekwipunku", level: 1 });
         await waitFor(() => expect(readEquipmentDraft()?.requestData.slots.helmet?.itemId).toBe(1));
         await home();
         await user.click(screen.getByRole("button", { name: "Otwórz bibliotekę" }));
@@ -137,9 +137,9 @@ describe("mobile application integration", () => {
             })
         );
         mountApp();
-        await screen.findByText(
-            "Kreator ekwipunku",
-            { selector: "span.mobile-eyebrow" },
+        await screen.findByRole(
+            "heading",
+            { name: "Kreator ekwipunku", level: 1 },
             { timeout: 10000 }
         );
         clickSection("Edytuj slot: Hełm");
@@ -260,7 +260,7 @@ describe("mobile application integration", () => {
             expect(readEquipmentDraft().requestData.slots.helmet.itemId).toBeNull()
         );
         fireEvent.click(screen.getByRole("button", { name: /Wszystkie sloty/ }));
-        await screen.findByText("Kreator ekwipunku", { selector: "span.mobile-eyebrow" });
+        await screen.findByRole("heading", { name: "Kreator ekwipunku", level: 1 });
     });
 
     it("keeps import and save disabled while loading and reports a catalog error", async () => {

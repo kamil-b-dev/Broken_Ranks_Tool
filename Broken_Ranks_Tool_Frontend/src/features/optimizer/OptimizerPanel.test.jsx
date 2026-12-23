@@ -88,6 +88,57 @@ describe("OptimizerPanel", () => {
         useEquipment.mockReturnValue(equipment);
     });
 
+    it("keeps optional locks accessible and displays the saved lock count when collapsed", async () => {
+        useEquipment.mockReturnValue({
+            ...equipment,
+            lockedSlots: ["helmet"],
+            lockedDrifs: { weapon: [0] },
+        });
+        const user = userEvent.setup();
+        renderPanel();
+        const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (2)" });
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Pomoc: Blokady" })).toBeVisible();
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        expect(screen.queryByRole("region", { name: "Blokady buildu" })).not.toBeInTheDocument();
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        expect(equipment.toggleSlotLock).not.toHaveBeenCalled();
+        expect(equipment.toggleDrifLock).not.toHaveBeenCalled();
+    });
+
+    it("focuses configuration and results without discarding goals", async () => {
+        const user = userEvent.setup();
+        const onSettingsChange = vi.fn();
+        renderPanel(onSettingsChange);
+        await user.click(await screen.findByText("Szansa na krytyk"));
+        const navigation = screen.getByRole("navigation", { name: "Sekcje optymalizatora" });
+        await user.click(within(navigation).getByRole("button", { name: "Blokady" }));
+        const disclosure = screen.getByRole("button", { name: "Blokady opcjonalne (0)" });
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        await user.click(disclosure);
+        expect(disclosure).toHaveAttribute("aria-expanded", "false");
+        await user.click(within(navigation).getByRole("button", { name: "Bonusy" }));
+        expect(
+            screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
+        ).toHaveFocus();
+        await user.click(within(navigation).getByRole("button", { name: "Raport" }));
+        expect(screen.getByRole("heading", { name: "Wynik", exact: true })).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: /Wróć do ustawień zadania/ }));
+        expect(
+            screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
+        ).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: /Przejdź do wyniku/ }));
+        expect(screen.getByRole("heading", { name: "Wynik", exact: true })).toHaveFocus();
+        expect(screen.getByRole("button", { name: /Uruchom optymalizację/i })).toBeEnabled();
+        await user.click(disclosure);
+        await user.click(screen.getByRole("button", { name: "Doradca", exact: true }));
+        expect(disclosure).toHaveAttribute("aria-expanded", "true");
+        expect(onSettingsChange).toHaveBeenCalled();
+    });
+
     it("restores priorities and optimizer settings from the browser draft", async () => {
         writeOptimizerDraft(
             createOptimizerConfigPayload(
@@ -228,7 +279,7 @@ describe("OptimizerPanel", () => {
         await user.upload(container.querySelector('input[type="file"]'), configuration);
 
         expect(await screen.findByText("Szansa na krytyk")).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { expanded: true }));
+        await user.click(screen.getByRole("button", { name: "Szansa na krytyk", expanded: true }));
         expect(screen.getByText(/waga 30 · 0–12 · cel: cap/i)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
             "Wczytano konfigurację: 1 priorytetów."
@@ -468,6 +519,7 @@ describe("OptimizerPanel", () => {
         );
 
         const locks = screen.getByRole("region", { name: "Blokady buildu" });
+        expect(locks).toBeVisible();
         await user.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getByLabelText("Nie proponuj przedmiotu")).toBeVisible();
         expect(within(locks).getByLabelText("Nie kupuj typu drifa")).toBeVisible();

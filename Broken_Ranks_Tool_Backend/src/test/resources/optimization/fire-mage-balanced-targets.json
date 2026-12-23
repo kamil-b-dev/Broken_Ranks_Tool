@@ -1,0 +1,250 @@
+{
+  "mode": "BUILD_FROM_SCRATCH",
+  "configurationMode": "ADVANCED",
+  "originalSlots": {
+    "weapon": {
+      "itemId": 181,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        80,
+        104
+      ],
+      "orbLevels": [
+        3,
+        3
+      ]
+    },
+    "shield": {
+      "itemId": 27,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        84
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "armor": {
+      "itemId": 2,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        40
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "helmet": {
+      "itemId": 13,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        64
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "cape": {
+      "itemId": 7,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        68
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "legs": {
+      "itemId": 12,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        36
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "boots": {
+      "itemId": 19,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        56
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "gloves": {
+      "itemId": 5,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        100
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "belt": {
+      "itemId": 6,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        72
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "necklace": {
+      "itemId": 11,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        4
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "ring1": {
+      "itemId": 160,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        16
+      ],
+      "orbLevels": [
+        3
+      ]
+    },
+    "ring2": {
+      "itemId": 160,
+      "itemStars": 9,
+      "drifIds": [],
+      "drifLevels": {},
+      "orbIds": [
+        28
+      ],
+      "orbLevels": [
+        3
+      ]
+    }
+  },
+  "characterStats": {
+    "PŻ": 200,
+    "Mana": 200,
+    "Kondycja": 200,
+    "Siła": 10,
+    "Zręczność": 10,
+    "Moc": 205,
+    "Wiedza": 346,
+    "Inteligencja": 40
+  },
+  "priorities": {
+    "DAMAGE_MAGIC": 30,
+    "HIT_CHANCE_RANGED": 30,
+    "DOUBLE_ATTACK_CHANCE": 30,
+    "CRITICAL_CHANCE": 30,
+    "DOUBLE_HIT_ROLL_CHANCE": 30,
+    "DAMAGE_REDUCTION": 30,
+    "DAMAGE_REDUCTION_CHANCE": 23,
+    "PASIVE_DAMAGE_REDUCTION": 23,
+    "DOUBLE_DEFENSE_ROLL_CHANCE": 20,
+    "PERCENTAGE_DAMAGE_REDUCTION": 25,
+    "CRITICAL_DAMAGE_CHANCE_REDUCTION": 20,
+    "MANA_USAGE_REDUCTION": 25
+  },
+  "targetQuantities": {
+    "DAMAGE_MAGIC": {
+      "min": 6,
+      "max": 7
+    },
+    "HIT_CHANCE_RANGED": {
+      "min": 5,
+      "max": 6
+    },
+    "DOUBLE_ATTACK_CHANCE": {
+      "min": 1,
+      "max": 4
+    },
+    "CRITICAL_CHANCE": {
+      "min": 1,
+      "max": 3
+    },
+    "DOUBLE_HIT_ROLL_CHANCE": {
+      "min": 3,
+      "max": 3
+    },
+    "DAMAGE_REDUCTION": {
+      "min": 1,
+      "max": 3
+    },
+    "DAMAGE_REDUCTION_CHANCE": {
+      "min": 1,
+      "max": 4
+    },
+    "PASIVE_DAMAGE_REDUCTION": {
+      "min": 1,
+      "max": 2
+    },
+    "DOUBLE_DEFENSE_ROLL_CHANCE": {
+      "min": 1,
+      "max": 1
+    },
+    "PERCENTAGE_DAMAGE_REDUCTION": {
+      "min": 1,
+      "max": 1
+    },
+    "CRITICAL_DAMAGE_CHANCE_REDUCTION": {
+      "min": 1,
+      "max": 1
+    },
+    "MANA_USAGE_REDUCTION": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "forcedPercentageTargets": {
+    "HIT_CHANCE_RANGED": 163.5,
+    "CRITICAL_CHANCE": 59.5,
+    "DOUBLE_HIT_ROLL_CHANCE": 58.5,
+    "DAMAGE_REDUCTION": 39.5,
+    "DAMAGE_REDUCTION_CHANCE": 44,
+    "PASIVE_DAMAGE_REDUCTION": 36.5,
+    "DOUBLE_DEFENSE_ROLL_CHANCE": 33.3,
+    "PERCENTAGE_DAMAGE_REDUCTION": 33.3,
+    "CRITICAL_DAMAGE_CHANCE_REDUCTION": 16.5,
+    "MANA_USAGE_REDUCTION": 37.5
+  },
+  "forceCapBonuses": [
+    "DOUBLE_ATTACK_CHANCE"
+  ],
+  "drifSizeQuantities": {},
+  "lockedSlots": [],
+  "lockedDrifs": {},
+  "forceMaximizationByDrifBonus": false,
+  "generateVariants": false,
+  "maxVariantLossPercent": 0,
+  "maximizeBonuses": [
+    "DAMAGE_MAGIC"
+  ]
+}

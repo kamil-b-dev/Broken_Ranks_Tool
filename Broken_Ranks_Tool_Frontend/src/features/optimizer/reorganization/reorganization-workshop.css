@@ -1,0 +1,326 @@
+/* Reorganization: the chosen operation, its constraints and the executable
+   report are all present on desktop, with room for both item and socket names. */
+@media (min-width: 1280px) {
+    .optimizer-console.is-reorganization .optimizer-flow-grid {
+        grid-template-columns: minmax(27rem, 1.08fr) minmax(15rem, 0.65fr) minmax(28rem, 1.27fr);
+    }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .optimizer-console.is-reorganization .optimizer-flow-grid {
+        grid-template-columns: minmax(26rem, 1fr) minmax(25rem, 1fr);
+    }
+}
+
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-goals {
+    gap: 0.65rem;
+    padding: 0.65rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-tasks
+    button {
+    min-height: 44px;
+    padding: 0.3rem 0.4rem;
+    line-height: 1.3;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-tasks
+    button[aria-pressed="true"] {
+    border-left: 3px solid #e4b574;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-task-description {
+    margin: -0.15rem 0 0;
+    font-size: 0.78rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-stone {
+    gap: 0.55rem;
+    padding: 0.65rem;
+    border-left: 3px solid #8a643b;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-stone
+    > label:first-of-type {
+    font-weight: 650;
+    color: #edd2a0;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-goals
+    :is(select, input[type="number"]) {
+    padding: 0.45rem 0.55rem;
+    min-height: 40px;
+    font-size: 0.83rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-target-fields {
+    gap: 0.45rem;
+    grid-template-columns: minmax(0, 1fr) minmax(5.2rem, 0.55fr);
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-reservation
+    .reorganization-target-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-add {
+    min-height: 40px;
+    padding: 0.4rem 0.55rem;
+    color: #e6c58d;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-add:disabled {
+    color: #af9a81;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-preflight {
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    border-left: 2px solid #ba8747;
+    line-height: 1.4;
+    font-size: 0.82rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-completed {
+    margin: 0;
+    border-left: 2px solid #77ae5c;
+    padding: 0.4rem 0.6rem;
+    color: #b6d59b;
+}
+.optimizer-console.is-reorganization .reorganization-constraints {
+    border: 1px solid #634a30;
+    background: #100e0b;
+    overflow: visible;
+}
+.optimizer-console.is-reorganization .reorganization-advanced-open {
+    border: 0;
+    padding: 0;
+}
+.optimizer-console.is-reorganization .reorganization-advanced-open > label {
+    margin: 0.25rem 0 0.65rem;
+    line-height: 1.4;
+}
+.optimizer-console.is-reorganization .reorganization-move-limit input {
+    width: 4.1rem;
+    min-height: 36px;
+}
+.optimizer-console.is-reorganization .reorganization-protections {
+    margin: 0.4rem 0 0;
+}
+.optimizer-console.is-reorganization .reorganization-protections :is(th, td) {
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+    font-size: 0.74rem;
+}
+.optimizer-console.is-reorganization .reorganization-protections :is(th, td):last-child {
+    width: 5.5rem;
+    padding-left: 0.3rem;
+}
+.optimizer-console.is-reorganization .reorganization-protections input[type="number"] {
+    padding: 0.3rem;
+    min-height: 34px;
+}
+.optimizer-console.is-reorganization .reorganization-protections .reorganization-checkbox {
+    gap: 0.35rem;
+    min-width: 0;
+}
+.optimizer-console.is-reorganization .reorganization-protection-values {
+    color: #c3b39e;
+    line-height: 1.45;
+    font-size: 0.69rem;
+}
+
+/* Source-space and reservation results share the same readable numeric tiles. */
+.reorganization-space-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin: 0.2rem 0 0;
+}
+.reorganization-space-metrics > div {
+    padding: 0.45rem 0.55rem;
+    min-width: 0;
+    background: #1d1710;
+    border: 1px solid #775436;
+}
+.reorganization-space-metrics dt {
+    font-size: 0.73rem;
+    color: #d3c3aa;
+}
+.reorganization-space-metrics dd {
+    margin: 0.1rem 0 0;
+    color: #f0d19a;
+    font-size: 1.13rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+.reorganization-reservation-summary {
+    color: #ead2a0;
+    padding: 0.45rem 0 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.reorganization-report-warning {
+    margin: 0 0 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-left: 3px solid #d5a861;
+    background: #2b1d0e;
+    color: #f1d0a1;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+/* Do not encode sequencing in colour alone; keep native ordered list
+   markers and visually separate each source from its destination. */
+.reorganization-report .reorganization-operations {
+    gap: 0.55rem;
+    margin: 0.35rem 0 0.7rem;
+    padding-left: 1.4rem;
+}
+.reorganization-report .reorganization-operation {
+    background: #12100e;
+    border: 1px solid #674b30;
+    padding: 0.55rem;
+    min-width: 0;
+}
+.reorganization-report .reorganization-operation::marker {
+    color: #e4b574;
+    font-weight: 750;
+    font-size: 0.88rem;
+}
+.reorganization-report .reorganization-operation.is-temporary {
+    border-left: 3px solid #d5a861;
+}
+.reorganization-operation-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.55rem;
+    align-items: baseline;
+    margin-bottom: 0.35rem;
+}
+.reorganization-operation-heading > strong {
+    color: #efcf97;
+    font-size: 0.86rem;
+    font-weight: 750;
+}
+.reorganization-operation-heading > span {
+    color: #e3d7c6;
+    font-size: 0.84rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.reorganization-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    line-height: 1.4;
+}
+.reorganization-route-from {
+    color: #c8b9a6;
+    font-size: 0.81rem;
+    overflow-wrap: anywhere;
+}
+.reorganization-route-arrow {
+    color: #d4a76a;
+    font-size: 1rem;
+}
+.reorganization-route-to {
+    color: #f1dfbf;
+    font-size: 0.87rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.reorganization-operation-location {
+    margin-top: 0.3rem;
+    color: #c3b29a;
+    font-size: 0.76rem;
+}
+.reorganization-report .reorganization-destination-list {
+    gap: 0.45rem;
+}
+.reorganization-destination-list li {
+    padding: 0.5rem;
+    border: 1px solid #674b30;
+}
+.reorganization-destination-list li > strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #ecd09a;
+}
+.reorganization-report .reorganization-comparison {
+    gap: 0.3rem;
+    margin: 0.3rem 0 0;
+}
+.reorganization-comparison li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8.5rem, auto);
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid #674b30;
+    color: #e9dcc8;
+    font-size: 0.85rem;
+}
+.reorganization-comparison .reorganization-route {
+    font-variant-numeric: tabular-nums;
+}
+.reorganization-comparison .reorganization-route > :is(span, strong) {
+    white-space: nowrap;
+}
+.reorganization-comparison .reorganization-route-to {
+    text-align: right;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-undo
+    .optimizer-apply-variant {
+    background: #21180f;
+    border: 1px solid #a47743;
+    color: #ecd0a0;
+    min-height: 40px;
+    box-shadow: none;
+    font-weight: 650;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-undo
+    .optimizer-apply-variant:disabled {
+    opacity: 0.6;
+}
+@media (max-width: 360px) {
+    .mobile-app .mobile-optimizer .reorganization-comparison li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+    }
+}
+.reorganization-report-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 0.65rem;
+    margin-bottom: 0.45rem;
+}
+.optimizer-report-section.reorganization-report .reorganization-report-heading h5 {
+    margin: 0;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-report-heading
+    > .reorganization-undo {
+    padding: 0;
+    margin: 0;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    max-width: 100%;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-report-heading
+    .reorganization-undo
+    .optimizer-apply-variant {
+    width: auto;
+    min-height: 36px;
+    padding: 0.35rem 0.65rem;
+    white-space: normal;
+    font-size: 0.73rem;
+}
+.mobile-app
+    .mobile-optimizer
+    .reorganization-report-heading
+    .reorganization-undo
+    .optimizer-apply-variant {
+    min-height: 44px;
+}

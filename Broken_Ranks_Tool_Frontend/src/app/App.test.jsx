@@ -80,7 +80,7 @@ const renderApp = async () => {
     ) {
         const heading =
             window.location.pathname === "/optimizer"
-                ? "Ustawienia"
+                ? "Co chcesz osiągnąć?"
                 : window.location.pathname === "/"
                   ? "Broken Ranks Tool"
                   : "Ekwipunek";
@@ -165,7 +165,7 @@ describe("App", () => {
             "page"
         );
         expect(
-            await screen.findByRole("heading", { name: "Ustawienia" }, { timeout: 10000 })
+            await screen.findByRole("heading", { name: "Co chcesz osiągnąć?" }, { timeout: 10000 })
         ).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Zaawansowany" }));
         const optimizerSearch = screen.getByPlaceholderText("Szukaj statystyki...");
@@ -175,7 +175,9 @@ describe("App", () => {
         ).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("link", { name: /Kreator ekwipunku/i }));
-        expect(screen.queryByRole("heading", { name: "Ustawienia" })).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("heading", { name: "Co chcesz osiągnąć?" })
+        ).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: /Zapisz lokalnie/i }));
         await user.click(screen.getByRole("button", { name: /Przelicz statystyki/i }));
         expect(
@@ -284,7 +286,7 @@ describe("App", () => {
         await renderApp();
 
         expect(
-            await screen.findByRole("heading", { name: "Ustawienia" }, { timeout: 10000 })
+            await screen.findByRole("heading", { name: "Co chcesz osiągnąć?" }, { timeout: 10000 })
         ).toBeInTheDocument();
         expect(screen.queryByRole("heading", { name: "Ekwipunek" })).not.toBeInTheDocument();
 
@@ -292,7 +294,9 @@ describe("App", () => {
         expect(window.location.pathname).toBe("/builds");
         window.history.back();
         window.dispatchEvent(new PopStateEvent("popstate"));
-        expect(await screen.findByRole("heading", { name: "Ustawienia" })).toBeInTheDocument();
+        expect(
+            await screen.findByRole("heading", { name: "Co chcesz osiągnąć?" })
+        ).toBeInTheDocument();
     });
 
     it("renders the home page at the root and opens a selected tool", async () => {

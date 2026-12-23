@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../shared/domain/equipment/catalogLookup";
 import { getDrifMaxLevel, getOrbMaxLevel } from "../../shared/domain/equipment/equipmentRules";
 import { calculateItemCapacity, getEffectiveDrifMultiplier } from "./gear-slot/gearSlotDomain";
 
@@ -6,13 +7,13 @@ export const maximizeStoneLevels = ({ slots, items, orbs, drifs, gameRules, kind
     const updates = {};
     const warnings = [];
     for (const [key, slot] of Object.entries(slots || {})) {
-        const item = items.find((candidate) => String(candidate.id) === String(slot?.itemId));
+        const item = findCatalogTemplate(items, slot?.itemId);
         if (!item) continue;
         if (kind === "orbs") {
             updates[key] = {
                 ...slot,
                 orbLevels: (slot.orbIds || []).map((id) => {
-                    const orb = orbs.find((candidate) => String(candidate.id) === String(id));
+                    const orb = findCatalogTemplate(orbs, id);
                     return id && orb ? getOrbMaxLevel(orb.size) : null;
                 }),
             };
@@ -21,7 +22,7 @@ export const maximizeStoneLevels = ({ slots, items, orbs, drifs, gameRules, kind
         const builtIn = ["EPIC", "SET"].includes(item.rarity?.toUpperCase());
         const stones = (slot.drifIds || []).flatMap((id, index) => {
             if (!id) return [];
-            const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+            const drif = findCatalogTemplate(drifs, id);
             return drif
                 ? [{ drif, index, power: gameRules.drifBasePowers?.[drif.bonusType] || 0 }]
                 : [];

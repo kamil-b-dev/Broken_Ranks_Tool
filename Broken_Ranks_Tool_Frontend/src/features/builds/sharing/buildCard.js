@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 import { stoneLabel, statisticLabel } from "./buildPresentation";
 
@@ -13,13 +14,13 @@ export const downloadBuildCard = async (record, data, t = (value) => value) => {
                 ),
             ];
         if (!slot?.itemId) return [];
-        const item = data.items.find((entry) => String(entry.id) === String(slot.itemId));
+        const item = findCatalogTemplate(data.items, slot.itemId);
         const stones = (slot.drifIds || []).flatMap((id, index) => {
-            const drif = data.drifs.find((entry) => String(entry.id) === String(id));
+            const drif = findCatalogTemplate(data.drifs, id);
             return drif ? [stoneLabel(drif, slot.drifLevels?.[index] ?? 1)] : [];
         });
         const orbs = (slot.orbIds || []).flatMap((id, index) => {
-            const orb = data.orbs.find((entry) => String(entry.id) === String(id));
+            const orb = findCatalogTemplate(data.orbs, id);
             return orb ? [stoneLabel(orb, slot.orbLevels?.[index] ?? 1)] : [];
         });
         return [

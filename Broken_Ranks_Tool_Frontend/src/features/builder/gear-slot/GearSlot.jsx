@@ -120,6 +120,7 @@ const GearSlot = (props) => {
                     handleDrop={handleDrop}
                     hookData={hookData}
                     allowEmptyItem={props.allowEmptyItem}
+                    previewContext={props.previewContext}
                 />
             </div>
 

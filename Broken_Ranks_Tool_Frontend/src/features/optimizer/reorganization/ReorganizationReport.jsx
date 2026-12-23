@@ -2,7 +2,26 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useOptimizerLabelContext } from "../optimizerLabelContext";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 
-export default function ReorganizationReport({ report, statChanges = [], translations = {} }) {
+const Route = ({ from, to }) => {
+    const { t } = useTranslation();
+    return (
+        <div className="reorganization-route" role="group" aria-label={t("{0} → {1}", [from, to])}>
+            <span className="reorganization-route-from">{from}</span>
+            <span aria-hidden="true" className="reorganization-route-arrow">
+                →
+            </span>
+            <strong className="reorganization-route-to">{to}</strong>
+        </div>
+    );
+};
+
+export default function ReorganizationReport({
+    report,
+    statChanges = [],
+    translations = {},
+    undo,
+    task,
+}) {
     const { t } = useTranslation();
     const { getName } = useOptimizerLabelContext();
     if (!report) return null;
@@ -15,11 +34,11 @@ export default function ReorganizationReport({ report, statChanges = [], transla
     return (
         <section
             className="optimizer-report-section reorganization-report"
+            data-reorganization-task={task}
             aria-label={t("Wynik reorganizacji")}
         >
-            <h5>{t(operations.length ? "Instrukcja wykonania" : "Rozmieszczenie kamieni")}</h5>
             {report.sequence?.extraSlotsNeeded > 0 && (
-                <p className="reorganization-preflight" role="status">
+                <p className="reorganization-preflight reorganization-report-warning" role="status">
                     {t(
                         "Przed wykonaniem tej instrukcji zwolnij dodatkowo {0} miejsc w plecaku na tymczasowo wyjmowane kamienie.",
                         [report.sequence.extraSlotsNeeded]
@@ -27,73 +46,103 @@ export default function ReorganizationReport({ report, statChanges = [], transla
                 </p>
             )}
             {report.sequence?.unavailable && (
-                <p>
+                <p className="reorganization-report-warning">
                     {t(
                         "Nie udało się potwierdzić kolejności wykonania. Poniżej podano wyłącznie rozmieszczenie docelowe."
                     )}
                 </p>
             )}
+            <header className="reorganization-report-heading">
+                <h5>{t(operations.length ? "Instrukcja wykonania" : "Rozmieszczenie kamieni")}</h5>
+                {undo}
+            </header>
             {report.reservationSummary && (
-                <p>
-                    {t("{0}: wolne gniazda {1}, wolna pojemność {2}.", [
-                        t(report.reservationSummary.label),
-                        report.reservationSummary.freeSockets,
-                        report.reservationSummary.freeCapacity,
-                    ])}
-                </p>
+                <section
+                    className="reorganization-reservation-summary"
+                    aria-label={t("Miejsce po reorganizacji")}
+                >
+                    <strong>{t(report.reservationSummary.label)}</strong>
+                    <dl className="reorganization-space-metrics">
+                        <div>
+                            <dt>{t("Wolne gniazda")}</dt>
+                            <dd>{t(report.reservationSummary.freeSockets)}</dd>
+                        </div>
+                        <div>
+                            <dt>{t("Wolna pojemność")}</dt>
+                            <dd>{t(report.reservationSummary.freeCapacity)}</dd>
+                        </div>
+                    </dl>
+                </section>
             )}
             {operations.length ? (
                 <ol className="reorganization-operations">
-                    {operations.map((operation, index) => (
-                        <li key={index}>
-                            {operation.kind === "UPGRADE" ? (
-                                <>
-                                    <strong>
-                                        {t(
-                                            operations
-                                                .slice(0, index)
-                                                .some((previous) => previous.kind !== "UPGRADE")
-                                                ? "Po przełożeniu ulepsz:"
-                                                : "Ulepsz:"
+                    {operations.map((operation, index) => {
+                        const upgrade = operation.kind === "UPGRADE";
+                        const temporary = operation.kind === "REMOVE" && operation.temporary;
+                        const label = upgrade
+                            ? operations
+                                  .slice(0, index)
+                                  .some((previous) => previous.kind !== "UPGRADE")
+                                ? "Po przełożeniu ulepsz:"
+                                : "Ulepsz:"
+                            : temporary
+                              ? "Wyjmij tymczasowo"
+                              : operation.kind === "REMOVE"
+                                ? "Odłóż do plecaka"
+                                : operation.kind === "INSERT"
+                                  ? "Wstaw"
+                                  : "Przenieś";
+                        return (
+                            <li
+                                key={index}
+                                className={`reorganization-operation ${temporary ? "is-temporary" : ""}`}
+                            >
+                                <div className="reorganization-operation-heading">
+                                    <strong>{t(label)}</strong>
+                                    {!upgrade && (
+                                        <span>
+                                            {t("{0} ({1}, {2} lvl)", [
+                                                t(operation.name),
+                                                t(operation.size),
+                                                operation.level,
+                                            ])}
+                                        </span>
+                                    )}
+                                </div>
+                                {upgrade ? (
+                                    <>
+                                        <Route
+                                            from={t("{0} {1} lvl", [
+                                                t(operation.name),
+                                                operation.level,
+                                            ])}
+                                            to={t("{0} {1} lvl", [
+                                                t(operation.targetName),
+                                                operation.targetLevel,
+                                            ])}
+                                        />
+                                        <p className="reorganization-operation-location">
+                                            {location(operation.to)}
+                                        </p>
+                                    </>
+                                ) : (
+                                    <Route
+                                        from={location(operation.from)}
+                                        to={location(
+                                            operation.kind === "REMOVE" ? null : operation.to
                                         )}
-                                    </strong>{" "}
-                                    {t("{0} {1} lvl → {2} {3} lvl · {4}", [
-                                        t(operation.name),
-                                        operation.level,
-                                        t(operation.targetName),
-                                        operation.targetLevel,
-                                        location(operation.to),
-                                    ])}
-                                </>
-                            ) : operation.kind === "REMOVE" ? (
-                                t(
-                                    operation.temporary
-                                        ? "Wyjmij tymczasowo {0} ({1}, {2} lvl) z: {3} do plecaka."
-                                        : "Odłóż {0} ({1}, {2} lvl) z: {3} do plecaka.",
-                                    [
-                                        t(operation.name),
-                                        t(operation.size),
-                                        operation.level,
-                                        location(operation.from),
-                                    ]
-                                )
-                            ) : (
-                                t("Przenieś {0} ({1}, {2} lvl): {3} → {4}.", [
-                                    t(operation.name),
-                                    t(operation.size),
-                                    operation.level,
-                                    location(operation.from),
-                                    location(operation.to),
-                                ])
-                            )}
-                        </li>
-                    ))}
+                                    />
+                                )}
+                            </li>
+                        );
+                    })}
                 </ol>
             ) : report.moves.length ? (
-                <ul>
+                <ul className="reorganization-destination-list">
                     {report.moves.map((move, index) => (
                         <li key={index}>
-                            {t(move.name)}: {t(move.from)} → {t(move.to)}
+                            <strong>{t(move.name)}</strong>
+                            <Route from={t(move.from)} to={t(move.to)} />
                         </li>
                     ))}
                 </ul>
@@ -119,11 +168,14 @@ export default function ReorganizationReport({ report, statChanges = [], transla
             {report.capacities.length > 0 && (
                 <>
                     <h5>{t("Wykorzystana pojemność")}</h5>
-                    <ul>
+                    <ul className="reorganization-comparison">
                         {report.capacities.map((row) => (
                             <li key={row.slot}>
-                                {t(row.slot)}: {row.before}/{row.capacity} → {row.after}/
-                                {row.capacity}
+                                <span>{t(row.slot)}</span>
+                                <Route
+                                    from={`${row.before}/${row.capacity}`}
+                                    to={`${row.after}/${row.capacity}`}
+                                />
                             </li>
                         ))}
                     </ul>
@@ -132,16 +184,18 @@ export default function ReorganizationReport({ report, statChanges = [], transla
             {statChanges.length > 0 && (
                 <>
                     <h5>{t("Zmiany statystyk")}</h5>
-                    <ul>
+                    <ul className="reorganization-comparison">
                         {statChanges.map((change) => (
                             <li key={change.statKey}>
-                                {t(
-                                    getName(
-                                        change.statKey,
-                                        translations[change.statKey] || change.statKey
-                                    )
-                                )}
-                                : {t(change.finalValue)} → {t(change.variantValue)}
+                                <span>
+                                    {t(
+                                        getName(
+                                            change.statKey,
+                                            translations[change.statKey] || change.statKey
+                                        )
+                                    )}
+                                </span>
+                                <Route from={t(change.finalValue)} to={t(change.variantValue)} />
                             </li>
                         ))}
                     </ul>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import OptimizerChangesSection from "./OptimizerChangesSection";
 
@@ -52,10 +52,37 @@ describe("OptimizerChangesSection", () => {
             />
         );
 
-        expect(screen.getByRole("list", { name: "Plan zmian" })).toHaveTextContent("Kup nowy drif");
+        const plan = screen.getByRole("list", { name: "Plan zmian" });
+        expect(plan).toHaveTextContent("Kup nowy drif");
+        expect(plan.compareDocumentPosition(screen.getByLabelText("Zmiany statystyk"))).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
         expect(screen.queryByText("Hełm")).not.toBeInTheDocument();
         expect(screen.queryByText(/Bez zmiany/)).not.toBeInTheDocument();
         expect(screen.getByText(/Zużycie many/)).toHaveClass("is-positive");
+    });
+
+    it("shows reported statistics even without placement changes and reveals the full comparison on request", () => {
+        render(
+            <OptimizerChangesSection
+                variant={{
+                    changes: [],
+                    statChanges: Array.from({ length: 5 }, (_, i) => ({
+                        statKey: `stat-${i}`,
+                        finalValue: "10%",
+                        variantValue: "12%",
+                    })),
+                }}
+            />
+        );
+        expect(screen.getByText("Wartość bazowa → wybrany wariant")).toBeVisible();
+        expect(screen.queryByText(/stat-4/)).not.toBeInTheDocument();
+        const more = screen.getByRole("button", { name: "Pokaż wszystkie zmiany" });
+        expect(more).toHaveAttribute("aria-expanded", "false");
+        fireEvent.click(more);
+        expect(screen.getByText(/stat-4/)).toHaveTextContent("10% → 12%");
+        fireEvent.click(screen.getByRole("button", { name: "Pokaż skrót zmian" }));
+        expect(screen.queryByText(/stat-4/)).not.toBeInTheDocument();
     });
 
     it("does not add placeholder copy when no alternative is selected", () => {

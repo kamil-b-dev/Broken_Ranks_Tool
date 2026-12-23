@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
+import { LanguageContext } from "../../shared/i18n/LanguageContext";
 import ProgressionResult from "./ProgressionResult";
 import { legendReport, reportData } from "./progressionReport.fixtures";
 
@@ -95,4 +96,32 @@ it("uses the player level and checklist to reveal the next milestone without com
     expect(screen.getByRole("status")).toHaveTextContent("Wykonane etapy: 1 z 3");
     expect(screen.getByRole("checkbox", { name: "Poziom 60 wykonany" })).not.toBeChecked();
     expect(screen.getByRole("button", { name: /Najbliższy etap: poziom 140/ })).toBeVisible();
+});
+
+it("presents the next action, defaults purchases to the upcoming stages and focuses the full timeline", async () => {
+    const user = userEvent.setup();
+    render(
+        <LanguageContext.Provider value={{ language: "en" }}>
+            <ProgressionResult
+                report={legendReport()}
+                data={reportData}
+                initialProgress={{ playerLevel: 120 }}
+            />
+        </LanguageContext.Provider>
+    );
+    const next = screen.getByRole("region", { name: "What to do next?" });
+    const details = screen.getByText("Path purchases and upgrades").closest("details");
+    expect(within(next).getByRole("heading", { name: "What to do next?" })).toBeVisible();
+    expect(screen.getByText("Next 3 stages")).toBeVisible();
+    expect(details).not.toHaveAttribute("open");
+    await user.click(screen.getByText("Path purchases and upgrades"));
+    expect(within(details).getByRole("combobox")).toHaveValue("next");
+    await user.selectOptions(within(details).getByRole("combobox"), "all");
+    expect(within(details).getByRole("combobox")).toHaveValue("all");
+    await user.click(within(next).getByRole("button", { name: "Next stage: level 120" }));
+    const stage = screen.getByRole("button", { name: /^Level 120/ });
+    expect(stage).toHaveFocus();
+    expect(stage).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("heading", { name: "Full timeline" })).toBeVisible();
+    expect(screen.getByRole("list", { name: "Stages by level" }).children).toHaveLength(3);
 });

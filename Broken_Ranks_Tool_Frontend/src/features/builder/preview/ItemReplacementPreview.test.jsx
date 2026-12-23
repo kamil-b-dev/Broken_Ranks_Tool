@@ -65,3 +65,34 @@ it("shows unchanged statistics and hides errors after changing the comparison", 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByText("Sprawdź zmianę")).toBeDisabled();
 });
+
+it("previews the item selected in the catalogue without modifying the build or carrying its stones", async () => {
+    calculateEquipmentStats
+        .mockResolvedValueOnce({ stats: { Siła: 10 } })
+        .mockResolvedValueOnce({ stats: { Siła: 12 } });
+    const request = structuredClone(requestData);
+    request.slots.helmet.orbIds = [7];
+    request.slots.helmet.orbLevels = [1];
+    const original = structuredClone(request);
+    render(
+        <ItemReplacementPreview
+            requestData={request}
+            slotKey="helmet"
+            items={[item]}
+            data={data}
+            gameRules={data.gameRules}
+            fixedItem={item}
+        />
+    );
+    expect(calculateEquipmentStats).not.toHaveBeenCalled();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Sprawdź zmianę"));
+    await screen.findByText(/10 → 12/);
+    expect(calculateEquipmentStats.mock.calls[1][0].slots.helmet).toMatchObject({
+        itemId: 101,
+        itemStars: 1,
+        orbIds: [],
+        drifIds: [],
+    });
+    expect(request).toEqual(original);
+});

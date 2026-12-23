@@ -9,6 +9,7 @@ const OptimizerOverviewBar = ({
     lockedSlots = [],
     lockedDrifs = {},
     onBackToBuilder,
+    mobile = false,
 }) => {
     const { t } = useTranslation();
 
@@ -24,7 +25,7 @@ const OptimizerOverviewBar = ({
 
     return (
         <section
-            className="optimizer-overview"
+            className={`optimizer-overview ${mobile ? "optimizer-overview-mobile" : ""}`}
             aria-label={t("Konfiguracja źródłowa optymalizatora")}
         >
             <div className="optimizer-overview-title">
@@ -52,8 +53,14 @@ const OptimizerOverviewBar = ({
             </dl>
             {onBackToBuilder && (
                 <button type="button" className="optimizer-back-action" onClick={onBackToBuilder}>
-                    <span aria-hidden="true">←</span>
-                    {t("Wróć do kreatora")}
+                    {mobile ? (
+                        t("← Edytuj ekwipunek")
+                    ) : (
+                        <>
+                            <span aria-hidden="true">←</span>
+                            {t("Wróć do kreatora")}
+                        </>
+                    )}
                 </button>
             )}
         </section>

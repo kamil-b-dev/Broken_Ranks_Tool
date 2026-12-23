@@ -17,18 +17,21 @@ public final class OptimizationLargeNeighborhoodSearch {
     private final OptimizationDirectedMoveSearch directedMoveSearch;
     private final OptimizationNeighborhoodGroupPlanner groupPlanner;
     private final OptimizationSlotNeighborGenerator neighborGenerator;
+    private final OptimizationCoordinatedSearch coordinatedSearch;
 
     public OptimizationLargeNeighborhoodSearch(
             OptimizationActualStateComparator actualStateComparator,
             OptimizationNeighborhoodSupport neighborhoodSupport,
             OptimizationDirectedMoveSearch directedMoveSearch,
             OptimizationNeighborhoodGroupPlanner groupPlanner,
-            OptimizationSlotNeighborGenerator neighborGenerator) {
+            OptimizationSlotNeighborGenerator neighborGenerator,
+            OptimizationCoordinatedSearch coordinatedSearch) {
         this.actualStateComparator = actualStateComparator;
         this.neighborhoodSupport = neighborhoodSupport;
         this.directedMoveSearch = directedMoveSearch;
         this.groupPlanner = groupPlanner;
         this.neighborGenerator = neighborGenerator;
+        this.coordinatedSearch = coordinatedSearch;
     }
 
     public SearchResult improve(BuildState initial, OptimizationContext context) {
@@ -70,7 +73,24 @@ public final class OptimizationLargeNeighborhoodSearch {
         }
         context.calculatorSession().metrics().neighborhoodExhausted(control.exhausted());
         context.calculatorSession().metrics().recordStage("neighborhood", started, context);
-        return new SearchResult(best, control.evaluatedStates());
+        List<BuildState> evaluated = new ArrayList<>(control.evaluatedStates());
+        if (maxGeneratedStates == MAX_GENERATED_STATES && coordinatedSearch.applicable(context)) {
+            long coordinatedStarted = System.nanoTime();
+            int budget = coordinatedSearch.budget();
+            context.calculatorSession().metrics().beginNeighborhood(budget);
+            OptimizationNeighborhoodSearchControl coordinatedControl =
+                    new OptimizationNeighborhoodSearchControl(
+                            budget, context.calculatorSession().metrics());
+            best = coordinatedSearch.improve(best, context, coordinatedControl);
+            evaluated.addAll(coordinatedControl.evaluatedStates());
+            context.calculatorSession()
+                    .metrics()
+                    .neighborhoodExhausted(coordinatedControl.exhausted());
+            context.calculatorSession()
+                    .metrics()
+                    .recordStage("coordinatedSearch", coordinatedStarted, context);
+        }
+        return new SearchResult(best, evaluated);
     }
 
     private BuildState improveGroups(

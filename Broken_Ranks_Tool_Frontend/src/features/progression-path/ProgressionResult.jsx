@@ -1,5 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import ProgressionNumberInput from "./ProgressionNumberInput";
 import ProgressionMilestone from "./ProgressionMilestone";
 import ProgressionShoppingList from "./ProgressionShoppingList";
@@ -12,6 +12,7 @@ import "./progression-report.css";
 
 export default function ProgressionResult({
     report,
+    headingRef,
     data,
     mobile = false,
     initialProgress,
@@ -33,6 +34,7 @@ export default function ProgressionResult({
             )?.level ?? groups[0]?.level
     );
     const idPrefix = useId();
+    const timelineRef = useRef(null);
     const next = nearestProgressionGroup(groups, playerLevel, completed);
     const changeLevel = (level) => {
         setPlayerLevel(level);
@@ -56,14 +58,19 @@ export default function ProgressionResult({
         <section className="progression-report" aria-label={t("Wynik planowania")}>
             {progressWarning && <p role="status">{t(progressWarning)}</p>}
             <div className="progression-report-heading">
-                <h2>{t(groups.length ? "Plan rozwoju" : "Brak pełnej ścieżki")}</h2>
+                <h2 ref={headingRef} tabIndex={-1}>
+                    {t(groups.length ? "Plan rozwoju" : "Brak pełnej ścieżki")}
+                </h2>
                 {groups.length > 0 && (
-                    <span className="progression-progress" role="status">
-                        {t("Wykonane etapy: ")}
-                        {t(completed.size)}
-                        {t(" z ")}
-                        {t(groups.length)}
-                    </span>
+                    <div className="progression-progress">
+                        <span role="status">
+                            {t("Wykonane etapy: ")}
+                            {t(completed.size)}
+                            {t(" z ")}
+                            {t(groups.length)}
+                        </span>
+                        <progress aria-hidden="true" value={completed.size} max={groups.length} />
+                    </div>
                 )}
             </div>
             {groups.length > 0 ? (
@@ -78,25 +85,58 @@ export default function ProgressionResult({
                                 onCommit={changeLevel}
                             />
                         </label>
-                        {next ? (
+                        <p>
+                            {t(
+                                "Podaj swój aktualny poziom, aby zobaczyć najbliższy niewykonany etap."
+                            )}
+                        </p>
+                    </div>
+                    {next ? (
+                        <section
+                            className="progression-next-summary"
+                            aria-label={t("Co zrobić teraz?")}
+                        >
+                            <div>
+                                <h3>{t("Co zrobić teraz?")}</h3>
+                                <p className="progression-next-title">{t(next.title)}</p>
+                                <dl className="progression-next-counts">
+                                    <div>
+                                        <dt>{t("Przygotuj")}</dt>
+                                        <dd>{next.prepareCount}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{t("Ulepsz")}</dt>
+                                        <dd>{next.upgradeCount}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>{t("Przenieś")}</dt>
+                                        <dd>{next.moveCount}</dd>
+                                    </div>
+                                </dl>
+                            </div>
                             <button
                                 onClick={() => {
                                     setExpandedLevel(next.level);
-                                    document
-                                        .querySelector(`[data-level="${next.level}"]`)
-                                        ?.scrollIntoView?.({
-                                            block: "nearest",
-                                            behavior: "smooth",
-                                        });
+                                    const stage = timelineRef.current?.querySelector(
+                                        `[data-level="${next.level}"] .progression-stage-toggle`
+                                    );
+                                    stage?.focus({ preventScroll: true });
+                                    stage?.scrollIntoView?.({ block: "nearest", behavior: "auto" });
                                 }}
                             >
                                 {t("Najbliższy etap: poziom ")}
                                 {t(next.level)}
                             </button>
-                        ) : (
-                            <p>{t("Wszystkie etapy odhaczone.")}</p>
-                        )}
-                    </div>
+                        </section>
+                    ) : (
+                        <p className="progression-all-done">
+                            {t(
+                                completed.size === groups.length
+                                    ? "Wszystkie etapy odhaczone."
+                                    : "Brak kolejnych etapów od Twojego poziomu. Wcześniejsze etapy są dostępne na osi czasu."
+                            )}
+                        </p>
+                    )}
                     {report.warnings.length > 0 && (
                         <details className="progression-assumptions">
                             <summary>{t("Założenia planu")}</summary>
@@ -120,6 +160,7 @@ export default function ProgressionResult({
                     completed={completed}
                     playerLevel={playerLevel}
                     prepared={prepared}
+                    initialScope="next"
                     onPreparedChange={(updated) => {
                         setPrepared(updated);
                         onProgressChange?.({
@@ -130,7 +171,14 @@ export default function ProgressionResult({
                     }}
                 />
             )}
-            <ol className="progression-timeline" aria-label={t("Etapy według poziomu")}>
+            {groups.length > 0 && (
+                <h3 className="progression-timeline-label">{t("Pełna oś czasu")}</h3>
+            )}
+            <ol
+                ref={timelineRef}
+                className="progression-timeline"
+                aria-label={t("Etapy według poziomu")}
+            >
                 {groups.map((group) => (
                     <ProgressionMilestone
                         key={group.level}

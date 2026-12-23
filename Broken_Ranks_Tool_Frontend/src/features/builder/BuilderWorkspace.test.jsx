@@ -9,9 +9,12 @@ vi.mock("./item-database/ItemDatabase", () => ({ default: () => <div>Baza</div> 
 vi.mock("./stats-panel/StatsPanel", () => ({ default: () => <div>Statystyki</div> }));
 vi.mock("./gear-slot/SelectedSlotEditor", () => ({ default: () => <div>Edytor</div> }));
 vi.mock("./BuilderEquipmentWorkbench", () => ({
-    default: ({ children, onOverviewItemDrop, onMaximizeLevels, levelWarnings }) => (
+    default: ({ children, onOverviewItemDrop, onMaximizeLevels, levelWarnings, onShowStats }) => (
         <section>
             {children}
+            <button type="button" onClick={onShowStats}>
+                Statystyki buildu
+            </button>
             <button onClick={() => onMaximizeLevels("drifs")}>max lvl drify</button>
             <button onClick={() => onMaximizeLevels("orbs")}>max lvl orby</button>
             <div role="status">{levelWarnings.join(" ")}</div>
@@ -99,6 +102,13 @@ describe("BuilderWorkspace", () => {
         fireEvent.click(screen.getByRole("button", { name: "max lvl orby" }));
         expect(props.onSlotUpdate).toHaveBeenLastCalledWith("helmet", { ...slot, orbLevels: [3] });
         expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("jumps to the result section without recalculating the current build", () => {
+        render(<BuilderWorkspace {...props} />);
+        fireEvent.click(screen.getByRole("button", { name: "Statystyki buildu" }));
+        expect(screen.getByText("Statystyki").parentElement).toHaveFocus();
+        expect(props.onCalculateStats).not.toHaveBeenCalled();
     });
 
     it("keeps an inactive builder outside the active workspace landmark", () => {

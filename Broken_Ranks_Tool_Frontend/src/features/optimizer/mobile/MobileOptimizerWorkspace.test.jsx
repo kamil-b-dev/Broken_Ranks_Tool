@@ -19,6 +19,18 @@ const button = (name) => screen.getByRole("button", { name, exact: true });
 const click = (name) => fireEvent.click(button(name));
 const change = (name, value) =>
     fireEvent.change(screen.getByLabelText(name), { target: { value } });
+const pickMode = (mode) => {
+    const task = {
+        SIMPLE: "Od zera",
+        ADVANCED: "Od zera",
+        ADVISOR: "Doradca",
+        REORGANIZE: "Reorganizacja",
+    }[mode];
+    const navigation = screen.getByRole("navigation", { name: "Tryb optymalizatora" });
+    fireEvent.click(within(navigation).getByRole("button", { name: task, exact: true }));
+    if (mode === "SIMPLE" || mode === "ADVANCED")
+        click(mode === "SIMPLE" ? "Prosty" : "Zaawansowany");
+};
 const section = (name) =>
     fireEvent.click(
         within(screen.getByRole("navigation", { name: "Sekcje optymalizatora" })).getByRole(
@@ -75,6 +87,25 @@ describe("mobile optimizer integration", () => {
         delete HTMLDialogElement.prototype.close;
     });
 
+    it("shows the source build and the active mode's application behavior on the phone", async () => {
+        mount();
+        await screen.findByRole("heading", { name: "Optymalizator" });
+        const source = screen.getByRole("region", { name: "Konfiguracja źródłowa optymalizatora" });
+        expect(within(source).getByText("Aktualny build")).toBeVisible();
+        expect(within(source).getByText("Drify")).toBeVisible();
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /zakładany automatycznie/
+        );
+        pickMode("ADVANCED");
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /Dodaj przynajmniej jeden cel/
+        );
+        pickMode("ADVISOR");
+        expect(button("Analizuj build")).toHaveAccessibleDescription(/nie zmienia buildu/);
+        fireEvent.click(within(source).getByRole("button", { name: "← Edytuj ekwipunek" }));
+        expect(back).toHaveBeenCalledOnce();
+    });
+
     it("keeps advanced goals and options across sections and sends their normalized values", async () => {
         let requestBody;
         server.use(
@@ -85,7 +116,7 @@ describe("mobile optimizer integration", () => {
         );
         mount();
         await screen.findByRole("heading", { name: "Optymalizator" });
-        change("Tryb optymalizatora", "ADVANCED");
+        pickMode("ADVANCED");
         expect(button("Uruchom optymalizację")).toBeDisabled();
         click("＋ Dodaj cel");
         change("Szukaj bonusu", "brak");
@@ -142,14 +173,14 @@ describe("mobile optimizer integration", () => {
         mount({ generateVariants: true });
         await screen.findByRole("heading", { name: "Optymalizator" });
         expect(screen.queryByLabelText("Wyłącznie zawartość plecaka")).not.toBeInTheDocument();
-        change("Tryb optymalizatora", "ADVANCED");
+        pickMode("ADVANCED");
         fireEvent.click(screen.getByText("Opcje i warianty"));
         fireEvent.click(screen.getByLabelText("Wyłącznie zawartość plecaka"));
         expect(screen.queryByLabelText("Obliczaj dodatkowe warianty")).not.toBeInTheDocument();
         section("Blokady");
         section("Cele");
         expect(screen.getByLabelText("Wyłącznie zawartość plecaka")).toBeChecked();
-        fireEvent.click(screen.getByText("Opcje i warianty"));
+        expect(screen.getByText("Opcje i warianty").closest("details")).toHaveAttribute("open");
         fireEvent.click(screen.getByLabelText("Wyłącznie zawartość plecaka"));
         expect(screen.getByLabelText("Obliczaj dodatkowe warianty")).not.toBeChecked();
     });
@@ -175,7 +206,7 @@ describe("mobile optimizer integration", () => {
         );
         mount();
         await screen.findByRole("heading", { name: "Optymalizator" });
-        change("Tryb optymalizatora", "ADVISOR");
+        pickMode("ADVISOR");
         expect(screen.queryByText("Wykluczenia Doradcy")).not.toBeInTheDocument();
         section("Build i blokady");
         const locks = screen.getByRole("region", { name: "Blokady buildu" });
@@ -189,9 +220,7 @@ describe("mobile optimizer integration", () => {
         fireEvent.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getAllByRole("button", { name: "Usuń wykluczenie" })).toHaveLength(2);
         section("Porady");
-        expect(
-            screen.getByText("Uruchom analizę, aby zobaczyć propozycje zmian buildu.")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Cel i ochrony");
         await waitFor(() => expect(button("Analizuj build")).toBeEnabled());
         change("Główny cel", "CRITICAL_CHANCE");
@@ -208,7 +237,11 @@ describe("mobile optimizer integration", () => {
         expect(requestBody.advisor.excludedItemIds).toEqual([2]);
         expect(requestBody.advisor.excludedPurchaseBonusTypes).toEqual(["MANA_USAGE_REDUCTION"]);
         section("Build i blokady");
-        expect(screen.getByLabelText("Tryb optymalizatora")).toBeDisabled();
+        expect(
+            within(screen.getByRole("navigation", { name: "Tryb optymalizatora" }))
+                .getAllByRole("button")
+                .every((choice) => choice.disabled)
+        ).toBe(true);
         click("Zatrzymaj i pokaż znalezione plany");
         await screen.findByText("Obliczenia zakończone.");
         expect(cancellationToken).toBe(requestBody.advisor.cancellationToken);
@@ -247,13 +280,11 @@ describe("mobile optimizer integration", () => {
         await user.click(button("＋ Dodaj cel"));
         fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-        change("Tryb optymalizatora", "SIMPLE");
+        pickMode("SIMPLE");
         change("Profil prostego optymalizatora", "DRUID");
         change("Styl buildu", "DEFENSIVE");
         section("Wynik");
-        expect(
-            screen.getByText("Uruchom optymalizację, aby zobaczyć wynik i realizację celów.")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Profil");
         expect(screen.getByLabelText("Styl buildu")).toHaveValue("DEFENSIVE");
         click("← Edytuj ekwipunek");

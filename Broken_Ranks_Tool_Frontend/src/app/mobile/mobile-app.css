@@ -52,10 +52,10 @@
     z-index: 20;
     width: 15rem;
     padding: 0.5rem;
-    background: #23201d;
-    border: 1px solid var(--mobile-border);
+    background: linear-gradient(155deg, #29221a, #111010 75%);
+    border: 1px solid var(--mobile-gold);
     box-shadow: 0 10px 30px #0008;
-    border-radius: 0.75rem;
+    border-radius: 0;
 }
 .mobile-app .mobile-build-actions button {
     display: block;
@@ -177,7 +177,7 @@
     width: 100%;
     padding: 0.85rem 1rem;
     border: 1px solid #ba8a46;
-    border-radius: 0.5rem;
+    border-radius: 0;
     background: linear-gradient(120deg, #765024, #4c321d);
     color: #fff4dc;
     font-weight: 600;
@@ -212,7 +212,7 @@
     padding: 1rem;
     background: var(--mobile-surface);
     border: 1px solid var(--mobile-border);
-    border-radius: 0.75rem;
+    border-radius: 0;
 }
 .mobile-app .mobile-card h2 {
     font-size: 1.125rem;
@@ -236,7 +236,7 @@
     min-width: 0;
     padding: 0.6rem;
     border: 1px solid #71604d;
-    border-radius: 0.4rem;
+    border-radius: 0;
     background: #100f0e;
     color: #f0e9df;
     font-size: 1rem;
@@ -347,4 +347,51 @@
     .mobile-app :is(.mobile-optimizer, .build-library-theme) input[type="checkbox"]::before {
         content: none;
     }
+}
+
+/* Cleaner mobile surfaces, legible navigation and content-led landing. */
+.mobile-app:has(.mobile-home) {
+    background:
+        linear-gradient(180deg, #100e0cd9, #100e0c 46rem),
+        image-set(
+                url("../../assets/mobile/home-hero-abstract.avif") type("image/avif"),
+                url("../../assets/home-hero-abstract.webp") type("image/webp")
+            )
+            center top / auto 24rem no-repeat,
+        #100e0c;
+}
+.mobile-app .mobile-home {
+    min-height: 0;
+    justify-content: flex-start;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 1.3rem;
+}
+.mobile-app .mobile-home h1 {
+    max-width: none;
+    font-size: clamp(2rem, 9vw, 3rem);
+    line-height: 1.08;
+}
+.mobile-app .mobile-navigation {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: #171512;
+    border-top-color: #554638;
+    box-shadow: 0 -7px 24px #0005;
+}
+.mobile-app .mobile-navigation a {
+    font-size: clamp(0.64rem, 2.65vw, 0.8rem);
+    text-align: center;
+    overflow-wrap: anywhere;
+    gap: 0.2rem;
+    padding-inline: 0.1rem;
+}
+.mobile-app .mobile-navigation a[aria-current] {
+    border: 0;
+    border-radius: 0;
+    background:
+        linear-gradient(180deg, #49331d99, #1a130df2),
+        url("../../assets/mobile/brushed-bronze-texture.webp") center / 11rem;
+    background-blend-mode: normal, multiply;
+    color: #ffdb9c;
+    box-shadow: inset 0 2px #dbab65;
 }

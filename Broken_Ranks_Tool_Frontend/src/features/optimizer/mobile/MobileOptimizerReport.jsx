@@ -13,6 +13,31 @@ export default function MobileOptimizerReport({ model, advisory }) {
     const { t } = useTranslation();
 
     const status = model.displayedStatus ?? model.optimizationStatus;
+    const variantPreview = (
+        <OptimizerChangesSection
+            variant={model.displayedVariant}
+            maxCaps={model.gameRules.drifMaxCaps}
+            translations={model.gameRules.bonusTranslations}
+            advisory={advisory}
+        />
+    );
+    const goalReview = status && (
+        <OptimizerGoalsSection
+            goals={status.goalResults}
+            currentDetails={model.reportModDetails}
+            activeVariant={model.displayedVariant}
+            maxCaps={model.gameRules.drifMaxCaps}
+            advisory={advisory}
+        />
+    );
+    const undoControl = (
+        <ReorganizationUndo
+            available={model.canUndoReorganization}
+            warning={model.reorganizationUndoWarning}
+            disabled={model.isOptimizing}
+            onUndo={model.handleUndoReorganization}
+        />
+    );
     return (
         <section
             className="mobile-optimizer-report"
@@ -28,20 +53,9 @@ export default function MobileOptimizerReport({ model, advisory }) {
                     />
                 }
             >
-                <ReorganizationUndo
-                    available={model.canUndoReorganization}
-                    warning={model.reorganizationUndoWarning}
-                    disabled={model.isOptimizing}
-                    onUndo={model.handleUndoReorganization}
-                />
+                {!status?.reorganizationReport && undoControl}
                 {!status && !model.isOptimizing && (
-                    <p className="mobile-muted">
-                        {t(
-                            advisory
-                                ? "Uruchom analizę, aby zobaczyć propozycje zmian buildu."
-                                : "Uruchom optymalizację, aby zobaczyć wynik i realizację celów."
-                        )}
-                    </p>
+                    <p className="mobile-muted">{t("Brak wyniku")}</p>
                 )}
                 <OptimizerStatusSection
                     isOptimizing={model.isOptimizing}
@@ -54,14 +68,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                     <>
                         {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
                             <>
-                                <OptimizerGoalsSection
-                                    goals={status.goalResults}
-                                    currentDetails={model.reportModDetails}
-                                    activeVariant={model.displayedVariant}
-                                    maxCaps={model.gameRules.drifMaxCaps}
-                                    showTargetLabel
-                                    advisory={advisory}
-                                />
+                                {!advisory && goalReview}
                                 <fieldset
                                     disabled={model.isOptimizing}
                                     aria-label={t("Wybór wariantu")}
@@ -77,23 +84,20 @@ export default function MobileOptimizerReport({ model, advisory }) {
                                             model.handleApplyVariant(variant, index);
                                         }}
                                         advisory={advisory}
+                                        preview={variantPreview}
+                                        review={advisory ? goalReview : undefined}
                                     />
                                 </fieldset>
+                                {!status.nextVariants?.length && variantPreview}
                             </>
                         )}
                         <ReorganizationReport
                             report={status.reorganizationReport}
+                            task={status.reorganizationOptions?.task}
+                            undo={undoControl}
                             statChanges={status.reorganizationStatChanges}
                             translations={model.gameRules.bonusTranslations}
                         />
-                        {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
-                            <OptimizerChangesSection
-                                variant={model.displayedVariant}
-                                maxCaps={model.gameRules.drifMaxCaps}
-                                translations={model.gameRules.bonusTranslations}
-                                advisory={advisory}
-                            />
-                        )}
                         {Object.keys(status.itemsByDrifBonus || {}).length > 0 && (
                             <details className="mobile-card">
                                 <summary>{t("Rozmieszczenie drifów")}</summary>

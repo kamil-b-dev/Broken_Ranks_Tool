@@ -106,6 +106,35 @@ describe("OptimizerGoalsSection", () => {
         );
         expect(screen.getByText(label)).toBeInTheDocument();
     });
+    it("counts achieved goals from the same evaluation for each selected variant", () => {
+        const second = {
+            ...goal,
+            statKey: "armor",
+            bonusName: "Pancerz",
+            calculatorValue: "15%",
+            targetLabel: "15%",
+        };
+        const goals = [goal, second];
+        const renderResult = (activeVariant) => (
+            <OptimizerGoalsSection
+                goals={goals}
+                currentDetails={[]}
+                activeVariant={activeVariant}
+            />
+        );
+        const view = render(renderResult(undefined));
+        expect(screen.getByText("Osiągnięte cele: 1/2")).toBeInTheDocument();
+        view.rerender(
+            renderResult({
+                main: false,
+                calculationResult: { stats: { criticalChance: "12%", armor: "15%" } },
+            })
+        );
+        expect(screen.getByText("Osiągnięte cele: 2/2")).toBeInTheDocument();
+        expect(screen.getAllByText("Osiągnięty")).toHaveLength(2);
+        expect(screen.getAllByText("Cel", { exact: true })).toHaveLength(2);
+    });
+
     it("does not add placeholder copy without optimization results", () => {
         const { container } = render(
             <OptimizerGoalsSection currentDetails={[{ key: "a" }, { key: "b" }]} />
@@ -128,7 +157,17 @@ describe("OptimizerGoalsSection", () => {
 
         expect(screen.getByText("Osiągnięty")).toBeInTheDocument();
         expect(screen.getByText("3 / 2–4")).toBeInTheDocument();
-        expect(screen.getByText("Bez kary")).toBeInTheDocument();
+        expect(screen.getByText("Bez kary")).toHaveClass("sr-only");
+    });
+
+    it("keeps a nonzero penalty visible, rather than describing every zero penalty", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[goal]}
+                currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 15 }]}
+            />
+        );
+        expect(screen.getByText("−15%")).not.toHaveClass("sr-only");
     });
 
     it("evaluates negative-cap goals in the inverse direction", () => {

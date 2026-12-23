@@ -197,3 +197,73 @@
         min-height: 2.75rem;
     }
 }
+
+.analysis-archive :is(button, select, .analysis-archive-record) {
+    border-radius: 0;
+}
+
+.analysis-archive .analysis-archive-action {
+    min-height: 44px;
+}
+
+.analysis-archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem;
+    color: #c4b8a6;
+}
+
+.analysis-archive-filters label {
+    display: grid;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.analysis-archive-filters select {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem;
+    border: 1px solid rgba(128, 86, 42, 0.75);
+    color: #e8e0d4;
+    font: inherit;
+    font-size: 1rem;
+    background: #080707;
+}
+
+.analysis-archive-hint {
+    color: #c4b8a6;
+    line-height: 1.5;
+}
+.analysis-archive-preview-label {
+    color: #e4ba70;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.analysis-archive-preview-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid rgba(103, 71, 40, 0.6);
+}
+
+.analysis-archive-preview-heading h3 {
+    color: #d8b573;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.analysis-archive-filters select:focus-visible {
+    outline: 2px solid #e4ba70;
+    outline-offset: 3px;
+}
+
+.analysis-archive-preview-heading h3:focus-visible {
+    outline: 2px solid #e4ba70;
+    outline-offset: 3px;
+}

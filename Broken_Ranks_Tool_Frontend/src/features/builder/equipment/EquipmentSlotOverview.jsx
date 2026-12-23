@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useDraggedResource, setDraggedResource } from "../useDraggedResource";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import "./equipment-slot-overview.css";
 const getConfiguredDrifs = (slotData, drifs, bonusTranslations) =>
     (slotData?.drifIds || []).flatMap((id, index) => {
         if (!id) return [];
-        const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+        const drif = findCatalogTemplate(drifs, id);
         if (!drif) return [];
         return [
             {
@@ -71,7 +72,7 @@ const EquipmentSlotOverview = ({
     const stars = item ? Math.max(1, Math.min(9, Number(slotData?.itemStars) || 1)) : 0;
     const configuredOrbs = (slotData?.orbIds || []).flatMap((id, index) => {
         if (!id) return [];
-        const orb = orbs.find((candidate) => String(candidate.id) === String(id));
+        const orb = findCatalogTemplate(orbs, id);
         if (!orb) return [];
         return [
             {

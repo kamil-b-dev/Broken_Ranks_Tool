@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "../fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 
@@ -90,8 +91,7 @@ async function importReorganizationBuild(
     });
     await expect(page.getByText(/Wczytano build z pliku/)).toBeVisible();
     await page.goto(`/optimizer?ui=${layout}`);
-    if (layout === "mobile")
-        await page.getByLabel("Tryb optymalizatora").selectOption("REORGANIZE");
+    if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE");
     else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
     return draft(page);
 }
@@ -141,14 +141,13 @@ for (const layout of ["desktop", "mobile"]) {
                 await page
                     .getByRole("combobox", { name: "Przedmiot", exact: true })
                     .selectOption("helmet");
-                await expect(page.getByLabel("Obecne miejsce w przedmiocie")).toContainText(
-                    "2 z 3 gniazd"
-                );
+                await expect(page.getByLabel("Obecne miejsce w przedmiocie")).toContainText("2/3");
                 await page.getByLabel("Wymagane wolne gniazda").fill("3");
                 await page
                     .getByLabel("Wymagana wolna pojemność")
                     .fill(String(catalog.items.find((item) => item.id === helmet.itemId).capacity));
-                await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+                if (layout === "mobile")
+                    await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
                 await page.getByLabel(/Dopuszczalny spadek dla:/).fill("100");
             }
             const pending = page.waitForResponse(
@@ -372,12 +371,12 @@ for (const layout of ["desktop", "mobile"]) {
         });
         await expect(page.getByText(/Wczytano build z pliku/)).toBeVisible();
         await page.goto(`/optimizer?ui=${layout}`);
-        if (layout === "mobile")
-            await page.getByLabel("Tryb optymalizatora").selectOption("REORGANIZE");
+        if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE");
         else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
         await page.getByRole("button", { name: "Wstaw drif", exact: true }).click();
         await page.getByLabel("Drif z plecaka").selectOption("selected");
-        await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+        if (layout === "mobile")
+            await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
         await page.getByLabel("Pozwól odkładać założone drify do plecaka").check();
         const pending = page.waitForResponse(
             (response) =>

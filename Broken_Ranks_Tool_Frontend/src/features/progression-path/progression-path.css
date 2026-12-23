@@ -67,8 +67,15 @@
     padding-bottom: 16px;
     border-bottom: 1px solid var(--ui-line);
 }
-.progression-actions,
-.progression-source {
+.progression-heading > div:first-child {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+.progression-heading p {
+    margin: 6px 0 0;
+    max-width: 58ch;
+}
+.progression-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
@@ -129,16 +136,12 @@
     gap: 16px;
     flex-wrap: wrap;
     padding: 16px 0;
-    border-bottom: 1px solid var(--ui-line);
 }
 .progression-controls label {
     flex: 0 1 190px;
 }
 .progression-controls label:has(input) {
     flex-basis: 100px;
-}
-.progression-controls label.progression-gap {
-    flex: 0 1 270px;
 }
 .progression-checkbox {
     display: flex !important;
@@ -147,15 +150,84 @@
     min-height: 44px;
     cursor: pointer;
 }
-.progression-balance {
-    margin-top: 8px;
+.progression-sources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 14px;
 }
-.progression-source {
-    padding: 16px 0;
+.progression-source,
+.progression-starting-controls {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--ui-line);
+    border-top: 2px solid var(--ui-gold-soft);
+    background: linear-gradient(155deg, rgba(47, 35, 25, 0.55), rgba(7, 7, 7, 0.46));
 }
-.progression-source label {
-    flex: 1 1 250px;
+.progression-sources p {
+    margin: 6px 0 14px;
 }
+.progression-target-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+.progression-advanced {
+    border: 1px solid var(--ui-line);
+    padding: 0 14px;
+    margin-bottom: 14px;
+    background: rgba(0, 0, 0, 0.18);
+}
+.progression-workspace :is(.progression-advanced, .progression-required) > summary {
+    min-height: 48px;
+    overflow-wrap: anywhere;
+}
+.progression-option-status {
+    display: inline-block;
+    margin-left: 12px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+.progression-option-count {
+    color: var(--ui-gold);
+    margin-left: 6px;
+}
+.progression-advanced-options {
+    display: flex;
+    align-items: end;
+    gap: 12px 20px;
+    flex-wrap: wrap;
+}
+.progression-advanced-options > .progression-gap {
+    flex: 1 1 210px;
+    max-width: 320px;
+}
+.progression-required {
+    border-top: 1px solid var(--ui-line);
+}
+.progression-required > ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.progression-required > ul > li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ui-line);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.progression-workspace .progression-run-hint {
+    margin: 0 0 8px;
+}
+
 .progression-res {
     display: flex;
     flex-wrap: wrap;
@@ -276,8 +348,24 @@
     .progression-timeline > li::before {
         left: -16px;
     }
-    .progression-source label {
-        flex-basis: 100%;
+    .progression-sources {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 14px;
+        gap: 8px;
+    }
+    .progression-source,
+    .progression-starting-controls {
+        padding: 12px;
+    }
+    .progression-sources p {
+        margin: 4px 0 8px;
+    }
+    .progression-advanced-options > .progression-gap {
+        max-width: none;
+    }
+    .progression-option-status {
+        display: block;
+        margin: 3px 0 0 14px;
     }
     .progression-actions button {
         flex: 1 1 auto;
@@ -288,31 +376,4 @@
     .progression-controls label:has(input) {
         flex: 0 1 90px;
     }
-}
-.progression-starting-controls {
-    font-family: Inter, system-ui, sans-serif;
-    padding: 0.75rem 0;
-}
-.progression-starting-controls > label {
-    display: grid;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-}
-.progression-starting-controls select,
-.progression-starting-controls input {
-    min-width: 0;
-    max-width: 100%;
-    padding: 0.5rem;
-    background: #12100e;
-    color: #eee7da;
-    border: 1px solid #665136;
-}
-.progression-starting-controls summary {
-    cursor: pointer;
-    color: #d5ae69;
-}
-.progression-starting-controls button {
-    padding: 0.5rem;
-    border: 1px solid #665136;
-    margin: 0.25rem;
 }

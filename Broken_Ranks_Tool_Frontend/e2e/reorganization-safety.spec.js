@@ -153,7 +153,11 @@ for (const layout of ["desktop", "mobile"]) {
         ).toBeVisible();
         expect(await draft(page)).toEqual(applied);
         if (layout === "mobile")
-            await expect(page.getByLabel("Tryb optymalizatora")).toHaveValue("REORGANIZE");
+            await expect(
+                page
+                    .getByRole("navigation", { name: "Tryb optymalizatora" })
+                    .getByRole("button", { name: "Reorganizacja", exact: true })
+            ).toHaveAttribute("aria-current", "page");
         else
             await expect(
                 page.getByRole("button", { name: "Reorganizacja", exact: true })
@@ -219,6 +223,11 @@ for (const layout of ["desktop", "mobile"]) {
         await arrived;
         if (layout === "mobile")
             await page.getByRole("button", { name: "Blokady", exact: true }).click();
+        else
+            await expect(page.getByRole("button", { name: /Blokady opcjonalne/ })).toHaveAttribute(
+                "aria-expanded",
+                "true"
+            );
         await page.getByRole("button", { name: "Zablokuj drif", exact: true }).click();
         await expect.poll(async () => (await draft(page)).lockedDrifs.helmet).toEqual([0]);
         const locked = await draft(page);

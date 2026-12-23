@@ -127,9 +127,17 @@ for (const layout of ["desktop", "mobile"]) {
         await expect(
             page.getByRole("button", { name: "Ulepsz drify", exact: true })
         ).toHaveAttribute("aria-pressed", "true");
+        const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
+        await expect(form).toHaveAttribute("data-reorganization-task", "UPGRADE");
+        await expect(form).toHaveCSS("background-image", /hammered-black-iron-texture/);
+        await expect(page.getByRole("button", { name: "Ulepsz drify", exact: true })).toHaveCSS(
+            "background-image",
+            /hammered-black-iron-texture/
+        );
         await expect(page.getByLabel("Kamień do ulepszenia")).toHaveValue("helmet:0");
         await expect(page.getByLabel("Docelowy poziom")).toHaveValue("21");
-        await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+        if (layout === "mobile")
+            await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
         const moveLimit = page.getByLabel("Maksymalna liczba przełożeń");
         await expect(moveLimit).toHaveAttribute("min", "1");
         await expect(moveLimit).toHaveAttribute("max", "50");
@@ -158,7 +166,7 @@ for (const layout of ["desktop", "mobile"]) {
         expect(received.backpackDrifs).toEqual([]);
         if (layout === "mobile") await page.getByRole("button", { name: "Pokaż wynik →" }).click();
         await expect(page.getByText("Po przełożeniu ulepsz:", { exact: true })).toBeVisible();
-        await expect(page.getByText("12/12 → 1/12", { exact: false })).toBeVisible();
+        await expect(page.getByRole("group", { name: "12/12 → 1/12" })).toBeVisible();
         await expect
             .poll(() =>
                 page.evaluate(

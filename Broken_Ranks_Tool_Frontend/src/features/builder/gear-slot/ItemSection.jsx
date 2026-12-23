@@ -1,5 +1,7 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { getRarityColor, getStarColor } from "./gearSlotPresentation";
+import { useRef, useState } from "react";
+import MobileItemPicker from "../mobile/MobileItemPicker";
 
 /**
  * Renders item selection, upgrade level, and drag-and-drop behavior for a slot.
@@ -25,6 +27,7 @@ const ItemSection = ({
     handleDrop,
     hookData,
     allowEmptyItem = true,
+    previewContext,
 }) => {
     const { t } = useTranslation();
 
@@ -42,6 +45,21 @@ const ItemSection = ({
         setDrifLevels,
     } = hookData;
 
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const opener = useRef(null);
+    const chooseItem = (value) => {
+        setSelectedItem(value);
+        setItemStars(1);
+        setBuiltInLvls([1, 1]);
+        setHoverStars(0);
+        setOrbSlots({
+            orb1: { id: "", level: "", type: "" },
+            orb2: { id: "", level: "", type: "" },
+        });
+        setSelectedDrifs([]);
+        setDrifTypes({});
+        setDrifLevels({});
+    };
     return (
         <div
             className={`${hookData.isDropEligible?.("item") ? "equipment-drop-eligible" : ""} w-full flex flex-col gap-1.5 p-2 bg-black/60 border transition-colors shadow-[inset_0_0_10px_rgba(0,0,0,1)] ${dragOverZone === "item" ? "border-amber-700/50 bg-amber-900/10" : "border-rose-900/70 builder-accent-frame"}`}
@@ -68,22 +86,34 @@ const ItemSection = ({
                     </small>
                 </div>
             </div>
+            {previewContext && (
+                <button
+                    ref={opener}
+                    className="builder-picker-open"
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                >
+                    {t("Szukaj i porównaj przedmioty")}
+                </button>
+            )}
+            {pickerOpen && (
+                <MobileItemPicker
+                    openerRef={opener}
+                    currentItem={fullSelectedItem}
+                    previewContext={previewContext}
+                    items={items}
+                    slotLabel={label}
+                    onClose={() => setPickerOpen(false)}
+                    onSelect={(item) => {
+                        chooseItem(String(item.id));
+                        setPickerOpen(false);
+                    }}
+                />
+            )}
             <select
                 value={selectedItem}
                 aria-label={t("Wybierz przedmiot dla slotu {0}", [t(label)])}
-                onChange={(e) => {
-                    setSelectedItem(e.target.value);
-                    setItemStars(1);
-                    setBuiltInLvls([1, 1]);
-                    setHoverStars(0);
-                    setOrbSlots({
-                        orb1: { id: "", level: "", type: "" },
-                        orb2: { id: "", level: "", type: "" },
-                    });
-                    setSelectedDrifs([]);
-                    setDrifTypes({});
-                    setDrifLevels({});
-                }}
+                onChange={(event) => chooseItem(event.target.value)}
                 className={`w-full bg-black/80 text-xs font-serif border border-rose-900/70 builder-accent-frame focus:border-rose-500 builder-accent-frame p-1.5 outline-hidden text-center cursor-pointer shadow-inner ${fullSelectedItem ? getRarityColor(fullSelectedItem.rarity) : "text-stone-300"}`}
             >
                 <option value="" className="text-stone-600" disabled={!allowEmptyItem}>

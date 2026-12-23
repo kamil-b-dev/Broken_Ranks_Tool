@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { mobileDevice } from "./mobile-device";
 import AxeBuilder from "@axe-core/playwright";
@@ -89,7 +90,7 @@ test("advanced goals are searchable and all constraints stay editable at phone w
     page,
 }) => {
     await page.goto("/optimizer");
-    await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+    await selectOptimizerMode(page, "ADVANCED");
     await page.getByRole("button", { name: "＋ Dodaj cel" }).tap();
     await page.getByRole("searchbox", { name: "Szukaj bonusu" }).fill("brak");
     await expect(page.getByRole("status")).toContainText("Brak pasujących");
@@ -150,7 +151,7 @@ test("advisor preserves settings, cancels from another section and rejects a sta
         finish();
     });
     await page.goto("/optimizer");
-    await page.getByLabel("Tryb optymalizatora").selectOption("ADVISOR");
+    await selectOptimizerMode(page, "ADVISOR");
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     await page.getByLabel("Oczekiwany efekt").selectOption("VALUE");
     await page.getByLabel("Wartość celu (%)").fill("60");

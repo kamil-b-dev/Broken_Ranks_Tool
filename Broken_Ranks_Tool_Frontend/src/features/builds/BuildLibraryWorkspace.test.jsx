@@ -74,6 +74,9 @@ describe("BuildLibraryWorkspace", () => {
 
         await user.click(screen.getByRole("button", { name: "Nadpisz" }));
         expect(props.onOverwrite).not.toHaveBeenCalled();
+        await user.click(screen.getByRole("button", { name: "Anuluj" }));
+        expect(props.onOverwrite).not.toHaveBeenCalled();
+        await user.click(screen.getByRole("button", { name: "Nadpisz" }));
         await user.click(screen.getByRole("button", { name: "Potwierdź nadpisanie" }));
         expect(props.onOverwrite).toHaveBeenCalledWith("a");
 
@@ -81,6 +84,42 @@ describe("BuildLibraryWorkspace", () => {
         expect(props.onRemove).not.toHaveBeenCalled();
         await user.click(screen.getByRole("button", { name: "Potwierdź usunięcie" }));
         expect(props.onRemove).toHaveBeenCalledWith("a");
+    });
+
+    it("finds builds by name, tags and notes without losing comparison selection", async () => {
+        const user = userEvent.setup();
+        props.builds = [
+            { ...build("a", "Mag", "2026-09-10"), tags: ["ogień"] },
+            { ...build("b", "Łucznik", "2026-09-12"), notes: "PvP" },
+            build("c", "Rycerz", "invalid"),
+        ];
+        render(<BuildLibraryWorkspace {...props} />);
+        const query = screen.getByRole("searchbox", { name: "Szukaj buildu" });
+        await user.click(screen.getAllByRole("checkbox", { name: "Porównaj" })[0]);
+        await user.type(query, "PVP");
+        expect(screen.getAllByRole("checkbox", { name: "Porównaj" })).toHaveLength(1);
+        expect(screen.getByTestId("comparison")).toHaveTextContent("Mag");
+        expect(screen.getByText("Wybrane do porównania: 1/3")).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: /Przejdź do porównania/ }));
+        expect(screen.getByRole("heading", { name: "Porównywarka buildów" })).toHaveFocus();
+        await user.click(screen.getByRole("button", { name: /Wróć do listy buildów/ }));
+        expect(screen.getByRole("heading", { name: "Zapisane buildy" })).toHaveFocus();
+        await user.clear(query);
+        await user.type(query, "ogień");
+        expect(screen.getByRole("checkbox", { name: "Porównaj" })).toBeChecked();
+        await user.clear(query);
+        await user.type(query, "nieistniejący");
+        expect(screen.getByText("Brak pasujących buildów")).toBeVisible();
+        await user.click(screen.getByRole("button", { name: "Wyczyść", exact: true }));
+        expect(screen.getAllByRole("checkbox", { name: "Porównaj" })).toHaveLength(3);
+        const order = screen.getByRole("combobox", { name: "Sortuj według" });
+        await user.selectOptions(order, "name");
+        expect(screen.getAllByRole("article")[0]).toHaveTextContent("Łucznik");
+        await user.selectOptions(order, "newest");
+        expect(screen.getAllByRole("article")[0]).toHaveTextContent("Łucznik");
+        await user.selectOptions(order, "saved");
+        expect(screen.getAllByRole("article")[0]).toHaveTextContent("Mag");
+        expect(props.onLoad).not.toHaveBeenCalled();
     });
 
     it("limits comparison to three builds and can clear the selection", async () => {

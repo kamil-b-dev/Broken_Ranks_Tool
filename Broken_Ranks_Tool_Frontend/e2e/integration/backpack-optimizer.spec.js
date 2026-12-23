@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "../fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 
@@ -200,7 +201,7 @@ for (const layout of ["desktop", "mobile"]) {
         await page.goto(`/optimizer?ui=${layout}`);
         const label = catalog.gameRules.bonusTranslations.CRITICAL_CHANCE;
         if (layout === "mobile") {
-            await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+            await selectOptimizerMode(page, "ADVANCED");
             await page.getByText("Opcje i warianty", { exact: true }).click();
         } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
         await page

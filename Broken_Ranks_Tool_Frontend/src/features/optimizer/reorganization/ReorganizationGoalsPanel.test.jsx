@@ -75,9 +75,9 @@ describe("operational reorganization goals", () => {
         fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
         expect(screen.getByLabelText("Wymagane wolne gniazda")).toHaveValue(1);
         expect(screen.getByLabelText("Wymagana wolna pojemność")).toHaveValue(0);
-        expect(
-            screen.getByText("Obecnie wolne: 2 z 3 gniazd, 8 z 12 pojemności.")
-        ).toBeInTheDocument();
+        expect(screen.getByLabelText("Obecne miejsce w przedmiocie")).toHaveTextContent(
+            /Wolne gniazda2\/3.*Wolna pojemność8\/12/
+        );
     });
     it("keeps targeted insertion separate from saved upgrades and retains capped protections", () => {
         render(<View initialReorganization={{ includeUpgrades: true, targetLevel: 5 }} />);
@@ -96,6 +96,35 @@ describe("operational reorganization goals", () => {
         expect(screen.getByLabelText("Kamień do ulepszenia")).toBeInTheDocument();
         expect(screen.getByLabelText("Docelowy poziom")).toHaveValue(5);
     });
+    it("shares the settings across separate desktop operation and constraints surfaces", () => {
+        const SplitView = () => {
+            const [settings, onChange] = useState({ reorganization: {} });
+            return (
+                <>
+                    <ReorganizationGoalsPanel
+                        section="operations"
+                        settings={settings}
+                        onChange={onChange}
+                    />
+                    <ReorganizationGoalsPanel
+                        section="constraints"
+                        settings={settings}
+                        onChange={onChange}
+                    />
+                </>
+            );
+        };
+        render(<SplitView />);
+        const limit = screen.getByLabelText("Maksymalna liczba przełożeń");
+        expect(limit).toBeVisible();
+        expect(screen.getAllByLabelText("Maksymalna liczba przełożeń")).toHaveLength(1);
+        expect(screen.queryByText("Ustawienia zaawansowane")).not.toBeInTheDocument();
+        fireEvent.change(limit, { target: { value: "7" } });
+        fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
+        expect(limit).toHaveValue(7);
+        expect(screen.getByLabelText("Wymagane wolne gniazda")).toBeVisible();
+    });
+
     it("lets the player edit a move limit from 1 to 50 without resetting an incomplete value", () => {
         render(<View />);
         const limit = screen.getByLabelText("Maksymalna liczba przełożeń");

@@ -40,6 +40,7 @@ const OptimizerGoalsColumn = ({
     onClear,
     isOptimizing,
     reorganizationStatus,
+    advisorSection = "all",
 }) => {
     const { t } = useTranslation();
     return (
@@ -47,18 +48,12 @@ const OptimizerGoalsColumn = ({
             className={`optimizer-workspace-column optimizer-goals-column ${["bonuses", "priorities"].includes(activeMobileColumn) ? "flex" : "hidden"} flex-col lg:flex`}
             aria-labelledby="optimizer-goals-heading"
         >
-            <header className="optimizer-column-heading optimizer-goals-heading">
-                <div>
-                    <span className="optimizer-heading-icon" aria-hidden="true">
-                        ◉
-                    </span>
-                    <h3 id="optimizer-goals-heading">
-                        {t(settings.mode === "REORGANIZE" ? "Zadanie" : "Cele optymalizacji")}
-                    </h3>
-                </div>
-            </header>
+            <h3 id="optimizer-goals-heading" className="sr-only">
+                {t(settings.mode === "REORGANIZE" ? "Zadanie" : "Cele optymalizacji")}
+            </h3>
             {settings.mode === "ADVISOR" ? (
                 <AdvisorGoalsPanel
+                    section={advisorSection}
                     stats={stats || {}}
                     gameRules={gameRules}
                     settings={settings}
@@ -66,6 +61,7 @@ const OptimizerGoalsColumn = ({
                 />
             ) : settings.mode === "REORGANIZE" ? (
                 <ReorganizationGoalsPanel
+                    section="operations"
                     settings={settings}
                     onChange={onSettingsChange}
                     disabled={isOptimizing}
@@ -105,6 +101,11 @@ const OptimizerGoalsColumn = ({
                             onToggleExpanded={onToggleExpanded}
                             onClear={onClear}
                         />
+                        {priorityCount === 0 && (
+                            <p className="optimizer-flow-empty-goals">
+                                {t("Dodaj bonus i ustaw priorytet oraz limity.")}
+                            </p>
+                        )}
                         <OptimizerPriorityList
                             priorities={priorities}
                             hiddenCount={priorityCount - priorities.length}

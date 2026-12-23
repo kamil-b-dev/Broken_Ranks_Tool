@@ -143,8 +143,23 @@ for (const layout of ["desktop", "mobile"])
                     })
                 ).toHaveAttribute("aria-pressed", "true");
                 await expect(page.getByText("Pula drifów", { exact: true })).toHaveCount(0);
-                const form = page.locator(".reorganization-goals");
+                const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
                 await expect(form).toHaveCSS("font-family", /Inter/);
+                const material =
+                    task === "INSERT" ? /panel-oxblood-texture/ : /dark-basalt-texture/;
+                await expect(form).toHaveAttribute("data-reorganization-task", task);
+                await expect(form).toHaveCSS("background-image", material);
+                await expect(
+                    page.getByRole("button", {
+                        name: task === "INSERT" ? "Wstaw drif" : "Zwolnij miejsce",
+                        exact: true,
+                    })
+                ).toHaveCSS("background-image", material);
+                if (layout === "desktop") {
+                    await expect(
+                        page.getByRole("group", { name: "Ustawienia i ograniczenia", exact: true })
+                    ).toHaveCSS("font-family", /Inter/);
+                }
                 await expect(page.getByLabel("Dołącz zaznaczone drify z plecaka")).toHaveCount(0);
                 await page.screenshot({
                     path: "../tmp/reorganization-" + task.toLowerCase() + "-" + layout + ".png",

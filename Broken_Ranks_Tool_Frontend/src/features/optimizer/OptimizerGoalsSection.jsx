@@ -35,11 +35,10 @@ const evaluateGoal = (goal, current, activeVariant, maxCap, advisory) => {
     };
 };
 
-const GoalCard = ({ goal, current, activeVariant, maxCap, showTargetLabel, advisory }) => {
+const GoalCard = ({ goal, current, result }) => {
     const { t } = useTranslation();
 
     const { getName } = useOptimizerLabelContext();
-    const result = evaluateGoal(goal, current, activeVariant, maxCap, advisory);
 
     return (
         <div className={`optimizer-goal-row ${result.complete ? "is-complete" : "is-partial"}`}>
@@ -51,25 +50,25 @@ const GoalCard = ({ goal, current, activeVariant, maxCap, showTargetLabel, advis
                 </small>
             </div>
             <div className="optimizer-goal-value">
-                <span>{t(result.calculatorValue ?? "—")}</span>
                 <small>{t("Wynik")}</small>
-            </div>
-            <div className="optimizer-goal-count">
-                <span>
-                    {t(result.displayedCount)} / {t(goal.minimumCount)}–{t(result.maximumLabel)}
-                </span>
-                <small>{t("Liczba drifów")}</small>
+                <span>{t(result.calculatorValue ?? "—")}</span>
             </div>
             <div className="optimizer-goal-target">
-                {showTargetLabel && <small>{t("Cel")}</small>}
+                <small>{t("Cel")}</small>
                 <span>{t(goal.targetLabel || "Maksimum")}</span>
-                <small>
+                <small className={current?.penaltyPercent > 0 ? undefined : "sr-only"}>
                     {t(
                         current?.penaltyPercent > 0
                             ? `−${current.penaltyPercent.toFixed(0)}%`
                             : "Bez kary"
                     )}
                 </small>
+            </div>
+            <div className="optimizer-goal-count">
+                <small>{t("Liczba drifów")}</small>
+                <span>
+                    {t(result.displayedCount)} / {t(goal.minimumCount)}–{t(result.maximumLabel)}
+                </span>
             </div>
             <span
                 className="optimizer-goal-status"
@@ -88,32 +87,42 @@ const OptimizerGoalsSection = ({
     currentDetails,
     activeVariant,
     maxCaps,
-    showTargetLabel = false,
     advisory = false,
 }) => {
     const { t } = useTranslation();
 
     const { formatText } = useOptimizerLabelContext();
+    const evaluated = (goals || []).map((goal) => {
+        const current = currentDetails.find((detail) => detail.key === goal.statKey);
+        return {
+            goal,
+            current,
+            result: evaluateGoal(goal, current, activeVariant, maxCaps?.[goal.statKey], advisory),
+        };
+    });
+    const achieved = evaluated.filter(({ result }) => result.complete).length;
     const missed =
         activeVariant && !activeVariant.main
-            ? (goals || []).flatMap((goal) => {
-                  const result = evaluateGoal(
-                      goal,
-                      currentDetails.find((detail) => detail.key === goal.statKey),
-                      activeVariant,
-                      maxCaps?.[goal.statKey],
-                      advisory
-                  );
-                  return goal.targetLabel && result.targetSatisfied === false
+            ? evaluated.flatMap(({ goal, result }) =>
+                  goal.targetLabel && result.targetSatisfied === false
                       ? [
                             `${goal.bonusName}: ${result.calculatorValue ?? "—"} (cel ${goal.targetLabel})`,
                         ]
-                      : [];
-              })
+                      : []
+              )
             : [];
     return (
         <section className="optimizer-report-section optimizer-goals-section">
-            <h5>{t("Realizacja celów")}</h5>
+            <div className="optimizer-goals-heading">
+                <h5>{t("Realizacja celów")}</h5>
+                {evaluated.length > 0 && (
+                    <span
+                        className={`optimizer-goal-tally ${achieved === evaluated.length ? "is-complete" : "is-partial"}`}
+                    >
+                        {t("Osiągnięte cele: {0}/{1}", [achieved, evaluated.length])}
+                    </span>
+                )}
+            </div>
             {missed.length > 0 && (
                 <div className="is-warning">
                     <p className="optimizer-status-message" role="status">
@@ -122,21 +131,18 @@ const OptimizerGoalsSection = ({
                     </p>
                 </div>
             )}
-            {goals?.length ? (
+            {evaluated.length > 0 && (
                 <div className="optimizer-goals-list">
-                    {goals.map((goal) => (
+                    {evaluated.map(({ goal, current, result }) => (
                         <GoalCard
                             key={goal.statKey}
                             goal={goal}
-                            current={currentDetails.find((detail) => detail.key === goal.statKey)}
-                            activeVariant={activeVariant}
-                            maxCap={maxCaps?.[goal.statKey]}
-                            showTargetLabel={showTargetLabel}
-                            advisory={advisory}
+                            current={current}
+                            result={result}
                         />
                     ))}
                 </div>
-            ) : null}
+            )}
         </section>
     );
 };
