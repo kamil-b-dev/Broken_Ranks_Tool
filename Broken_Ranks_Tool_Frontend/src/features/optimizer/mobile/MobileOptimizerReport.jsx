@@ -43,13 +43,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
                     onUndo={model.handleUndoReorganization}
                 />
                 {!status && !model.isOptimizing && (
-                    <p className="mobile-muted">
-                        {t(
-                            advisory
-                                ? "Uruchom analizę, aby zobaczyć propozycje zmian buildu."
-                                : "Uruchom optymalizację, aby zobaczyć wynik i realizację celów."
-                        )}
-                    </p>
+                    <p className="mobile-muted">{t("Brak wyniku")}</p>
                 )}
                 <OptimizerStatusSection
                     isOptimizing={model.isOptimizing}

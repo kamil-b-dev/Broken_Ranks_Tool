@@ -125,13 +125,13 @@ describe("OptimizerPanel", () => {
             screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
         ).toHaveFocus();
         await user.click(within(navigation).getByRole("button", { name: "Raport" }));
-        expect(screen.getByRole("heading", { name: "Wynik i archiwum" })).toHaveFocus();
+        expect(screen.getByRole("heading", { name: "Wynik", exact: true })).toHaveFocus();
         await user.click(screen.getByRole("button", { name: /Wróć do ustawień zadania/ }));
         expect(
             screen.getByRole("heading", { name: "Zdefiniuj build, który chcesz uzyskać" })
         ).toHaveFocus();
         await user.click(screen.getByRole("button", { name: /Przejdź do wyniku/ }));
-        expect(screen.getByRole("heading", { name: "Wynik i archiwum" })).toHaveFocus();
+        expect(screen.getByRole("heading", { name: "Wynik", exact: true })).toHaveFocus();
         expect(screen.getByRole("button", { name: /Uruchom optymalizację/i })).toBeEnabled();
         await user.click(disclosure);
         await user.click(screen.getByRole("button", { name: "Doradca", exact: true }));

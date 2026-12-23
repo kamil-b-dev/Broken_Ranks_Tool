@@ -10,12 +10,10 @@ const OptimizerRunAction = ({
     isOptimizing,
     elapsedSeconds,
     startedAt,
-    lastDurationSeconds,
     hasResult,
     onRun,
     onCancel,
     mode,
-    simple,
     backpackOnly = false,
     disabled = false,
 }) => {
@@ -26,30 +24,6 @@ const OptimizerRunAction = ({
     return (
         <div className="optimizer-run-panel">
             <div className="optimizer-run-inner">
-                <div className="optimizer-run-meta">
-                    {mode !== "REORGANIZE" && (
-                        <span>
-                            {t(
-                                mode === "ADVISOR"
-                                    ? "Cel analizy"
-                                    : simple
-                                      ? "Profil profesji"
-                                      : "Wybrane cele: {0}",
-                                [priorityCount]
-                            )}
-                        </span>
-                    )}
-                    {lastDurationSeconds !== null && (
-                        <span className="optimizer-run-last-duration">
-                            {t("Ostatnio:")}
-                            {t(" ")}
-                            <strong className="text-stone-300">
-                                {t(lastDurationSeconds)}
-                                {t(" s")}
-                            </strong>
-                        </span>
-                    )}
-                </div>
                 <button
                     onClick={onRun}
                     disabled={

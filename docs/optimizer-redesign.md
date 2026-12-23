@@ -38,6 +38,13 @@ nazwy dostępne dla czytników ekranu. Pomoc blokad pozostaje bezpośrednio
 obok ich przełącznika; zerowa kara i opis wariantu głównego nie obciążają
 widoku. Opisy trzech zadań są skrócone, a ostrzeżenia związane z działaniem
 optymalizatora nadal widoczne.
+Pasek uruchomienia nie powtarza liczby wybranych celów ani nazwy trybu;
+gdy celów brakuje, przycisk pozostaje nieaktywny i wyjaśnia powód.
+Lista blokad pomija puste, niezablokowane sloty oraz puste gniazda, które
+nie mają akcji. Przedmioty bez drifów nadal można blokować jako całość,
+a pozycje z istniejącymi blokadami pozostają widoczne. Indeksy gniazd
+przekazywane do modelu są zachowane. Pusty raport pokazuje pojedynczy
+komunikat o braku wyniku.
 
 ## Granice zmian
 

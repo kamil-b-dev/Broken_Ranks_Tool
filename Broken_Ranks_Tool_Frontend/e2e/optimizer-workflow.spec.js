@@ -72,7 +72,7 @@ for (const [layout, width] of [
         await expect.poll(() => captured?.advisor?.goal).toBe("CRITICAL_CHANCE");
         if (layout === "mobile") await page.getByRole("button", { name: "Pokaż wynik →" }).click();
         else await page.getByRole("button", { name: /Przejdź do wyniku/ }).click();
-        await expect(page.getByRole("heading", { name: "Wynik i archiwum" })).toBeFocused();
+        await expect(page.getByRole("heading", { name: "Wynik", exact: true })).toBeFocused();
         await expect(page.getByLabel("Plan zmian")).toBeVisible();
         if (layout === "mobile") await expect(goal).toHaveCount(0);
         await page.getByRole("button", { name: /Wróć do ustawień zadania/ }).click();

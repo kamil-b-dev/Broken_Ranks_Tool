@@ -1633,5 +1633,7 @@
     "Tryb doboru": "Selection mode",
     "Nowy układ drifów": "New drif setup",
     "Popraw aktualny build": "Improve current build",
-    "Wykorzystaj posiadane drify": "Use owned drifs"
+    "Wykorzystaj posiadane drify": "Use owned drifs",
+    "Brak wyposażenia do zablokowania.": "No equipment to lock.",
+    "Brak wyniku": "No result yet"
 }

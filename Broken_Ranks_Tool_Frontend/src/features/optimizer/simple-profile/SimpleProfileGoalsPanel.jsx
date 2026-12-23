@@ -69,10 +69,7 @@ const SimpleProfileGoalsPanel = ({ settings, onChange }) => {
     return (
         <div className="simple-profile-panel min-h-0 flex-1 overflow-y-auto p-3 custom-scrollbar">
             <div className="simple-profile-header mb-3 flex flex-wrap items-center justify-between gap-3 border border-purple-950/80 optimizer-accent-frame bg-black/30 p-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-purple-200 optimizer-accent-text">
-                    {t("Konfiguracja profilu profesji")}
-                </h4>
-                <label className="flex items-center gap-3 text-xs text-stone-300">
+                <label className="flex w-full flex-wrap items-center justify-between gap-3 text-xs font-semibold text-stone-300">
                     {t("Profil profesji")}
                     <select
                         aria-label={t("Profil prostego optymalizatora")}

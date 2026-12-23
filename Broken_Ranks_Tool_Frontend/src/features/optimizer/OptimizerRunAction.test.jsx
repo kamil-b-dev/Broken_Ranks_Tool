@@ -33,7 +33,6 @@ it.each([
                 mode={mode}
                 hasResult={hasResult}
                 priorityCount={1}
-                lastDurationSeconds={null}
                 onRun={vi.fn()}
             />
         </LanguageContext.Provider>
@@ -49,12 +48,7 @@ it("shows a live translated countdown by the disabled action, keeps it after a m
     const onRun = vi.fn(() => postCalculation("/optimizer/drifs", {}).catch(() => {}));
     const action = (mode) => (
         <LanguageContext.Provider value={{ language: "en", setLanguage: vi.fn() }}>
-            <OptimizerRunAction
-                mode={mode}
-                priorityCount={1}
-                lastDurationSeconds={null}
-                onRun={onRun}
-            />
+            <OptimizerRunAction mode={mode} priorityCount={1} onRun={onRun} />
         </LanguageContext.Provider>
     );
     const { rerender } = render(action("ADVISOR"));
@@ -102,7 +96,6 @@ it.each([
                     mode={mode}
                     backpackOnly={backpackOnly}
                     priorityCount={1}
-                    lastDurationSeconds={null}
                     onRun={vi.fn()}
                 />
             </LanguageContext.Provider>
@@ -110,3 +103,22 @@ it.each([
         expect(screen.getByRole("button")).toHaveAccessibleDescription(description);
     }
 );
+
+it("keeps the run hint and enables calculation only when there is a goal, without repeating the goal count", () => {
+    const onRun = vi.fn();
+    const view = render(
+        <OptimizerRunAction mode="BUILD_FROM_SCRATCH" priorityCount={0} onRun={onRun} />
+    );
+    const run = screen.getByRole("button", { name: /Uruchom optymalizację/i });
+    expect(run).toBeDisabled();
+    expect(run).toHaveAccessibleDescription(
+        "Dodaj przynajmniej jeden cel, aby uruchomić optymalizację."
+    );
+    expect(screen.queryByText(/Wybrane cele:/)).not.toBeInTheDocument();
+    view.rerender(<OptimizerRunAction mode="BUILD_FROM_SCRATCH" priorityCount={1} onRun={onRun} />);
+    expect(run).toBeEnabled();
+    expect(screen.queryByText(/Wybrane cele:/)).not.toBeInTheDocument();
+    expect(run).toHaveAccessibleDescription(
+        "Poprawny wynik główny jest zakładany automatycznie. Warianty alternatywne stosujesz ręcznie."
+    );
+});

@@ -369,7 +369,7 @@ export default function MobileOptimizerWorkspace({
                     >
                         <OptimizerPhaseHeading
                             number="04"
-                            title="Wynik i archiwum"
+                            title="Wynik"
                             description={workflow.result}
                             headingRef={resultHeading}
                         />

@@ -220,9 +220,7 @@ describe("mobile optimizer integration", () => {
         fireEvent.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getAllByRole("button", { name: "Usuń wykluczenie" })).toHaveLength(2);
         section("Porady");
-        expect(
-            screen.getByText("Uruchom analizę, aby zobaczyć propozycje zmian buildu.")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Cel i ochrony");
         await waitFor(() => expect(button("Analizuj build")).toBeEnabled());
         change("Główny cel", "CRITICAL_CHANCE");
@@ -286,9 +284,7 @@ describe("mobile optimizer integration", () => {
         change("Profil prostego optymalizatora", "DRUID");
         change("Styl buildu", "DEFENSIVE");
         section("Wynik");
-        expect(
-            screen.getByText("Uruchom optymalizację, aby zobaczyć wynik i realizację celów.")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Profil");
         expect(screen.getByLabelText("Styl buildu")).toHaveValue("DEFENSIVE");
         click("← Edytuj ekwipunek");

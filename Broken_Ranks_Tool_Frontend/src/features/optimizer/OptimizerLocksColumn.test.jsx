@@ -36,6 +36,50 @@ describe("OptimizerLocksColumn", () => {
         expect(props.onToggleDrif).toHaveBeenCalledWith("helmet", 0);
     });
 
+    it("omits unoccupied rows, but preserves the original socket index for an actionable lock", async () => {
+        const user = userEvent.setup();
+        const onToggleDrif = vi.fn();
+        render(
+            <OptimizerLocksColumn
+                {...props}
+                slots={{ helmet: { itemId: 7, drifIds: [null, 9, null] } }}
+                onToggleDrif={onToggleDrif}
+            />
+        );
+        expect(screen.queryByText("Brak przedmiotu")).not.toBeInTheDocument();
+        expect(screen.queryByText("Pusty drif")).not.toBeInTheDocument();
+        await user.click(screen.getByTitle("Zablokuj drif"));
+        expect(onToggleDrif).toHaveBeenCalledWith("helmet", 1);
+    });
+
+    it("shows a stone-free item without a pointless expandable row, but still allows slot locking", async () => {
+        const onToggleSlot = vi.fn();
+        const user = userEvent.setup();
+        render(
+            <OptimizerLocksColumn
+                {...props}
+                slots={{ helmet: { itemId: 7, drifIds: [] } }}
+                onToggleSlot={onToggleSlot}
+            />
+        );
+        expect(screen.getByText("Hełm testowy")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Hełm testowy/ })).not.toBeInTheDocument();
+        expect(screen.queryByText("Brak drifów")).not.toBeInTheDocument();
+        await user.click(screen.getByTitle("Zablokuj cały slot"));
+        expect(onToggleSlot).toHaveBeenCalledWith("helmet");
+    });
+
+    it("reports an empty build once, rather than listing every vacant slot", () => {
+        render(<OptimizerLocksColumn {...props} slots={{}} />);
+        expect(screen.getByText("Brak wyposażenia do zablokowania.")).toBeInTheDocument();
+        expect(screen.queryByText("Brak przedmiotu")).not.toBeInTheDocument();
+    });
+
+    it("retains a saved lock even when its equipment is missing", () => {
+        render(<OptimizerLocksColumn {...props} slots={{}} lockedSlots={["helmet"]} />);
+        expect(screen.getByText("Brak przedmiotu")).toBeInTheDocument();
+    });
+
     it("prevents changing a drif locked by its whole slot", () => {
         render(<OptimizerLocksColumn {...props} lockedSlots={["helmet"]} />);
 

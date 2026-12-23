@@ -49,14 +49,7 @@ const OptimizerReportColumn = ({
             />
             {!isOptimizing && !status && (
                 <div className="optimizer-empty-result">
-                    <h3>{t("Wynik pojawi się tutaj")}</h3>
-                    <p>
-                        {t(
-                            advisory
-                                ? "Uruchom analizę, aby zobaczyć propozycje zmian buildu."
-                                : "Uruchom optymalizację, aby zobaczyć wynik i realizację celów."
-                        )}
-                    </p>
+                    <p>{t("Brak wyniku")}</p>
                 </div>
             )}
             {(isOptimizing || status) && (

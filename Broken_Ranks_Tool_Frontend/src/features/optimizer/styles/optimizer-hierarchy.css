@@ -371,3 +371,18 @@
 .mobile-app .mobile-optimizer .optimizer-phase-heading {
     padding: 0.4rem 0.6rem;
 }
+
+/* A slot without stones still has its whole-slot lock, but its label
+   should not masquerade as an expandable control. */
+.optimizer-lock-card-toggle.is-static {
+    cursor: default;
+}
+.optimizer-lock-card-toggle.is-static:hover {
+    color: inherit;
+    background: transparent;
+}
+.optimizer-console .optimizer-flow-advisor-changes > h3.sr-only {
+    padding: 0;
+    margin: -1px;
+    border: 0;
+}

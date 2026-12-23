@@ -187,7 +187,6 @@ const OptimizerPanel = ({
                                     )}
                                     elapsedSeconds={optimizationElapsedSeconds}
                                     startedAt={optimizationStartedAt}
-                                    lastDurationSeconds={lastOptimizationDurationSeconds}
                                     hasResult={Boolean(optimizationStatus)}
                                     onRun={handleOptimizeClick}
                                     onCancel={handleCancel}
@@ -196,10 +195,6 @@ const OptimizerPanel = ({
                                         optimizerSettings.backpackOnly &&
                                         optimizerSettings.configurationMode === "ADVANCED"
                                     )}
-                                    simple={
-                                        optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                                        optimizerSettings.configurationMode === "SIMPLE"
-                                    }
                                 />
                             </div>
                             {!isOptimizing && optimizationStatus && (
@@ -287,7 +282,7 @@ const OptimizerPanel = ({
                                 className="optimizer-flow-advisor-changes"
                                 aria-label={t("Dozwolone zmiany")}
                             >
-                                <h3>{t("Dozwolone zmiany")}</h3>
+                                <h3 className="sr-only">{t("Dozwolone zmiany")}</h3>
                                 <AdvisorGoalsPanel
                                     section="changes"
                                     stats={stats || {}}
@@ -343,7 +338,7 @@ const OptimizerPanel = ({
                     <section className="optimizer-flow-result" aria-label={t("Wynik i archiwum")}>
                         <OptimizerPhaseHeading
                             number="04"
-                            title="Wynik i archiwum"
+                            title="Wynik"
                             description={workflow.result}
                             headingRef={resultHeading}
                         >
