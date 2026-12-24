@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useId, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
@@ -55,7 +56,12 @@ export default function StatExplanationDialog({ model, gameRules }) {
                 <button type="button" onClick={close}>
                     {t("Wróć do statystyk")}
                 </button>
-                <h2 id={titleId}>{t(gameRules?.bonusTranslations?.[selected] || selected)}</h2>
+                <h2
+                    id={titleId}
+                    {...modifierCategoryAttrs(undefined, selected, gameRules?.drifBonusCategories)}
+                >
+                    {t(gameRules?.bonusTranslations?.[selected] || selected)}
+                </h2>
                 {data && <strong className="stat-explanation-total">{t(raw ?? "—")}</strong>}
             </header>
             <div className="stat-explanation-body" aria-busy={!data && !error}>

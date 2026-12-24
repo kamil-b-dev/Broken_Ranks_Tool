@@ -1,3 +1,5 @@
+import { stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
+import { findTemplate } from "./progressionReport";
 import { useMemo, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { downloadBuildText } from "../builds/buildDownloads";
@@ -92,7 +94,22 @@ export default function ProgressionShoppingList({
                                         />
                                         <span>
                                             {entry.ids.length > 1 && <b>{entry.ids.length} × </b>}
-                                            {shoppingTaskLabel(entry, data, t)}
+                                            <span
+                                                {...(entry.kind
+                                                    ? stoneModifierAttrs(
+                                                          findTemplate(
+                                                              entry.templateId,
+                                                              entry.kind === "drif"
+                                                                  ? data.drifs
+                                                                  : data.orbs
+                                                          ),
+                                                          entry.kind,
+                                                          data.gameRules?.drifBonusCategories
+                                                      )
+                                                    : {})}
+                                            >
+                                                {shoppingTaskLabel(entry, data, t)}
+                                            </span>
                                             <small>
                                                 {t("Poziom")}{" "}
                                                 {[...new Set(entry.levels)].join(", ")}

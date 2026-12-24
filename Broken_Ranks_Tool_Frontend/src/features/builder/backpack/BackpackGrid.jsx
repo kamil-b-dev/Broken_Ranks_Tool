@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useMemo, useState } from "react";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
@@ -129,7 +130,15 @@ const BackpackCard = ({ entry, entries, index, data, gameRules, model, manualOrd
                     />
                     <span>
                         <small>{t(labels[entry.kind])}</small>
-                        <strong>{t(name)}</strong>
+                        <strong
+                            {...stoneModifierAttrs(
+                                template,
+                                entry.kind,
+                                gameRules.drifBonusCategories
+                            )}
+                        >
+                            {t(name)}
+                        </strong>
                         <span>
                             {t(template?.size)}
                             {t(" · poz. ")}

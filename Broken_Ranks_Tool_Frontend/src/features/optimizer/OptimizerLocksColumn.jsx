@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMemo, useState } from "react";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
@@ -201,7 +202,7 @@ const OptimizerLocksColumn = ({
                                                         category={drif?.category}
                                                         className="optimizer-lock-drif-category-icon"
                                                     />
-                                                    <span>
+                                                    <span {...stoneModifierAttrs(drif)}>
                                                         {drif
                                                             ? `${drif.name} (${drif.size})`
                                                             : "Pusty drif"}

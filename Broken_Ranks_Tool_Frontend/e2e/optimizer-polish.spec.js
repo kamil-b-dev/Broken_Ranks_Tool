@@ -221,6 +221,63 @@ test("equipment gold is the default text color in every workspace", async ({ pag
     ).toBe(true);
 });
 
+test("modifier names keep the result category colors across desktop and mobile", async ({
+    page,
+}) => {
+    const categories = ["offensive", "defensive", "utility"];
+    const expected = {};
+    await page.route("**/api/calculator/calculate", (route) =>
+        route.fulfill({
+            json: {
+                stats: { CRITICAL_CHANCE: "2%", DEFENSE_MELEE: "5%", MANA_REGEN: "10%" },
+                drifCategories: {
+                    CRITICAL_CHANCE: "OFFENSIVE",
+                    DEFENSE_MELEE: "DEFENSIVE",
+                    MANA_REGEN: "UTILITY",
+                },
+            },
+        })
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/builder?ui=desktop");
+    await page.getByRole("button", { name: "Przelicz statystyki", exact: true }).click();
+    await page.getByRole("tab", { name: "Drify", exact: true }).click();
+    for (const category of categories) {
+        const name = page.locator(`.stat-name[data-modifier-category="${category}"]`).first();
+        await expect(name).toBeVisible();
+        const colors = await name.evaluate((element) => {
+            const probe = document.createElement("span");
+            const utility = {
+                offensive: "text-red-400",
+                defensive: "text-sky-400",
+                utility: "text-emerald-400",
+            };
+            probe.className = utility[element.dataset.modifierCategory];
+            element.append(probe);
+            const result = {
+                actual: getComputedStyle(element).color,
+                expected: getComputedStyle(probe).color,
+            };
+            probe.remove();
+            return result;
+        });
+        expect(colors.actual).toBe(colors.expected);
+        expected[category] = colors.actual;
+    }
+    expect(new Set(Object.values(expected)).size).toBe(3);
+    for (const layout of ["desktop", "mobile"]) {
+        await page.setViewportSize({ width: layout === "desktop" ? 1440 : 390, height: 900 });
+        await page.goto(`/optimizer?ui=${layout}`);
+        for (const category of categories) {
+            const name = page
+                .locator(`.optimizer-priority-name[data-modifier-category="${category}"]`)
+                .first();
+            await expect(name).toBeVisible();
+            await expect(name).toHaveCSS("color", expected[category]);
+        }
+    }
+});
+
 test("desktop scroll panes extend to the bottom of the full optional lock column and follow its height", async ({
     page,
 }) => {

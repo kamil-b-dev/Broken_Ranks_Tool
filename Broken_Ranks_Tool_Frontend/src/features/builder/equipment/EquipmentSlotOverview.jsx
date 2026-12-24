@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useDraggedResource, setDraggedResource } from "../useDraggedResource";
@@ -175,7 +176,9 @@ const EquipmentSlotOverview = ({
                                                 className="equipment-slot-orb-icon"
                                                 fallback={<span aria-hidden="true">◇</span>}
                                             />
-                                            <span>{t(orb.displayName)}</span>
+                                            <span {...stoneModifierAttrs(orb, "orb")}>
+                                                {t(orb.displayName)}
+                                            </span>
                                             <small>{t(orb.level)}</small>
                                         </span>
                                     ))}
@@ -208,7 +211,9 @@ const EquipmentSlotOverview = ({
                                                 className="equipment-slot-drif-category-icon"
                                             />
                                             <i aria-hidden="true">{t(size)}</i>
-                                            <span>{t(drif.displayName)}</span>
+                                            <span {...stoneModifierAttrs(drif)}>
+                                                {t(drif.displayName)}
+                                            </span>
                                             {drif.level ? <small>{t(drif.level)}</small> : null}
                                         </span>
                                     );

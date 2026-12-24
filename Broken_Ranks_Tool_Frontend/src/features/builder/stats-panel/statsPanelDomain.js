@@ -82,7 +82,7 @@ export const buildStatColumns = ({
         displayName: translateLabel(gameRules.bonusTranslations?.[key] || key),
     });
     const toDrifStat = (entry) => {
-        const stat = toStat(entry);
+        const stat = { ...toStat(entry), modifierCategory: resolveDrifCategory(entry[0]) };
         const cap = gameRules.drifMaxCaps?.[stat.key];
         if (cap != null && Number.isFinite(Number(cap))) {
             stat.cap = Number(cap);

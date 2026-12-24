@@ -22,11 +22,6 @@ export const OPTIMIZER_CONFIG_FORMAT = "broken-ranks-tool-optimizer-config";
 export const OPTIMIZER_CONFIG_VERSION = 1;
 export const ELEMENTAL_DRIF_TYPES = ["DAMAGE_ENERGY", "DAMAGE_FIRE", "DAMAGE_FROST"];
 
-export const DRIF_CATEGORY_TEXT_CLASSES = {
-    OFFENSIVE: "text-red-400 group-hover:text-red-300",
-    DEFENSIVE: "text-sky-400 group-hover:text-sky-300",
-    UTILITY: "text-emerald-400 group-hover:text-emerald-300",
-};
 export const ITEM_STAR_DRIF_BONUS = { 7: 0.03, 8: 0.08, 9: 0.15 };
 
 export const createBonusOption = ([key, value], drifBonusCategories = {}) => ({

@@ -173,7 +173,7 @@ describe("reorganization instructions", () => {
         expect(
             screen.queryByRole("heading", { name: "Instrukcja wykonania" })
         ).not.toBeInTheDocument();
-        expect(screen.getByText("Band", { exact: true })).toBeVisible();
+        expect(within(screen.getByRole("list")).getByText("Band", { exact: true })).toBeVisible();
         expect(screen.getByRole("group", { name: "Plecak → Hełm" })).toBeVisible();
         expect(screen.getByText("Znaleziony poziom:")).toBeVisible();
     });

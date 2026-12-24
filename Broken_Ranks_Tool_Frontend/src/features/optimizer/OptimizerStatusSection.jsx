@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import OptimizationElapsedTime from "./OptimizationElapsedTime";
 import { useOptimizerLabelContext } from "./optimizerLabelContext";
@@ -16,7 +17,7 @@ const OptimizerStatusSection = ({
 }) => {
     const { t, locale } = useTranslation();
 
-    const { formatText } = useOptimizerLabelContext();
+    const { formatText, getCategory } = useOptimizerLabelContext();
     const duration = status?.executionTimeSeconds ?? lastDurationSeconds;
     const advisor = status?.advisorReport;
     const successful =
@@ -109,7 +110,14 @@ const OptimizerStatusSection = ({
                                             <th scope="row">
                                                 {t(drif.slotLabel)}
                                                 <br />
-                                                {t(drif.drifName)} {t(drif.size)}
+                                                <span
+                                                    {...modifierCategoryAttrs(
+                                                        getCategory?.(drif.drifName)
+                                                    )}
+                                                >
+                                                    {t(drif.drifName)}
+                                                </span>{" "}
+                                                {t(drif.size)}
                                             </th>
                                             <td>{t(drif.level)}</td>
                                         </tr>

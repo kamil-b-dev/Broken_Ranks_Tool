@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 import { SLOT_NAMES, findTemplate, itemName, stoneDescription } from "./progressionReport";
@@ -11,7 +12,9 @@ export function Stone({ kind, id, level, data, changed = false }) {
     return (
         <span className={`progression-stone ${changed ? "is-changed" : ""}`}>
             <CategoryIcon kind={kind} category={template?.category} />
-            {t(stoneDescription(kind, id, level, data, t))}
+            <span {...stoneModifierAttrs(template, kind, data.gameRules?.drifBonusCategories)}>
+                {t(stoneDescription(kind, id, level, data, t))}
+            </span>
         </span>
     );
 }
@@ -147,7 +150,15 @@ function ProgressionStatistics({ group, data, resSlots }) {
             <dl className="progression-statistics">
                 {Object.entries(group.final.calculation.stats).map(([key, value]) => (
                     <div key={key}>
-                        <dt>{t(data.gameRules?.bonusTranslations?.[key] ?? key)}</dt>
+                        <dt
+                            {...modifierCategoryAttrs(
+                                undefined,
+                                key,
+                                data.gameRules?.drifBonusCategories
+                            )}
+                        >
+                            {t(data.gameRules?.bonusTranslations?.[key] ?? key)}
+                        </dt>
                         <dd>{t(value)}</dd>
                     </div>
                 ))}

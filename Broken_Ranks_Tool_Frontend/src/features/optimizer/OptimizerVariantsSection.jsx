@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useOptimizerLabelContext } from "./optimizerLabelContext";
 
@@ -26,7 +27,7 @@ const OptimizerVariantsSection = ({
 }) => {
     const { t, locale } = useTranslation();
 
-    const { formatText } = useOptimizerLabelContext();
+    const { formatText, getCategory } = useOptimizerLabelContext();
     // A recommendation with no alternatives still exposes its goal evaluation.
     // Avoid an empty proposal selector.
     if (advisory && !variants?.length) return review || null;
@@ -48,7 +49,13 @@ const OptimizerVariantsSection = ({
                             >
                                 <span className="optimizer-variant-radio" aria-hidden="true" />
                                 <span className="optimizer-variant-copy">
-                                    <strong>
+                                    <strong
+                                        {...modifierCategoryAttrs(
+                                            advisory || !variant.main
+                                                ? getCategory?.(variant.bonusName)
+                                                : undefined
+                                        )}
+                                    >
                                         {t(
                                             advisory
                                                 ? formatText(variant.bonusName)

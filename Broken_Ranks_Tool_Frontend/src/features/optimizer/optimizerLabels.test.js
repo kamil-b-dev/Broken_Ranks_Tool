@@ -62,6 +62,16 @@ describe("optimizer display names", () => {
         );
         expect(labels.getName("D")).toBe("Pusty");
     });
+    it("resolves modifier categories from keys and catalog aliases, not prose", () => {
+        for (const mode of ["MODIFIERS", "DRIFS"]) {
+            const labels = createOptimizerLabels(rules, drifs, mode);
+            expect(labels.getCategory("DAMAGE_MAGIC")).toBe("OFFENSIVE");
+            expect(labels.getCategory("Abaf")).toBe("OFFENSIVE");
+            expect(labels.getCategory("Szansa na krytyk")).toBe("OFFENSIVE");
+            expect(labels.getCategory("Teld")).toBe("UTILITY");
+            expect(labels.getCategory("Przenieś Band")).toBe("");
+        }
+    });
     it("chooses names deterministically regardless of catalog order", () => {
         expect(createOptimizerLabels(rules, drifs, "DRIFS").getName("DAMAGE_MAGIC")).toBe(
             createOptimizerLabels(rules, [...drifs].reverse(), "DRIFS").getName("DAMAGE_MAGIC")

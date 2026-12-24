@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
@@ -109,6 +110,7 @@ const StandardDrifSlot = ({
             )}
             <select
                 value={currentType}
+                {...modifierCategoryAttrs(currentCategory, currentType)}
                 aria-label={t("Wybierz rodzaj drifa {0}", [t(index + 1)])}
                 disabled={locked}
                 onChange={(event) => {
@@ -126,7 +128,12 @@ const StandardDrifSlot = ({
                     {t("Rodzaj")}
                 </option>
                 {Object.keys(grouped).map((type) => (
-                    <option key={type} value={type} className="bg-stone-950 text-stone-300">
+                    <option
+                        key={type}
+                        value={type}
+                        className="bg-stone-950 text-stone-300"
+                        {...stoneModifierAttrs(grouped[type]?.[0])}
+                    >
                         {t(formatGroupLabel(type, grouped[type], bonusTranslations))}
                     </option>
                 ))}

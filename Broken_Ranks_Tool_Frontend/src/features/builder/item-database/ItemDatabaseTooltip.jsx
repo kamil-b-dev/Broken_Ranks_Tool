@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { doubleIncrement } from "./itemDatabasePresentation";
 import "../../../shared/styles/tooltips.css";
@@ -117,8 +118,13 @@ const ItemDatabaseTooltip = ({ tooltip, bonusTranslations, drifBasePowers, id, e
                         item.name
                     ) : (
                         <div className="flex flex-col">
-                            {item.name && <span>{item.name}</span>}
-                            <span className="text-stone-400 text-xs font-normal">
+                            {item.name && (
+                                <span {...stoneModifierAttrs(item, type)}>{item.name}</span>
+                            )}
+                            <span
+                                className="text-stone-400 text-xs font-normal"
+                                {...stoneModifierAttrs(item, type)}
+                            >
                                 {t(bonusTranslations[item.bonusType] || item.bonusType)}
                             </span>
                         </div>

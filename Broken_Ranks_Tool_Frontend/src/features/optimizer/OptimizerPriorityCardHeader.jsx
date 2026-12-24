@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 
@@ -30,7 +31,12 @@ const OptimizerPriorityCardHeader = ({ index, bonus, expanded, onToggle, onRemov
                         </span>
                     }
                 />
-                <span className="optimizer-priority-name">{t(bonus.value)}</span>
+                <span
+                    className="optimizer-priority-name"
+                    {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}
+                >
+                    {t(bonus.value)}
+                </span>
                 {!expanded && (
                     <span className="optimizer-priority-compact-meta">
                         {t(`waga ${bonus.weight} · ${bonus.min}–${bonus.max}`)}

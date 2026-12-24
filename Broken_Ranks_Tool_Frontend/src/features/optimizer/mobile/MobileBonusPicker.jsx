@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useLayoutEffect, useRef } from "react";
 import { useOptimizerLabelContext } from "../optimizerLabelContext";
@@ -77,7 +78,9 @@ export default function MobileBonusPicker({ model, onClose, openerRef }) {
                             onClose();
                         }}
                     >
-                        <span>{t(getName(bonus.key, bonus.value))}</span>
+                        <span {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}>
+                            {t(getName(bonus.key, bonus.value))}
+                        </span>
                         <span aria-hidden="true">＋</span>
                     </button>
                 ))}

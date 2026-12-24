@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useEquipment } from "../../../shared/state/EquipmentContext";
 import { useOptimizerLabelContext } from "../optimizerLabelContext";
@@ -154,7 +155,15 @@ export default function ReorganizationGoalsPanel({
                                                 })
                                             }
                                         />
-                                        {t(name(key))}
+                                        <span
+                                            {...modifierCategoryAttrs(
+                                                undefined,
+                                                key,
+                                                gameRules?.drifBonusCategories
+                                            )}
+                                        >
+                                            {t(name(key))}
+                                        </span>
                                     </label>
                                     {stats &&
                                         (() => {
@@ -315,6 +324,7 @@ export default function ReorganizationGoalsPanel({
                                             {t("Kamień do ulepszenia")}
                                             <select
                                                 value={selection.source?.key || ""}
+                                                {...stoneModifierAttrs(selection.source?.drif)}
                                                 onChange={(event) =>
                                                     updateRow(index, {
                                                         source: event.target.value,
@@ -333,7 +343,11 @@ export default function ReorganizationGoalsPanel({
                                                             !otherKeys.has(stone.key)
                                                     )
                                                     .map((stone) => (
-                                                        <option key={stone.key} value={stone.key}>
+                                                        <option
+                                                            key={stone.key}
+                                                            value={stone.key}
+                                                            {...stoneModifierAttrs(stone.drif)}
+                                                        >
                                                             {t(
                                                                 `${stone.drif.name} · ${stone.level} lvl · ${stone.slotLabel}, gniazdo ${stone.index + 1}`
                                                             )}
@@ -346,6 +360,7 @@ export default function ReorganizationGoalsPanel({
                                                 {t("Docelowy kamień")}
                                                 <select
                                                     value={selection.target?.id || ""}
+                                                    {...stoneModifierAttrs(selection.target)}
                                                     onChange={(event) =>
                                                         updateRow(index, {
                                                             targetTemplateId: event.target.value,
@@ -357,7 +372,11 @@ export default function ReorganizationGoalsPanel({
                                                         {t("Wybierz rozmiar")}
                                                     </option>
                                                     {selection.targets.map((drif) => (
-                                                        <option key={drif.id} value={drif.id}>
+                                                        <option
+                                                            key={drif.id}
+                                                            value={drif.id}
+                                                            {...stoneModifierAttrs(drif)}
+                                                        >
                                                             {t(drif.name)} ({drif.size})
                                                         </option>
                                                     ))}
@@ -472,6 +491,17 @@ export default function ReorganizationGoalsPanel({
                                         {t("Drif z plecaka")}
                                         <select
                                             value={row.entryId}
+                                            {...stoneModifierAttrs(
+                                                data.drifs.find(
+                                                    (drif) =>
+                                                        String(drif.id) ===
+                                                        String(
+                                                            loose.find(
+                                                                (entry) => entry.id === row.entryId
+                                                            )?.templateId
+                                                        )
+                                                )
+                                            )}
                                             onChange={(event) =>
                                                 inserts.length === 1 && !options.insertions.length
                                                     ? update({ insertEntryId: event.target.value })
@@ -499,7 +529,11 @@ export default function ReorganizationGoalsPanel({
                                                             String(entry.templateId)
                                                     );
                                                     return (
-                                                        <option key={entry.id} value={entry.id}>
+                                                        <option
+                                                            key={entry.id}
+                                                            value={entry.id}
+                                                            {...stoneModifierAttrs(drif)}
+                                                        >
                                                             {drif?.name || entry.templateId} ·{" "}
                                                             {entry.level} lvl · #
                                                             {loose.indexOf(entry) + 1}
@@ -646,8 +680,10 @@ export default function ReorganizationGoalsPanel({
                                         <ul>
                                             {space.stones.map((stone) => (
                                                 <li key={stone.key}>
-                                                    {t(stone.drif.name)} · {t(stone.drif.size)} ·{" "}
-                                                    {stone.level} lvl
+                                                    <span {...stoneModifierAttrs(stone.drif)}>
+                                                        {t(stone.drif.name)}
+                                                    </span>{" "}
+                                                    · {t(stone.drif.size)} · {stone.level} lvl
                                                     {!stone.movable && <> · {t("zablokowany")}</>}
                                                 </li>
                                             ))}

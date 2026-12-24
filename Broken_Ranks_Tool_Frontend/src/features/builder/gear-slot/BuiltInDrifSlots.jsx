@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 
@@ -19,6 +20,7 @@ const BuiltInDrifSlots = ({ drifs, levels, onLevelsChange, showCategoryIcons = t
             <div
                 className="flex-4 min-w-0 bg-transparent text-yellow-300 font-serif p-1 text-[10px] border-b border-yellow-900/50 text-center truncate pointer-events-none font-bold uppercase"
                 title={t(drif.displayName)}
+                {...stoneModifierAttrs(drif)}
             >
                 {t(drif.displayName)}
             </div>

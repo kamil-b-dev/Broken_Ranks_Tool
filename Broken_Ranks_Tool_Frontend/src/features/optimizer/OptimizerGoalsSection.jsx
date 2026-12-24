@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { numericStatValue } from "./optimizerDomain";
 import { useOptimizerLabelContext } from "./optimizerLabelContext";
@@ -38,12 +39,14 @@ const evaluateGoal = (goal, current, activeVariant, maxCap, advisory) => {
 const GoalCard = ({ goal, current, result }) => {
     const { t } = useTranslation();
 
-    const { getName } = useOptimizerLabelContext();
+    const { getName, getCategory } = useOptimizerLabelContext();
 
     return (
         <div className={`optimizer-goal-row ${result.complete ? "is-complete" : "is-partial"}`}>
             <div className="optimizer-goal-name">
-                <strong>{t(getName(goal.statKey, goal.bonusName))}</strong>
+                <strong {...modifierCategoryAttrs(getCategory?.(goal.statKey), goal.statKey)}>
+                    {t(getName(goal.statKey, goal.bonusName))}
+                </strong>
                 <small>
                     {t("Priorytet ")}
                     {t(goal.priority)}

@@ -78,6 +78,9 @@
     --ui-text-bright: #f4d8a4;
     --ui-text-muted: #bda67f;
     --ui-text-dim: #a18a69;
+    --modifier-offensive-color: var(--color-red-400);
+    --modifier-defensive-color: var(--color-sky-400);
+    --modifier-utility-color: var(--color-emerald-400);
     --builder-accent: #c62949;
     --builder-accent-dark: #541222;
     --optimizer-accent: #a76bff;
@@ -276,4 +279,16 @@ input:focus-visible {
     to {
         transform: rotate(360deg);
     }
+}
+
+/* Modifier names, explicitly annotated by category. This role wins over
+   ordinary typography, but never changes the surrounding value or delta. */
+[data-modifier-category="offensive"] {
+    color: var(--modifier-offensive-color) !important;
+}
+[data-modifier-category="defensive"] {
+    color: var(--modifier-defensive-color) !important;
+}
+[data-modifier-category="utility"] {
+    color: var(--modifier-utility-color) !important;
 }

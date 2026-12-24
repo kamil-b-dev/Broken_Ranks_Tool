@@ -1,3 +1,4 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useMemo, useState } from "react";
 import EquipmentSlotOverview from "../equipment/EquipmentSlotOverview";
@@ -119,7 +120,15 @@ export default function BackpackSourcePanel({
                                         kind={entry.kind.toLowerCase()}
                                         category={template?.category}
                                     />
-                                    <span>{t(backpackEntryLabel(entry, data))}</span>
+                                    <span
+                                        {...stoneModifierAttrs(
+                                            template,
+                                            entry.kind,
+                                            gameRules.drifBonusCategories
+                                        )}
+                                    >
+                                        {t(backpackEntryLabel(entry, data))}
+                                    </span>
                                 </button>
                             )}
                             {active && (

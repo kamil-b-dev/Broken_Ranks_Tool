@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
     ADVISOR_TIME_BUDGETS,
@@ -32,7 +33,7 @@ const ProtectedModifierRow = memo(({ modifier, rule, onRuleChange }) => {
                         onRuleChange(modifier.key, { enabled: event.target.checked })
                     }
                 />
-                <span>{t(name)}</span>
+                <span {...modifierCategoryAttrs(modifier.category, modifier.key)}>{t(name)}</span>
                 <b>{modifier.value}%</b>
             </label>
             <label className="advisor-loss-control">
@@ -107,11 +108,19 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                         <label htmlFor="advisor-main-goal">{t("Główny cel")}</label>
                         <select
                             id="advisor-main-goal"
+                            {...modifierCategoryAttrs(
+                                modifiers.find((modifier) => modifier.key === goal)?.category,
+                                goal
+                            )}
                             value={goal}
                             onChange={(event) => update({ advisorGoal: event.target.value })}
                         >
                             {modifiers.map((modifier) => (
-                                <option key={modifier.key} value={modifier.key}>
+                                <option
+                                    key={modifier.key}
+                                    value={modifier.key}
+                                    {...modifierCategoryAttrs(modifier.category, modifier.key)}
+                                >
                                     {t("Popraw: ")}
                                     {t(getName(modifier.key, modifier.label))}
                                     {t(" (obecnie")}

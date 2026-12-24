@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
@@ -19,7 +20,7 @@ const OptimizerChangesSection = ({
     const { t } = useTranslation();
     const [fullComparison, setFullComparison] = useState(false);
 
-    const { getName, formatText } = useOptimizerLabelContext();
+    const { getName, formatText, getCategory } = useOptimizerLabelContext();
     const displayedStatChanges = advisory
         ? (variant?.statChanges || []).filter(
               (change) =>
@@ -43,13 +44,20 @@ const OptimizerChangesSection = ({
                     Number(maxCaps?.[change.statKey]) < 0 ? after < before : after > before;
                 return (
                     <span key={change.statKey} className={improves ? "is-positive" : "is-negative"}>
-                        {t(
-                            getName(
-                                change.statKey,
-                                translations?.[change.statKey] || change.statKey
-                            )
-                        )}
-                        :{t(" ")}
+                        <span
+                            {...modifierCategoryAttrs(
+                                getCategory?.(change.statKey),
+                                change.statKey
+                            )}
+                        >
+                            {t(
+                                getName(
+                                    change.statKey,
+                                    translations?.[change.statKey] || change.statKey
+                                )
+                            )}
+                            :{" "}
+                        </span>
                         <strong>
                             {t(change.finalValue)} → {t(change.variantValue)}
                         </strong>
@@ -119,7 +127,11 @@ const OptimizerChangesSection = ({
                                                 )}
                                             </span>
                                             <span className="optimizer-change-placement">
-                                                <span>
+                                                <span
+                                                    {...modifierCategoryAttrs(
+                                                        getCategory?.(change.fromModifier)
+                                                    )}
+                                                >
                                                     {t(
                                                         formatPlacement(
                                                             formatText(change.fromModifier),
@@ -129,7 +141,11 @@ const OptimizerChangesSection = ({
                                                     )}
                                                 </span>
                                                 <i aria-hidden="true">→</i>
-                                                <strong>
+                                                <strong
+                                                    {...modifierCategoryAttrs(
+                                                        getCategory?.(change.toModifier)
+                                                    )}
+                                                >
                                                     {t(
                                                         formatPlacement(
                                                             formatText(change.toModifier),

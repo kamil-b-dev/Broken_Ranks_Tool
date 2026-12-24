@@ -1,12 +1,15 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import { formatComparisonValue } from "./comparisonValues";
 
-const StatRows = ({ builds, rows }) => {
+const StatRows = ({ builds, rows, category }) => {
     const { t, locale } = useTranslation();
     return rows.map((row) => (
         <div className="build-comparison-row" key={row.key}>
-            <span className="build-comparison-label">{t(row.label)}</span>
+            <span className="build-comparison-label" {...modifierCategoryAttrs(category)}>
+                {t(row.label)}
+            </span>
             {row.values.map((value, index) => (
                 <div
                     key={`${builds[index].id}-${row.key}`}
@@ -61,7 +64,7 @@ const StatComparisonTable = ({ builds, sections, onlyDifferences, comparisonStyl
                             </span>
                             <em>{t(section.rows.length)}</em>
                         </header>
-                        <StatRows builds={builds} rows={section.rows} />
+                        <StatRows builds={builds} rows={section.rows} category={section.category} />
                     </section>
                 ))
             ) : (

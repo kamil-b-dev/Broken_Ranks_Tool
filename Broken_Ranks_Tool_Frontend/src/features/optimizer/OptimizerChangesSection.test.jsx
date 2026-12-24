@@ -32,7 +32,7 @@ describe("OptimizerChangesSection", () => {
         expect(screen.getByText("Hełm testowy")).toBeInTheDocument();
         expect(screen.getByText("Puste miejsce")).toBeInTheDocument();
         expect(screen.getByText("Krytyk 4")).toBeInTheDocument();
-        expect(screen.getByText(/Szansa na krytyk/)).toHaveTextContent("10% → 12,5%");
+        expect(screen.getByText(/Szansa na krytyk/).parentElement).toHaveTextContent("10% → 12,5%");
     });
 
     it("prefers advisor actions and hides unchanged calculator values", () => {
@@ -59,7 +59,7 @@ describe("OptimizerChangesSection", () => {
         );
         expect(screen.queryByText("Hełm")).not.toBeInTheDocument();
         expect(screen.queryByText(/Bez zmiany/)).not.toBeInTheDocument();
-        expect(screen.getByText(/Zużycie many/)).toHaveClass("is-positive");
+        expect(screen.getByText(/Zużycie many/).parentElement).toHaveClass("is-positive");
     });
 
     it("shows reported statistics even without placement changes and reveals the full comparison on request", () => {
@@ -80,7 +80,7 @@ describe("OptimizerChangesSection", () => {
         const more = screen.getByRole("button", { name: "Pokaż wszystkie zmiany" });
         expect(more).toHaveAttribute("aria-expanded", "false");
         fireEvent.click(more);
-        expect(screen.getByText(/stat-4/)).toHaveTextContent("10% → 12%");
+        expect(screen.getByText(/stat-4/).parentElement).toHaveTextContent("10% → 12%");
         fireEvent.click(screen.getByRole("button", { name: "Pokaż skrót zmian" }));
         expect(screen.queryByText(/stat-4/)).not.toBeInTheDocument();
     });

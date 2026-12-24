@@ -1,4 +1,8 @@
-import { DRIF_SIZE_ORDER } from "../../shared/domain/equipment/drifCategories";
+import {
+    DRIF_SIZE_ORDER,
+    normalizeDrifCategoryKey,
+    resolveDrifCategoryKey,
+} from "../../shared/domain/equipment/drifCategories";
 
 export const OPTIMIZER_LABEL_STORAGE_KEY = "broken-ranks-tool.optimizer-labels.v1";
 export const normalizeOptimizerLabelMode = (mode) => (mode === "DRIFS" ? "DRIFS" : "MODIFIERS");
@@ -23,6 +27,32 @@ export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFI
             if (name && drif.bonusType && !stoneNames.has(drif.bonusType))
                 stoneNames.set(drif.bonusType, name);
         });
+    const categoryByLabel = new Map();
+    const categoryForKey = (key) =>
+        normalizeDrifCategoryKey(resolveDrifCategoryKey(key, gameRules?.drifBonusCategories));
+    const registerCategory = (label, category) => {
+        if (!label || !category) return;
+        const normalized = String(label).trim().toLocaleLowerCase("pl");
+        if (!categoryByLabel.has(normalized)) categoryByLabel.set(normalized, category);
+        else if (categoryByLabel.get(normalized) !== category) categoryByLabel.set(normalized, "");
+    };
+    Object.entries(translations).forEach(([key, label]) =>
+        registerCategory(label, categoryForKey(key))
+    );
+    drifs.forEach((drif) => {
+        const category = categoryForKey(drif.bonusType) || normalizeDrifCategoryKey(drif.category);
+        registerCategory(drif.name, category);
+        registerCategory(drif.description, category);
+        registerCategory(drif.bonusType, category);
+    });
+    const getCategory = (keyOrName) =>
+        categoryForKey(keyOrName) ||
+        categoryByLabel.get(
+            String(keyOrName || "")
+                .trim()
+                .toLocaleLowerCase("pl")
+        ) ||
+        "";
     const getName = (key, fallback) =>
         (mode === "DRIFS" && stoneNames.get(key)) || fallback || translations[key] || key;
     const aliases = new Map();
@@ -51,6 +81,7 @@ export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFI
     return {
         mode,
         getName,
+        getCategory,
         formatText,
         searchName: (key) => stoneNames.get(key) || translations[key] || key,
     };

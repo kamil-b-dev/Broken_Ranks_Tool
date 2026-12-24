@@ -12,6 +12,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Usunięto nadmiarowe przyciski przewijania między sekcjami oraz powrotu do kreatora. Zachowano właściwą nawigację mobilną.
 - Wyniki statystyk mają subtelne linie nad i pod każdym wierszem, w kolorach kategorii.
 - Przebudowano warsztat drifów wokół trzech zadań: **Od zera**, **Doradca** i **Reorganizacja**. Na komputerze cele, ustawienia i wynik można porównywać obok siebie; na telefonie konfiguracja i raport mają czytelne osobne widoki.
+- Nazwy modyfikatorów mają wspólne kolory na komputerze i telefonie: ofensywne czerwone, defensywne niebieskie, użytkowe zielone.
 - Wyróżniono priorytety, wartości docelowe i osiągnięte wyniki, ograniczono powtarzające się opisy i mało istotne informacje. Blokady i zaawansowane ustawienia pozostają dostępne.
 - Lista priorytetów i limitów przewija się we własnym obszarze, gdy jest długa; pasek narzędzi pozostaje poza przewijaniem. Działa również z klawiaturą i na telefonie. Na szerokim desktopie obie listy (bonusy i priorytety) dopasowują się do wysokości kolumny ustawień i blokad.
 - Dodano trzy lekkie, autorskie ikony wektorowe warsztatu drifów i ujednolicono typografię wszystkich obszarów z krojem oraz domyślnym złotym kolorem tekstu używanym w ekwipunku. Zachowano kolory kategorii, ostrzeżeń i błędów.

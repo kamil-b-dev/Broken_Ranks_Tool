@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import {
@@ -23,9 +24,9 @@ const DrifToken = ({ entry }) => {
         <div className="build-drif-token" data-category={entry.category?.toLowerCase()}>
             <CategoryIcon kind="drif" category={entry.category} />
             <span>
-                <strong>{entry.name}</strong>
+                <strong {...modifierCategoryAttrs(entry.category)}>{entry.name}</strong>
                 {entry.bonusLabel && entry.bonusLabel !== entry.name ? (
-                    <small>{t(entry.bonusLabel)}</small>
+                    <small {...modifierCategoryAttrs(entry.category)}>{t(entry.bonusLabel)}</small>
                 ) : null}
             </span>
             <i title={t(entry.size || "Nieznany rozmiar")}>
