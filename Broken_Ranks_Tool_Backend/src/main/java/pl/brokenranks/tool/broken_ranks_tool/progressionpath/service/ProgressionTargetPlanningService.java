@@ -37,6 +37,96 @@ public class ProgressionTargetPlanningService {
     @Transactional(readOnly = true)
     public ProgressionPlanResponse plan(ProgressionTargetRequest input) {
         long started = System.nanoTime();
+        var reserved = validateTargetRequest(input);
+        var context = loadCatalog();
+        var target = new ProgressionStage("target", input.targetLevel(), input.targetEquipment());
+        validateTarget(input, target, context);
+        var sequence = new ProgressionEquipmentSequence(context, placement);
+        validateStartingPoint(input, context);
+        var frames = sequence.generate(input);
+        var transitions = new ProgressionTransition(context, replay);
+        var numeric =
+                calculator.prepareNumericCalculation(
+                        context.items(), context.orbs(), context.drifs());
+        var candidates =
+                new ProgressionCandidates(context, placement, levels, transitions, numeric);
+        var orbPlanner = new ProgressionOrbs(context, placement);
+        var startingInventory =
+                new ProgressionStartingInventory(
+                        input.startingPoint(),
+                        context,
+                        calculator.prepareCalculationWithSources(
+                                context.items(), context.orbs(), context.drifs()),
+                        transitions,
+                        orbPlanner);
+        var ceilings = targetDrifCeilings(target, transitions);
+        var balanced =
+                input.balanceStats()
+                        ? new ProgressionBalancedCandidates(
+                                context,
+                                placement,
+                                levels,
+                                transitions,
+                                numeric,
+                                target.equipment(),
+                                ceilings)
+                        : null;
+        var orbCeilings = orbPlanner.equipped(target.equipment());
+        int[] attempts = {0};
+        Runnable checkBudget =
+                () -> {
+                    if (++attempts[0] > 100_000 || Thread.currentThread().isInterrupted())
+                        throw new IllegalArgumentException(
+                                "Przekroczono zakres generowania ścieżki.");
+                };
+        var planned =
+                projectStages(
+                        input,
+                        frames,
+                        candidates,
+                        balanced,
+                        orbPlanner,
+                        ceilings,
+                        orbCeilings,
+                        checkBudget);
+        var compact = compactStages(input, target, planned);
+        var verified =
+                evaluation.evaluate(new ProgressionPath(input.characterClass(), compact), context);
+        var replayed =
+                replayStages(
+                        input,
+                        target,
+                        reserved,
+                        context,
+                        sequence,
+                        transitions,
+                        orbPlanner,
+                        startingInventory,
+                        verified);
+        var warnings = new ArrayList<String>();
+        warnings.add("Plan nie wycenia zakupów ani ulepszeń. Zwykłe przedmioty są pominięte.");
+        if (input.balanceStats())
+            warnings.add(
+                    "Równomierny rozwój dotyczy bonusów drifów z celu. Gniazda, pojemność i wbudowane bonusy mogą ograniczać wyrównanie statystyk.");
+        if (!reserved.isEmpty())
+            warnings.add("Statystyki nie obejmują synergetyków oznaczonych res.");
+        return new ProgressionPlanResponse(
+                "VALID_PATH",
+                List.copyOf(replayed.stages()),
+                replayed.inventory().stream().filter(stone -> stone.position() == null).toList(),
+                List.copyOf(warnings),
+                new SearchReport(
+                        input.balanceStats()
+                                ? "BALANCED_BACKWARD_PROJECTION"
+                                : "BACKWARD_PROJECTION",
+                        attempts[0],
+                        1,
+                        (System.nanoTime() - started) / 1_000_000,
+                        false),
+                reserved);
+    }
+
+    private Set<String> validateTargetRequest(ProgressionTargetRequest input) {
         if (input == null || !validator.validate(input).isEmpty())
             throw new IllegalArgumentException("Nieprawidłowy build docelowy ścieżki.");
         requestValidator.validateRequest(input.targetEquipment());
@@ -53,18 +143,21 @@ public class ProgressionTargetPlanningService {
                 throw new IllegalArgumentException(
                         "Slot " + key + " oznaczony res nie może zawierać przedmiotu ani kamieni.");
         }
-        var context =
-                new CalculationContext(
-                        items.findAll().stream()
-                                .collect(
-                                        Collectors.toMap(ItemTemplate::getId, Function.identity())),
-                        orbs.findAll().stream()
-                                .collect(Collectors.toMap(OrbTemplate::getId, Function.identity())),
-                        drifs.findAll().stream()
-                                .collect(
-                                        Collectors.toMap(
-                                                DrifTemplate::getId, Function.identity())));
-        var target = new ProgressionStage("target", input.targetLevel(), input.targetEquipment());
+        return reserved;
+    }
+
+    private CalculationContext loadCatalog() {
+        return new CalculationContext(
+                items.findAll().stream()
+                        .collect(Collectors.toMap(ItemTemplate::getId, Function.identity())),
+                orbs.findAll().stream()
+                        .collect(Collectors.toMap(OrbTemplate::getId, Function.identity())),
+                drifs.findAll().stream()
+                        .collect(Collectors.toMap(DrifTemplate::getId, Function.identity())));
+    }
+
+    private void validateTarget(
+            ProgressionTargetRequest input, ProgressionStage target, CalculationContext context) {
         // Validate the supplied target before using its IDs, profiles or stone ceilings.
         evaluation.evaluate(
                 new ProgressionPath(
@@ -74,7 +167,9 @@ public class ProgressionTargetPlanningService {
                                         "validation", input.targetLevel(), input.targetEquipment()),
                                 target)),
                 context);
-        var sequence = new ProgressionEquipmentSequence(context, placement);
+    }
+
+    private void validateStartingPoint(ProgressionTargetRequest input, CalculationContext context) {
         if (input.startingPoint() != null) {
             if (input.startingPoint().characterLevel() > input.targetLevel())
                 throw new IllegalArgumentException(
@@ -93,22 +188,10 @@ public class ProgressionTargetPlanningService {
                                             input.startingPoint().equipment()))),
                     context);
         }
-        var frames = sequence.generate(input);
-        var transitions = new ProgressionTransition(context, replay);
-        var numeric =
-                calculator.prepareNumericCalculation(
-                        context.items(), context.orbs(), context.drifs());
-        var candidates =
-                new ProgressionCandidates(context, placement, levels, transitions, numeric);
-        var orbPlanner = new ProgressionOrbs(context, placement);
-        var startingInventory =
-                new ProgressionStartingInventory(
-                        input.startingPoint(),
-                        context,
-                        calculator.prepareCalculationWithSources(
-                                context.items(), context.orbs(), context.drifs()),
-                        transitions,
-                        orbPlanner);
+    }
+
+    private List<ProgressionDrif> targetDrifCeilings(
+            ProgressionStage target, ProgressionTransition transitions) {
         var drifCeilings = new ArrayList<>(transitions.equipped(target.equipment()));
         // Built-in target bonuses can be provided by temporary ordinary stones before the epic.
         target.equipment().getSlots().entrySet().stream()
@@ -133,27 +216,19 @@ public class ProgressionTargetPlanningService {
                                                     null));
                             }
                         });
-        List<ProgressionDrif> ceilings = List.copyOf(drifCeilings);
-        var balanced =
-                input.balanceStats()
-                        ? new ProgressionBalancedCandidates(
-                                context,
-                                placement,
-                                levels,
-                                transitions,
-                                numeric,
-                                target.equipment(),
-                                ceilings)
-                        : null;
-        var orbCeilings = orbPlanner.equipped(target.equipment());
+        return List.copyOf(drifCeilings);
+    }
+
+    private List<ProgressionStage> projectStages(
+            ProgressionTargetRequest input,
+            List<ProgressionStage> frames,
+            ProgressionCandidates candidates,
+            ProgressionBalancedCandidates balanced,
+            ProgressionOrbs orbPlanner,
+            List<ProgressionDrif> ceilings,
+            List<ProgressionOrbs.Stone> orbCeilings,
+            Runnable checkBudget) {
         var planned = new ArrayList<>(frames);
-        int[] attempts = {0};
-        Runnable checkBudget =
-                () -> {
-                    if (++attempts[0] > 100_000 || Thread.currentThread().isInterrupted())
-                        throw new IllegalArgumentException(
-                                "Przekroczono zakres generowania ścieżki.");
-                };
         for (int i = planned.size() - 2; i >= (input.startingPoint() == null ? 0 : 1); i--) {
             var frame = planned.get(i);
             if (balanced != null) {
@@ -183,6 +258,13 @@ public class ProgressionTargetPlanningService {
                     new ProgressionStage(
                             frame.id(), frame.characterLevel(), projectedOrbs.equipment()));
         }
+        return planned;
+    }
+
+    private List<ProgressionStage> compactStages(
+            ProgressionTargetRequest input,
+            ProgressionStage target,
+            List<ProgressionStage> planned) {
         // Remove equivalent same-level frames produced before inserting the exact target.
         var compact = new ArrayList<ProgressionStage>();
         for (var stage : planned) {
@@ -194,8 +276,21 @@ public class ProgressionTargetPlanningService {
         }
         if (compact.size() == 1)
             compact.add(new ProgressionStage("target", input.targetLevel(), target.equipment()));
-        var verified =
-                evaluation.evaluate(new ProgressionPath(input.characterClass(), compact), context);
+        return compact;
+    }
+
+    private record ReplayedStages(List<StageResult> stages, List<ProgressionDrif> inventory) {}
+
+    private ReplayedStages replayStages(
+            ProgressionTargetRequest input,
+            ProgressionStage target,
+            Set<String> reserved,
+            CalculationContext context,
+            ProgressionEquipmentSequence sequence,
+            ProgressionTransition transitions,
+            ProgressionOrbs orbPlanner,
+            ProgressionStartingInventory startingInventory,
+            List<ProgressionStageEvaluation> verified) {
         var inventory = startingInventory.drifs();
         var orbInventory = startingInventory.orbs();
         var ownedItems = startingInventory.items();
@@ -268,27 +363,7 @@ public class ProgressionTargetPlanningService {
         }
         if (!previous.equals(target.equipment()))
             throw new IllegalStateException("Końcowy etap różni się od celu.");
-        var warnings = new ArrayList<String>();
-        warnings.add("Plan nie wycenia zakupów ani ulepszeń. Zwykłe przedmioty są pominięte.");
-        if (input.balanceStats())
-            warnings.add(
-                    "Równomierny rozwój dotyczy bonusów drifów z celu. Gniazda, pojemność i wbudowane bonusy mogą ograniczać wyrównanie statystyk.");
-        if (!reserved.isEmpty())
-            warnings.add("Statystyki nie obejmują synergetyków oznaczonych res.");
-        return new ProgressionPlanResponse(
-                "VALID_PATH",
-                List.copyOf(results),
-                inventory.stream().filter(stone -> stone.position() == null).toList(),
-                List.copyOf(warnings),
-                new SearchReport(
-                        input.balanceStats()
-                                ? "BALANCED_BACKWARD_PROJECTION"
-                                : "BACKWARD_PROJECTION",
-                        attempts[0],
-                        1,
-                        (System.nanoTime() - started) / 1_000_000,
-                        false),
-                reserved);
+        return new ReplayedStages(results, inventory);
     }
 
     private List<String> changes(
