@@ -15,7 +15,11 @@ vi.mock("../../../shared/state/EquipmentContext", () => ({
         data: builderCatalog,
         gameRules: builderCatalog.gameRules,
         stats: { CRITICAL_CHANCE: "62%" },
-        backpack: [{ id: "chosen", kind: "DRIF", templateId: 60, level: 6 }],
+        backpack: [
+            { id: "chosen", kind: "DRIF", templateId: 60, level: 6 },
+            { id: "second", kind: "DRIF", templateId: 60, level: 4 },
+            { id: "third", kind: "DRIF", templateId: 60, level: 3 },
+        ],
         lockedSlots: [],
         lockedDrifs: {},
     }),
@@ -136,5 +140,39 @@ describe("operational reorganization goals", () => {
         expect(limit).toHaveValue(null);
         fireEvent.change(limit, { target: { value: "50" } });
         expect(limit).toHaveValue(50);
+    });
+    it("edits multiple distinct backpack occurrences and removes only the chosen insertion", () => {
+        render(<View />);
+        fireEvent.click(screen.getByRole("button", { name: "Wstaw drif" }));
+        fireEvent.change(screen.getByLabelText("Drif z plecaka"), { target: { value: "chosen" } });
+        fireEvent.click(screen.getByRole("button", { name: "+ Dodaj wstawienie" }));
+        expect(screen.getAllByLabelText("Drif z plecaka").map((select) => select.value)).toEqual([
+            "chosen",
+            "second",
+        ]);
+        fireEvent.change(screen.getAllByLabelText("Drif z plecaka")[1], {
+            target: { value: "third" },
+        });
+        fireEvent.change(screen.getAllByLabelText("Przedmiot docelowy")[1], {
+            target: { value: "armor" },
+        });
+        expect(screen.getAllByLabelText("Drif z plecaka")[1]).toHaveValue("third");
+        expect(screen.getAllByLabelText("Przedmiot docelowy")[1]).toHaveValue("armor");
+        fireEvent.click(screen.getByLabelText("Usuń wstawienie 2"));
+        expect(screen.getByLabelText("Drif z plecaka")).toHaveValue("chosen");
+    });
+    it("edits reserved item, capacity and sockets independently", () => {
+        render(<View />);
+        fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
+        fireEvent.change(screen.getByLabelText("Przedmiot"), { target: { value: "armor" } });
+        fireEvent.change(screen.getByLabelText("Wymagane wolne gniazda"), {
+            target: { value: "2" },
+        });
+        fireEvent.change(screen.getByLabelText("Wymagana wolna pojemność"), {
+            target: { value: "6" },
+        });
+        expect(screen.getByLabelText("Przedmiot")).toHaveValue("armor");
+        expect(screen.getByLabelText("Wymagane wolne gniazda")).toHaveValue(2);
+        expect(screen.getByLabelText("Wymagana wolna pojemność")).toHaveValue(6);
     });
 });

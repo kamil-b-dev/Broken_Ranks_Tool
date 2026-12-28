@@ -7,13 +7,15 @@ import {
     getDrifPenaltyMultiplier,
 } from "./optimizerDomain";
 import {
-    buildOptimizationConfig,
     createOptimizerConfigPayload,
-    findInvalidPercentageTarget,
-    findInvalidSizeConstraint,
     mergeOptimizerSettings,
     parseOptimizerConfigPayload,
 } from "./optimizerConfiguration";
+import {
+    buildOptimizationConfig,
+    findInvalidPercentageTarget,
+    findInvalidSizeConstraint,
+} from "./optimizerRequest";
 import { useOptimizerPriorities } from "./useOptimizerPriorities";
 import { useOptimizationRun } from "./useOptimizationRun";
 import { useOptimizerConfigFiles } from "./useOptimizerConfigFiles";

@@ -6,6 +6,13 @@ Kod w `src/features` jest grupowany według funkcji aplikacji (`builder`, `build
 `equipment`, `optimizer`). Elementy współdzielone znajdują się w `src/shared`,
 kompozycja aplikacji w `src/app`, a arkusze stylów w `src/styles`.
 
+Podział odpowiedzialności większych modułów:
+
+- `features/optimizer/optimizerConfiguration.js` obsługuje format zapisu i import; `optimizerRequest.js` składa żądanie API z edytowalnych celów. Wspólna normalizacja danych znajduje się w `optimizerConfigurationValues.js`.
+- `features/optimizer/reorganization/ReorganizationGoalsPanel.jsx` koordynuje zadanie, dane ekwipunku i preflight. Formularze trzech operacji oraz ograniczenia mają oddzielne komponenty `Reorganization*Fields`.
+- `features/progression-path/useProgressionWorkspace.js` zarządza projektem, anulowaniem obliczeń, raportem i postępem. `ProgressionWorkspace.jsx` składa widok; wybór celu, punktu startowego i dodatkowe ustawienia mają własne komponenty.
+- `features/builds/buildImportValidation.js` sprawdza kolejno przedmiot i kamienie w slocie, unikalność orbów, statystyki postaci oraz blokady. Reguły pozostają zgodne z walidacją backendu.
+
 Adresy widoków są anglojęzyczne: `/` (start), `/builder` (kreator), `/optimizer`
 (optymalizator), `/builds` (zapisane buildy) i `/progression-path` (ścieżka rozwoju).
 Stare adresy `/kreator`, `/optymalizator`, `/buildy` i `/sciezka-rozwoju` są

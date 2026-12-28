@@ -17,7 +17,6 @@ export function useEquipmentHistory({ value, enabled, catalog, gameRules, onRest
         if (!current.present || current.catalog !== catalog || current.gameRules !== gameRules) {
             history.current = { past: [], present, future: [], catalog, gameRules };
             // Publish after React commits all fields of an atomic build transaction.
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setCounts({ undo: 0, redo: 0 });
         } else if (current.present.signature !== signature) {
             current.past = [...current.past, current.present].slice(-EQUIPMENT_HISTORY_LIMIT);

@@ -47,6 +47,8 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 
 ### Poprawki i utrzymanie
 
+- Uporządkowano odpowiedzialności formularzy reorganizacji, planera, konfiguracji optymalizatora, walidacji importu buildów oraz wyszukiwania po posiadanych drifach. Bez zmiany kontraktów API, formatów zapisów ani algorytmów.
+
 - Poprawiono obsługę zarezerwowanych slotów i aktualnego wyposażenia jako punktu startowego planera.
 - Zachowano znaczniki historii w zagnieżdżonych widokach mobilnych oraz poprawiono semantykę przełączników blokad.
 - Zaktualizowano zależności bezpieczeństwa, w tym Spring Boot, Tomcat, biblioteki npm i pakiety obrazu systemowego.
