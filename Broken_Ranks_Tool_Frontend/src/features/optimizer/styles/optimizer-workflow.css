@@ -1007,10 +1007,6 @@
     min-width: 0;
     max-width: 100%;
 }
-.optimizer-console:is(.is-advisor, .is-reorganization) .optimizer-flow-settings {
-    max-height: clamp(16rem, 36vh, 23rem);
-    overflow-y: auto;
-}
 .optimizer-console .optimizer-flow-options > .optimizer-lock-toolbar {
     grid-column: 1 / -1;
 }

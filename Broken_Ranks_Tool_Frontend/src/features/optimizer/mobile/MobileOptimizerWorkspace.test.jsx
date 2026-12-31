@@ -150,7 +150,7 @@ describe("mobile optimizer integration", () => {
             screen.queryByRole("region", { name: "Wynik optymalizacji" })
         ).not.toBeInTheDocument();
         click("Pokaż wynik →");
-        expect(screen.getByText("Cel", { selector: "small" })).toBeInTheDocument();
+        expect(screen.getByRole("columnheader", { name: "Cel / Kara" })).toBeInTheDocument();
         expect(
             screen.getByText("60%", { selector: ".optimizer-goal-target span" })
         ).toBeInTheDocument();

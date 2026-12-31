@@ -219,6 +219,22 @@ test("advanced goals, constraints and report share the desktop workspace without
     }
 });
 
+for (const mode of ["Doradca", "Reorganizacja"]) {
+    test(`${mode}: settings expand without an inner scrollbar`, async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 650 });
+        await page.getByRole("button", { name: mode, exact: true }).click();
+        const settings = page.locator(".optimizer-flow-settings");
+        await expect(settings).toBeVisible();
+        const dimensions = await settings.evaluate((element) => ({
+            overflow: getComputedStyle(element).overflowY,
+            height: element.clientHeight,
+            contentHeight: element.scrollHeight,
+        }));
+        expect(["visible", "clip"]).toContain(dimensions.overflow);
+        expect(dimensions.contentHeight).toBeLessThanOrEqual(dimensions.height + 1);
+    });
+}
+
 test("advisor goals and protection values fit without overlapping recommendations", async ({
     page,
 }) => {

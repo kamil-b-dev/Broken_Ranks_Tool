@@ -77,6 +77,11 @@ for (const width of [1280, 1440, 1800]) {
         await page.getByRole("button", { name: /Uruchom optymalizację/i }).click();
         const report = page.locator(".optimizer-flow-result");
         await expect(report.locator(".optimizer-goal-row")).toHaveCount(goals.length);
+        const table = report.getByRole("table", { name: "Realizacja celów" });
+        await expect(table.getByRole("columnheader", { name: "Liczba drifów" })).toHaveCount(1);
+        await expect(table.locator(".optimizer-goal-row").getByText("Liczba drifów")).toHaveCount(
+            0
+        );
         const variants = report.locator(".optimizer-variants-section");
         await expect(variants).toBeVisible();
         const metrics = await page.evaluate(() => {

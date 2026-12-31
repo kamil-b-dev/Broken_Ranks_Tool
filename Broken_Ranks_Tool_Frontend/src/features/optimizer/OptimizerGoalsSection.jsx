@@ -42,36 +42,42 @@ const GoalCard = ({ goal, current, result }) => {
     const { getName, getCategory } = useOptimizerLabelContext();
 
     return (
-        <div className={`optimizer-goal-row ${result.complete ? "is-complete" : "is-partial"}`}>
-            <div className="optimizer-goal-name">
+        <div
+            role="row"
+            className={`optimizer-goal-row ${result.complete ? "is-complete" : "is-partial"}`}
+        >
+            <div className="optimizer-goal-name" role="rowheader">
                 <strong {...modifierCategoryAttrs(getCategory?.(goal.statKey), goal.statKey)}>
                     {t(getName(goal.statKey, goal.bonusName))}
                 </strong>
                 <small>
-                    {t("Priorytet ")}
+                    <span className="sr-only">{t("Priorytet ")}</span>
                     {t(goal.priority)}
                 </small>
             </div>
-            <div className="optimizer-goal-value">
+            <div className="optimizer-goal-value" role="cell">
                 <span>{t(result.calculatorValue ?? "-")}</span>
-                <small>{t("Wynik")}</small>
             </div>
-            <div className="optimizer-goal-count">
+            <div className="optimizer-goal-count" role="cell">
                 <span>
                     {t(result.displayedCount)} / {t(goal.minimumCount)}–{t(result.maximumLabel)}
                 </span>
-                <small>{t("Liczba drifów")}</small>
             </div>
-            <div className="optimizer-goal-target" title={t(goal.targetLabel ? "Cel" : "Wynik")}>
+            <div
+                className="optimizer-goal-target"
+                role="cell"
+                title={t(goal.targetLabel ? "Cel" : "Wynik")}
+            >
                 <span>{t(goal.targetLabel || result.calculatorValue || "-")}</span>
                 <small title={t("Kara za powtórzenia")}>
                     {current?.penaltyPercent > 0
-                        ? t("Kara") + " −" + current.penaltyPercent.toFixed(0) + "%"
+                        ? "−" + current.penaltyPercent.toFixed(0) + "%"
                         : t("Bez kary")}
                 </small>
             </div>
             <span
                 className="optimizer-goal-status"
+                role="cell"
                 title={t(result.complete ? "Osiągnięty" : "Częściowo")}
             >
                 <i aria-hidden="true">{t(result.complete ? "✓" : "!")}</i>
@@ -132,7 +138,32 @@ const OptimizerGoalsSection = ({
                 </div>
             )}
             {evaluated.length > 0 && (
-                <div className="optimizer-goals-list">
+                <div
+                    className="optimizer-goals-list"
+                    role="table"
+                    aria-label={t("Realizacja celów")}
+                >
+                    <div className="optimizer-goals-table-head" role="row">
+                        <span className="optimizer-goals-head-name" role="columnheader">
+                            {t("Mod")} / {t("Priorytet")}
+                        </span>
+                        <span className="optimizer-goals-head-value" role="columnheader">
+                            {t("Wynik")}
+                        </span>
+                        <span className="optimizer-goals-head-count" role="columnheader">
+                            {t("Liczba drifów")}
+                        </span>
+                        <span className="optimizer-goals-head-target" role="columnheader">
+                            {t("Cel")} / {t("Kara")}
+                        </span>
+                        <span
+                            className="optimizer-goals-head-status"
+                            role="columnheader"
+                            aria-label={t("Status")}
+                        >
+                            <span className="sr-only">{t("Status")}</span>
+                        </span>
+                    </div>
                     {evaluated.map(({ goal, current, result }) => (
                         <GoalCard
                             key={goal.statKey}
