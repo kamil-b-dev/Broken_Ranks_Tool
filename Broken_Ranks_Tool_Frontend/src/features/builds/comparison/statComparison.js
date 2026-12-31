@@ -5,30 +5,38 @@ import {
 } from "../../../shared/domain/equipment/drifCategories";
 import { toFiniteNumber } from "./comparisonValues";
 
-const usefulValue = (key, value, gameRules) => {
-    if (value == null) return null;
-    const cap = gameRules.drifMaxCaps?.[key];
-    const negativeDirection =
-        key === "MANA_USAGE_REDUCTION" || key === "STAMINA_USAGE_REDUCTION" || cap < 0;
-    const effect = negativeDirection ? -value : value;
-    return cap != null && Number.isFinite(Number(cap))
-        ? Math.min(effect, Math.abs(Number(cap)))
-        : effect;
-};
-
-const createComparisonRow = (key, builds, gameRules) => {
+// Compare the values shown in the table, not their capped effects.
+// Resource-use reductions are better when their values are more negative.
+const createComparisonRow = (key, builds, gameRules, group) => {
     const values = builds.map((build) => build.stats?.[key] ?? null);
-    const numericValues = values.map((value) => usefulValue(key, toFiniteNumber(value), gameRules));
-    const finiteValues = numericValues.filter((value) => value != null);
-    const highest = finiteValues.length ? Math.max(...finiteValues) : null;
+    const negativeDirection =
+        key === "MANA_USAGE_REDUCTION" ||
+        key === "STAMINA_USAGE_REDUCTION" ||
+        gameRules.drifMaxCaps?.[key] < 0;
+    const isDrif = DRIF_CATEGORY_ORDER.includes(group);
+    const scores = values.map((value, index) => {
+        if (value == null) {
+            const stats = builds[index].stats;
+            // A missing drif in a calculated snapshot contributes zero.
+            // A missing snapshot, however, cannot be compared.
+            return isDrif && stats && Object.keys(stats).length && !Object.hasOwn(stats, key)
+                ? 0
+                : null;
+        }
+        const numeric = toFiniteNumber(value);
+        return numeric == null ? null : negativeDirection ? -numeric : numeric;
+    });
+    const comparable = scores.filter((score) => score != null);
+    const best = comparable.length ? Math.max(...comparable) : null;
+    const worst = comparable.length ? Math.min(...comparable) : null;
+    const indexesFor = (score) =>
+        best === worst ? [] : scores.flatMap((value, index) => (value === score ? [index] : []));
     return {
         key,
         label: gameRules.bonusTranslations?.[key] || key,
         values,
-        highestIndexes:
-            highest == null
-                ? []
-                : numericValues.flatMap((value, index) => (value === highest ? [index] : [])),
+        bestIndexes: indexesFor(best),
+        worstIndexes: indexesFor(worst),
         differs: new Set(values.map((value) => String(value ?? ""))).size > 1,
     };
 };
@@ -58,8 +66,8 @@ export const createStatComparisonGroups = (builds, gameRules = {}) => {
 
     [...keys].forEach((key) => {
         if (/bonus drify|pojemność/i.test(key)) return;
-        const row = createComparisonRow(key, builds, gameRules);
         const group = resolveStatGroup(key, builds, gameRules);
+        const row = createComparisonRow(key, builds, gameRules, group);
         if (group === "ORBS") groups.orbs.push(row);
         else if (DRIF_CATEGORY_ORDER.includes(group)) groups.drifs[group].push(row);
         else groups.character.push(row);

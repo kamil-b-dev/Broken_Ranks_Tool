@@ -151,6 +151,15 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     }
     const table = view.locator(":scope > .build-comparison-table.is-compact");
     await expect(table.locator(".build-comparison-label")).toHaveCount(30);
+    const rankedRow = table.locator(".build-comparison-row").filter({
+        has: page.locator(".build-comparison-label", { hasText: "Mod trafienia dystansowego" }),
+    });
+    await expect(rankedRow.locator(".is-stat-worst")).toHaveCount(1);
+    await expect(rankedRow.locator(".is-stat-best")).toHaveCount(1);
+    const backgrounds = await rankedRow
+        .locator(".build-comparison-stat-value")
+        .evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).backgroundImage));
+    expect(new Set(backgrounds).size).toBe(2);
     const panels = table.locator(".build-comparison-compact-panel");
     await expect(panels).toHaveCount(3);
     for (const [index, category] of ["offensive", "defensive", "utility"].entries()) {
@@ -233,6 +242,11 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         )
         .toBe(0);
     await checks.nth(2).check();
+    await expect(rankedRow.locator(".build-comparison-stat-value")).toHaveCount(3);
+    const threeBackgrounds = await rankedRow
+        .locator(".build-comparison-stat-value")
+        .evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell).backgroundImage));
+    expect(new Set(threeBackgrounds).size).toBe(3);
     await expect
         .poll(() =>
             profile

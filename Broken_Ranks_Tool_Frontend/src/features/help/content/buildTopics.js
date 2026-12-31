@@ -37,7 +37,7 @@ export const buildTopics = [
         title: "Porównywanie buildów",
         steps: [
             "Zaznacz 2 lub 3 zapisane buildy. Zakładki pokazują wyposażenie, postać i orby oraz skład drifów. Tabele pokazują wszystkie wartości.",
-            "Kolumny pokazują wartości zapisane dla każdego buildu. Podświetlenie najlepszej wartości uwzględnia capy i ujemny kierunek redukcji zużycia zasobów.",
+            "Kolory porównują zapisane wartości przed uwzględnieniem capów. Dla redukcji zużycia zasobów niższa wartość jest lepsza.",
             "„—” oznacza brak zapisanej statystyki. Wczytaj taki build, przelicz statystyki i nadpisz zapis, aby uzupełnić dane do porównania.",
         ],
         related: ["library", "stats", "builds"],

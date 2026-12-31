@@ -131,6 +131,12 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                         active={activeSection}
                         onChange={changeSection}
                     />
+                    {activeSection !== "equipment" && (
+                        <p className="build-comparison-rank-legend">
+                            <span className="is-stat-best">{t("Najlepsza wartość")}</span>
+                            <span className="is-stat-worst">{t("Najsłabsza wartość")}</span>
+                        </p>
+                    )}
                 </div>
 
                 {activeSection === "equipment" && (

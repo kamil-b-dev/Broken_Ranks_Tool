@@ -28,11 +28,21 @@ const StatRows = ({ builds, rows, category, drifBuilds, compact }) => {
                         text: formatDrifSource(entry, t),
                     })) || [];
                 const sourceText = sources.map((source) => source.text).join("; ");
+                const rank = row.bestIndexes.includes(index)
+                    ? "best"
+                    : row.worstIndexes.includes(index)
+                      ? "worst"
+                      : null;
+                const rankLabel = rank
+                    ? t(rank === "best" ? "Najlepsza wartość" : "Najsłabsza wartość")
+                    : null;
                 return (
                     <div
                         key={`${builds[index].id}-${row.key}`}
-                        className={`${row.differs ? "is-different" : ""} ${row.differs && row.highestIndexes.includes(index) ? "is-highest" : ""}`.trim()}
+                        className={`build-comparison-stat-value${rank ? ` is-stat-${rank}` : ""}`}
+                        title={rankLabel || undefined}
                     >
+                        {rankLabel && <span className="sr-only">{rankLabel}: </span>}
                         <strong>{formatComparisonValue(value, locale)}</strong>
                         {sources.length ? (
                             <div

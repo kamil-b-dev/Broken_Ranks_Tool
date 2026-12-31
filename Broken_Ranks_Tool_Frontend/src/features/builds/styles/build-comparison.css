@@ -149,8 +149,54 @@
     background: rgba(66, 37, 16, 0.22);
 }
 
-.build-comparison-row > div.is-highest {
-    box-shadow: inset 3px 0 rgba(91, 149, 68, 0.72);
+.build-comparison-row > div.build-comparison-stat-value.is-stat-best {
+    background: linear-gradient(110deg, #253b26, #101c13);
+    box-shadow: inset 3px 0 #83b76e;
+}
+
+.build-comparison-row > div.build-comparison-stat-value.is-stat-worst {
+    background: linear-gradient(110deg, #402322, #211213);
+    box-shadow: inset 3px 0 #c97069;
+}
+
+.build-comparison-row > .is-stat-best strong {
+    color: #b6df9e;
+}
+
+.build-comparison-row > .is-stat-worst strong {
+    color: #f0aaa2;
+}
+
+.build-comparison-rank-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin: 0;
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+}
+
+.build-comparison-rank-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.build-comparison-rank-legend > span::before {
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 1px solid;
+    content: "";
+}
+
+.build-comparison-rank-legend > .is-stat-best::before {
+    border-color: #83b76e;
+    background: #253b26;
+}
+
+.build-comparison-rank-legend > .is-stat-worst::before {
+    border-color: #c97069;
+    background: #402322;
 }
 
 .build-comparison-row strong {

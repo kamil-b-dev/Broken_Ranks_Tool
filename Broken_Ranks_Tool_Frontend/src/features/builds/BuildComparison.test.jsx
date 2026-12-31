@@ -136,6 +136,9 @@ describe("BuildComparison", () => {
         ).not.toBeInTheDocument();
         expect(screen.getByText("HP")).toBeInTheDocument();
         expect(screen.getByText("Atak z orba")).toBeInTheDocument();
+        const attackRow = screen.getByText("Atak").closest(".build-comparison-row");
+        expect(attackRow.querySelector(".is-stat-worst")).toHaveTextContent("100");
+        expect(attackRow.querySelector(".is-stat-best")).toHaveTextContent("125");
 
         await user.click(screen.getByRole("tab", { name: "Drify" }));
         expect(screen.getByText("Część wspólna")).toBeInTheDocument();

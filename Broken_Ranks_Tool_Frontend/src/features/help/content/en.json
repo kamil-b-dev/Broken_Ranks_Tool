@@ -186,7 +186,7 @@
     "Biblioteka mieści 100 buildów. Podgląd pokazuje liczbę po imporcie; przy przekroczeniu limitu pomiń wpisy lub zastąp istniejące. Zatwierdź przyciskiem „Importuj wybrane buildy”.": "The library holds 100 builds. The preview shows the count after import; if the limit is exceeded, skip entries or replace existing ones. Confirm with “Import selected builds”.",
     "Porównywanie buildów": "Comparing builds",
     "Zaznacz 2 lub 3 zapisane buildy. Zakładki pokazują wyposażenie, postać i orby oraz skład drifów. Tabele pokazują wszystkie wartości.": "Select 2 or 3 saved builds. Tabs show equipment, character and orbs, and drif composition. Tables show all values.",
-    "Kolumny pokazują wartości zapisane dla każdego buildu. Podświetlenie najlepszej wartości uwzględnia capy i ujemny kierunek redukcji zużycia zasobów.": "Columns show the values saved for each build. Highlighting the best value takes caps and the negative direction of resource usage reductions into account.",
+    "Kolory porównują zapisane wartości przed uwzględnieniem capów. Dla redukcji zużycia zasobów niższa wartość jest lepsza.": "Colors compare saved values before caps. Lower values are better for resource usage reductions.",
     "„—” oznacza brak zapisanej statystyki. Wczytaj taki build, przelicz statystyki i nadpisz zapis, aby uzupełnić dane do porównania.": "“—” means a saved stat is missing. Load that build, calculate stats and overwrite the save to fill in comparison data.",
     "Jak zaplanować rozwój ekwipunku?": "How do I plan equipment progression?",
     "Ścieżka rozwoju pokazuje kolejne etapy prowadzące do Twojego docelowego zestawu.": "The progression path shows the stages leading to your target build.",

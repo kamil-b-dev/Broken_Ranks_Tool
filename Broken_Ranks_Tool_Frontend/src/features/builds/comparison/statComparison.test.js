@@ -7,27 +7,37 @@ const build = (id, attack) => ({
 });
 
 describe("stat comparison", () => {
-    it("creates translated rows and identifies the highest value", () => {
-        const rows = createStatComparisonGroups([build("a", 100), build("b", 120)], {
-            bonusTranslations: { ATTACK: "Atak" },
-        }).character;
-        const attack = rows.find((row) => row.key === "ATTACK");
-
-        expect(attack).toMatchObject({ label: "Atak", differs: true, highestIndexes: [1] });
-        expect(rows.find((row) => row.key === "HP").differs).toBe(false);
-    });
-
-    it("highlights stronger negative reductions while preserving their displayed values", () => {
-        const groups = createStatComparisonGroups(
-            ["-5%", "-20%"].map((value) => ({ stats: { MANA_USAGE_REDUCTION: value } }))
-        );
-        expect(groups.drifs.UTILITY[0]).toMatchObject({
-            values: ["-5%", "-20%"],
-            highestIndexes: [1],
+    it("marks the best and worst displayed values, leaving equal rows neutral", () => {
+        const rows = createStatComparisonGroups(
+            [build("a", 100), build("b", 120), build("c", 110)],
+            {
+                bonusTranslations: { ATTACK: "Atak" },
+            }
+        ).character;
+        expect(rows.find((row) => row.key === "ATTACK")).toMatchObject({
+            label: "Atak",
+            bestIndexes: [1],
+            worstIndexes: [0],
+        });
+        expect(rows.find((row) => row.key === "HP")).toMatchObject({
+            differs: false,
+            bestIndexes: [],
+            worstIndexes: [],
         });
     });
 
-    it("treats effects above positive and negative caps as equally useful", () => {
+    it("reverses the direction for negative reductions, including ties", () => {
+        const groups = createStatComparisonGroups(
+            ["-5%", "-20%", "-20%"].map((value) => ({ stats: { MANA_USAGE_REDUCTION: value } }))
+        );
+        expect(groups.drifs.UTILITY[0]).toMatchObject({
+            values: ["-5%", "-20%", "-20%"],
+            bestIndexes: [1, 2],
+            worstIndexes: [0],
+        });
+    });
+
+    it("ranks displayed values even when they exceed a cap", () => {
         const groups = createStatComparisonGroups(
             [
                 { stats: { CRITICAL_CHANCE: "64%", MANA_USAGE_REDUCTION: "-80%" } },
@@ -36,8 +46,32 @@ describe("stat comparison", () => {
             ],
             { drifMaxCaps: { CRITICAL_CHANCE: 60, MANA_USAGE_REDUCTION: -60 } }
         );
-        expect(groups.drifs.OFFENSIVE[0].highestIndexes).toEqual([0, 1]);
-        expect(groups.drifs.UTILITY[0].highestIndexes).toEqual([0, 1]);
+        for (const row of [groups.drifs.OFFENSIVE[0], groups.drifs.UTILITY[0]]) {
+            expect(row).toMatchObject({ bestIndexes: [0], worstIndexes: [2] });
+        }
+    });
+
+    it("treats an absent drif as zero only for calculated builds", () => {
+        const groups = createStatComparisonGroups([
+            { stats: { CRITICAL_CHANCE: "12%", MANA_USAGE_REDUCTION: "-20%" } },
+            { stats: { HP: 500 } },
+            { stats: null },
+        ]);
+        expect(groups.drifs.OFFENSIVE[0]).toMatchObject({
+            values: ["12%", null, null],
+            bestIndexes: [0],
+            worstIndexes: [1],
+        });
+        expect(groups.drifs.UTILITY[0]).toMatchObject({
+            bestIndexes: [0],
+            worstIndexes: [1],
+        });
+        const incomplete = createStatComparisonGroups([
+            { stats: { CRITICAL_CHANCE: "12%" } },
+            { stats: {} },
+            {},
+        ]);
+        expect(incomplete.drifs.OFFENSIVE[0]).toMatchObject({ bestIndexes: [], worstIndexes: [] });
     });
 
     it("separates character, orb, and drif values into category groups", () => {
