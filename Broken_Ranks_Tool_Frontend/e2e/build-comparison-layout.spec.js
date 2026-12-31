@@ -1,11 +1,55 @@
 import { expect, test } from "@playwright/test";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog";
 
-test("drif comparison shows locations in a full-height panel with a sticky header", async ({
-    page,
-}) => {
+test("drif statistics fit in compact panels with a sticky header", async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
-    await page.route("**/api/initial-data", (route) => route.fulfill({ json: builderCatalog }));
+    const labels = [
+        "Mod trafienia dystansowego",
+        "Mod trafienia mentalnego",
+        "Mod trafienia wrecz",
+        "Obrazenia energia",
+        "Obrazenia ogien",
+        "Obrazenia zimno",
+        "Obrazenia magiczne",
+        "Obrazenia fizyczne",
+        "Podwojny atak",
+        "Podwojne losowanie trafienia",
+        "Szansa kryt",
+        "Przelamanie odpornosci uroki",
+        "Odpornosc cc",
+        "Odpornosc kryt",
+        "Redukcja obrazen kryt",
+        "Redukcja obrazen",
+        "Szansa redukcji obrazen",
+        "Obrona wrecz",
+        "Obrona mentalna",
+        "Obrona dystansowa",
+        "Szansa unik",
+        "Podwojne losowanie obrony",
+        "Redukcja obrazen biernych",
+        "Redukcja obrazen procentowych",
+    ];
+    const catalog = {
+        ...builderCatalog,
+        drifs: [
+            ...builderCatalog.drifs,
+            ...labels.map((_, index) => ({
+                id: 1000 + index,
+                name: `Drif ${index + 1}`,
+                bonusType: `TEST_DRIF_${index}`,
+                category: ["OFFENSIVE", "DEFENSIVE", "UTILITY"][Math.floor(index / 8)],
+                size: "SUBDRIF",
+            })),
+        ],
+        gameRules: {
+            ...builderCatalog.gameRules,
+            bonusTranslations: {
+                ...builderCatalog.gameRules.bonusTranslations,
+                ...Object.fromEntries(labels.map((label, index) => [`TEST_DRIF_${index}`, label])),
+            },
+        },
+    };
+    await page.route("**/api/initial-data", (route) => route.fulfill({ json: catalog }));
     await page.goto("/builder?ui=desktop");
     await page.getByRole("button", { name: /Zapisz lokalnie/ }).click();
     await expect(page.getByRole("status").filter({ hasText: "Zapisano lokalnie" })).toBeVisible();
@@ -18,6 +62,13 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
         first.payload.build.requestData.slots = {
             helmet: { itemId: 1, drifIds: [60], drifLevels: { 0: 1 } },
             armor: { itemId: 2, drifIds: [60], drifLevels: { 0: 1 } },
+            cape: {
+                itemId: 3,
+                drifIds: Array.from({ length: 24 }, (_, index) => 1000 + index),
+                drifLevels: Object.fromEntries(
+                    Array.from({ length: 24 }, (_, index) => [index, 21])
+                ),
+            },
         };
         first.stats = {};
         first.statSources = { drifCategories: {} };
@@ -32,8 +83,13 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
         second.id = "comparison-second";
         second.name = "Build 2";
         delete second.payload.build.requestData.slots.helmet;
+        delete second.payload.build.requestData.slots.cape;
         for (const key of Object.keys(second.stats)) second.stats[key] += 1;
-        library.builds.push(second);
+        const third = structuredClone(second);
+        third.id = "comparison-third";
+        third.name = "Build 3";
+        for (const key of Object.keys(third.stats)) third.stats[key] += 1;
+        library.builds.push(second, third);
         localStorage.setItem(key, JSON.stringify(library));
     });
     await page.goto("/builds?ui=desktop");
@@ -70,6 +126,37 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
     await expect(view.locator(".build-drif-common .build-drif-location-list li")).toHaveCount(2);
     await expect(view.locator(".build-drif-common").getByText(/^Zbroja/)).toHaveCount(2);
     await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
+    const table = view.locator(".build-comparison-table.is-compact");
+    await expect(table.locator(".build-comparison-label")).toHaveCount(25);
+    await expect
+        .poll(() =>
+            table.evaluate((element) => {
+                const viewport = element.closest(".build-comparison-drif-view");
+                return {
+                    fitsVertically:
+                        element.getBoundingClientRect().bottom <=
+                        viewport.getBoundingClientRect().bottom,
+                    fitsHorizontally: element.scrollWidth <= element.clientWidth + 1,
+                    multiplePanels:
+                        element.querySelectorAll(".build-comparison-compact-panel").length >= 2,
+                };
+            })
+        )
+        .toEqual({ fitsVertically: true, fitsHorizontally: true, multiplePanels: true });
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect
+        .poll(() =>
+            table.evaluate((element) => {
+                const viewport = element.closest(".build-comparison-drif-view");
+                return (
+                    element.getBoundingClientRect().bottom <=
+                        viewport.getBoundingClientRect().bottom &&
+                    element.scrollWidth <= element.clientWidth + 1
+                );
+            })
+        )
+        .toBe(true);
+    await page.setViewportSize({ width: 1600, height: 900 });
     const statRow = view.locator(".build-comparison-row").filter({
         has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
     });
@@ -77,7 +164,7 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
     await expect(statRow.getByText(/Band/)).toHaveCount(2);
     await expect(statRow).not.toContainText("podręcznika");
     await expect(statRow).toContainText("poz. 1");
-    const header = view.locator(".build-comparison-header");
+    const header = view.locator(".build-comparison-header").first();
     await expect(header).toBeAttached();
     await view.evaluate((element) => {
         const header = element.querySelector(".build-comparison-header");
@@ -96,6 +183,24 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
             })
         )
         .toBe(0);
+    await checks.nth(2).check();
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await view.evaluate((element) => {
+        element.scrollTop = 0;
+    });
+    await expect(table.locator(".build-comparison-label")).toHaveCount(25);
+    await expect
+        .poll(() =>
+            table.evaluate((element) => {
+                const viewport = element.closest(".build-comparison-drif-view");
+                return (
+                    element.getBoundingClientRect().bottom <=
+                        viewport.getBoundingClientRect().bottom &&
+                    element.scrollWidth <= element.clientWidth + 1
+                );
+            })
+        )
+        .toBe(true);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/builds?ui=mobile");
     await checks.nth(0).check();

@@ -610,16 +610,113 @@
     overflow-wrap: anywhere;
 }
 
-.build-comparison-drif-sources small {
-    display: inline;
-    margin: 0;
-    font-size: inherit;
-}
-
 .build-comparison-drif-view .build-comparison-row:not(.build-comparison-header) > * {
     padding-block: 0.35rem;
 }
 
 .build-comparison-drif-view .build-comparison-row > div {
     justify-content: flex-start;
+}
+
+/* Compact statistics use parallel tables when there is room, without a nested scrollbar. */
+.build-comparison-table.is-compact {
+    min-width: 0;
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+.build-comparison-compact-panels {
+    display: grid;
+    grid-template-columns: repeat(var(--stat-panels), minmax(0, 1fr));
+    align-items: start;
+    gap: 0.5rem;
+}
+
+.build-comparison-compact-panel {
+    min-width: 0;
+    border: 1px solid rgba(82, 61, 43, 0.58);
+}
+
+.build-comparison-table.is-compact .build-comparison-row {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.35fr) repeat(var(--comparison-columns), minmax(0, 1fr));
+}
+
+.build-comparison-table.is-compact .build-comparison-row > * {
+    padding: 0.23rem 0.35rem;
+}
+
+.build-comparison-table.is-compact .build-comparison-label {
+    font-size: 0.75rem;
+    line-height: 1.16;
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.build-comparison-table.is-compact .build-comparison-row strong {
+    font-size: 0.8rem;
+    line-height: 1.18;
+}
+
+.build-comparison-table.is-compact .build-comparison-header {
+    box-shadow: none;
+}
+
+.build-comparison-table.is-compact .build-comparison-header > * {
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header {
+    gap: 0.3rem;
+    padding: 0.25rem 0.4rem;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header > img {
+    width: 1rem;
+    height: 1rem;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header strong {
+    font-size: 0.7rem;
+    letter-spacing: 0.035em;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header em {
+    min-width: 1.2rem;
+    height: 1.2rem;
+    font-size: 0.68rem;
+}
+
+.build-comparison-table.is-compact .build-comparison-drif-sources {
+    overflow: hidden;
+    margin-top: 0.1rem;
+    font-size: 0.66rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.build-comparison-table.is-compact .build-comparison-drif-sources:focus {
+    overflow: visible;
+    white-space: normal;
+    outline: 1px solid var(--ui-text-dim);
+}
+
+.build-comparison-table.is-narrow .build-comparison-row {
+    grid-template-columns: repeat(var(--comparison-columns), minmax(0, 1fr));
+}
+
+.build-comparison-table.is-narrow .build-comparison-label {
+    grid-column: 1 / -1;
+    border-right: 0;
+}
+
+.build-comparison-table.is-narrow .build-comparison-header > span {
+    display: none;
+}
+
+.build-comparison-drif-view > .build-drif-result-heading {
+    margin-top: 0;
 }

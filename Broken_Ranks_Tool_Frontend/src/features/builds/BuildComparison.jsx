@@ -179,10 +179,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                 >
                     {activeSection === "drifs" && (
                         <>
-                            <DrifComposition
-                                analysis={drifAnalysis}
-                                comparisonStyle={comparisonStyle}
-                            />
                             <div className="build-drif-result-heading">
                                 <strong>{t("Różnica w statystykach")}</strong>
                             </div>
@@ -192,6 +188,11 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                                 onlyDifferences={onlyDifferences}
                                 comparisonStyle={comparisonStyle}
                                 drifBuilds={drifAnalysis.builds}
+                                compact
+                            />
+                            <DrifComposition
+                                analysis={drifAnalysis}
+                                comparisonStyle={comparisonStyle}
                             />
                         </>
                     )}
