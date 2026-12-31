@@ -64,7 +64,8 @@
         .build-comparison-stat-section > header strong,
         .build-drif-analysis-heading strong,
         .build-drif-result-heading strong,
-        .build-drif-profile-label strong
+        .build-drif-profile-label strong,
+        .build-drif-profile-title
     ) {
     color: var(--library-gold);
 }
@@ -74,8 +75,8 @@
         .saved-build-copy strong,
         .build-comparison-hero strong,
         .build-comparison-row strong,
-        .build-drif-profile-grid > strong,
-        .build-drif-profile-row > div > strong
+        .build-drif-profile-build-title strong,
+        .build-drif-profile-metrics > strong
     ) {
     color: var(--library-text);
 }
@@ -95,8 +96,9 @@
         .build-comparison-stat-section > header small,
         .build-drif-analysis-heading small,
         .build-drif-result-heading small,
-        .build-drif-profile-grid > strong small,
-        .build-drif-profile-row > div > span,
+        .build-drif-profile-build-title small,
+        .build-drif-profile-average,
+        .build-drif-profile-metric-labels,
         .build-drif-empty
     ) {
     color: var(--library-muted);
@@ -271,7 +273,7 @@
     background: rgba(3, 4, 5, 0.62);
 }
 
-.build-library-theme .build-drif-profile-row > div i.has-value {
+.build-library-theme .build-drif-profile-sizes > span.has-value {
     color: var(--library-gold);
     border-color: var(--library-line);
     background: var(--library-inset);

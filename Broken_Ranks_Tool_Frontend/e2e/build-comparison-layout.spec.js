@@ -129,6 +129,14 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await expect
         .poll(() => view.evaluate((element) => Math.round(element.getBoundingClientRect().bottom)))
         .toBe(900 - 16);
+    const profile = view.locator(".build-drif-profile");
+    await expect(profile.locator(".build-drif-profile-build-heading")).toHaveCount(2);
+    await expect(profile.locator(".build-drif-profile-metric-labels")).toHaveCount(2);
+    await expect(profile.locator(".build-drif-profile-cell")).toHaveCount(6);
+    await expect(profile.locator(".build-drif-profile-sizes > span")).toHaveCount(24);
+    await expect
+        .poll(() => profile.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+        .toBe(true);
     const commonTable = view.locator(".build-drif-common .build-drif-composition-table");
     const uniqueTable = view.locator(".build-drif-unique .build-drif-composition-table");
     const sharedMod = commonTable.locator('[data-modifier="CRITICAL_CHANCE"]');
@@ -178,6 +186,15 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await page.setViewportSize({ width: 1366, height: 768 });
     await expect
         .poll(() =>
+            profile
+                .locator(".build-drif-profile-cell")
+                .evaluateAll((cells) =>
+                    cells.every((cell) => cell.scrollWidth <= cell.clientWidth + 1)
+                )
+        )
+        .toBe(true);
+    await expect
+        .poll(() =>
             table.evaluate((element) => {
                 const viewport = element.closest(".build-comparison-drif-view");
                 return (
@@ -216,10 +233,28 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         )
         .toBe(0);
     await checks.nth(2).check();
+    await expect
+        .poll(() =>
+            profile
+                .locator(".build-drif-profile-cell")
+                .evaluateAll((cells) =>
+                    cells.every((cell) => cell.scrollWidth <= cell.clientWidth + 1)
+                )
+        )
+        .toBe(true);
     await expect(
         uniqueTable.locator(".build-drif-modifier-row").first().locator(":scope > div")
     ).toHaveCount(3);
     await page.setViewportSize({ width: 1366, height: 768 });
+    await expect
+        .poll(() =>
+            profile
+                .locator(".build-drif-profile-cell")
+                .evaluateAll((cells) =>
+                    cells.every((cell) => cell.scrollWidth <= cell.clientWidth + 1)
+                )
+        )
+        .toBe(true);
     await view.evaluate((element) => {
         element.scrollTop = 0;
     });
@@ -253,6 +288,9 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
             workspace.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
         )
         .toBe(812 - 80);
+    await expect
+        .poll(() => profile.evaluate((element) => element.scrollWidth <= element.clientWidth + 1))
+        .toBe(true);
     await expect
         .poll(() =>
             table
