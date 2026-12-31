@@ -76,3 +76,8 @@
 .build-record-tools summary {
     padding-block: 0.75rem;
 }
+
+.saved-build-card > .build-record-tools > summary {
+    min-height: 30px;
+    padding-block: 0.25rem;
+}

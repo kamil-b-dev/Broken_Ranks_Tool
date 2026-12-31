@@ -82,27 +82,29 @@ const SavedBuildList = ({
                         </span>
                         <div className="saved-build-copy">
                             <strong>{build.name}</strong>
-                            <small>
-                                {t("Poziom ")}
-                                {t(summary.level)} · {t(summary.equipped)}
-                                {t("/12 przedmiotów")}
-                            </small>
-                            <span>
-                                {t(summary.drifs)}
-                                {t(" drifów · ")}
-                                {t(summary.orbs)}
-                                {t(" orbów ·")}
-                                {t(" ")}
-                                {t(summary.hasStats ? "statystyki zapisane" : "bez statystyk")}
-                            </span>
-                            {!!build.tags?.length && (
-                                <span className="saved-build-tags">{build.tags.join(" · ")}</span>
-                            )}
+                            <div className="saved-build-meta">
+                                <small>
+                                    {t("Poziom ")}
+                                    {t(summary.level)} · {t(summary.equipped)}
+                                    {t("/12 przedmiotów")}
+                                </small>
+                                <span>
+                                    {t(summary.drifs)}
+                                    {t(" drifów · ")}
+                                    {t(summary.orbs)}
+                                    {t(" orbów ·")}
+                                    {t(" ")}
+                                    {t(summary.hasStats ? "statystyki zapisane" : "bez statystyk")}
+                                </span>
+                            </div>
                         </div>
                         <time dateTime={build.updatedAt || build.savedAt}>
                             {t(formatSavedAt(build.updatedAt || build.savedAt, locale))}
                         </time>
-                        <div className="saved-build-actions">
+                        <div
+                            className="saved-build-actions"
+                            data-confirming={pendingAction?.endsWith(`:${build.id}`) || undefined}
+                        >
                             <button
                                 type="button"
                                 className="is-primary"
@@ -115,8 +117,6 @@ const SavedBuildList = ({
                             <button type="button" onClick={() => onExport(build.id)}>
                                 {t("Eksportuj JSON")}
                             </button>
-                        </div>
-                        <div className="saved-build-actions saved-build-management">
                             <button
                                 type="button"
                                 onClick={() => runPendingAction("overwrite", build.id, onOverwrite)}

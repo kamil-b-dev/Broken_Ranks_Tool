@@ -102,18 +102,6 @@
         border-bottom: 0;
     }
 
-    .saved-build-card {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .saved-build-card time {
-        display: none;
-    }
-
-    .saved-build-actions {
-        grid-column: 1 / -1;
-    }
-
     .build-comparison-summary {
         grid-template-columns: 1fr;
     }
