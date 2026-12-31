@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
-import { readFile } from "node:fs/promises";
 
 let catalog;
 test.beforeAll(async ({ request }) => {
@@ -76,7 +75,7 @@ const openTools = async (page) => {
     return tools;
 };
 
-test("preserves saved versions and metadata, recalculates, exports PNG and shares read-only", async ({
+test("preserves saved versions and notes, recalculates and shares read-only", async ({
     page,
 }, testInfo) => {
     await page.goto("/builder?ui=desktop");
@@ -89,9 +88,7 @@ test("preserves saved versions and metadata, recalculates, exports PNG and share
     await page.getByRole("link", { name: /Buildy lokalne/ }).click();
     let tools = await openTools(page);
     await tools.getByRole("textbox", { name: "Notatka", exact: true }).fill("Plan pod exp");
-    await tools
-        .getByRole("textbox", { name: "Oznaczenia (oddziel przecinkiem)", exact: true })
-        .fill("exp, test");
+    await expect(tools.getByLabel("Oznaczenia (oddziel przecinkiem)")).toHaveCount(0);
     await tools.getByRole("button", { name: "Zapisz opis" }).click();
     await expect.poll(() => saved(page).then((entries) => entries[0].notes)).toBe("Plan pod exp");
     const changed = structuredClone(original);
@@ -122,15 +119,10 @@ test("preserves saved versions and metadata, recalculates, exports PNG and share
     await tools.getByRole("button", { name: "Przelicz statystyki", exact: true }).click();
     const statistics = (await (await calculated).json()).stats;
     await expect.poll(() => saved(page).then((entries) => entries[0].stats)).toEqual(statistics);
-    await tools.getByRole("button", { name: "Sprawdź braki do tego buildu" }).click();
-    await expect(tools.locator(".build-resource-list")).toContainText("Do zdobycia");
-    const download = page.waitForEvent("download");
-    await tools.getByRole("button", { name: "Pobierz PNG" }).click();
-    const image = await download;
-    await image.saveAs(testInfo.outputPath("build-card.png"));
-    expect((await readFile(await image.path())).subarray(0, 8)).toEqual(
-        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    await expect(tools.getByRole("button", { name: "Sprawdź braki do tego buildu" })).toHaveCount(
+        0
     );
+    await expect(tools.getByRole("button", { name: "Pobierz PNG" })).toHaveCount(0);
     await tools.getByRole("button", { name: "Udostępnij link" }).click();
     await expect(
         tools.getByRole("textbox", { name: "Link do podglądu", exact: true })

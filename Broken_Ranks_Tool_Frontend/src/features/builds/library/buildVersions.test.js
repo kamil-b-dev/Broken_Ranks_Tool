@@ -60,6 +60,12 @@ describe("persistent build versions", () => {
         expect(
             updateBuildMetadata(record, { notes: "Opis", tags: ["exp", "exp", "pvp"] })
         ).toMatchObject({ notes: "Opis", tags: ["exp", "pvp"] });
+        expect(
+            updateBuildMetadata({ ...record, tags: ["pvp"] }, { notes: "Nowy opis" })
+        ).toMatchObject({
+            notes: "Nowy opis",
+            tags: ["pvp"],
+        });
         expect(() => updateBuildMetadata(record, { notes: "a".repeat(2001), tags: [] })).toThrow();
     });
 });
