@@ -2,7 +2,6 @@ import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import { formatComparisonValue } from "./comparisonValues";
-import DrifLocationList from "./DrifLocationList";
 
 const StatRows = ({ builds, rows, category, drifBuilds }) => {
     const { t, locale } = useTranslation();
@@ -19,12 +18,28 @@ const StatRows = ({ builds, rows, category, drifBuilds }) => {
                     <strong>{formatComparisonValue(value, locale)}</strong>
                     {drifBuilds?.[index]?.locationsByBonus.get(row.key)?.length ? (
                         <div className="build-comparison-drif-sources">
-                            {drifBuilds[index].locationsByBonus.get(row.key).map((entry) => (
-                                <div key={entry.id}>
-                                    <small>{entry.name}:</small>{" "}
-                                    <DrifLocationList locations={entry.locations} compact />
-                                </div>
-                            ))}
+                            {drifBuilds[index].locationsByBonus.get(row.key).map((entry) => {
+                                const levels = [
+                                    ...new Set(
+                                        entry.locations
+                                            .map((location) => location.level)
+                                            .filter((level) => level != null)
+                                    ),
+                                ].sort((a, b) => a - b);
+                                return (
+                                    <div key={entry.id}>
+                                        <small>
+                                            {entry.name}
+                                            {entry.locations.length > 1
+                                                ? ` ×${entry.locations.length}`
+                                                : ""}
+                                            {levels.length
+                                                ? ` · ${t("poz.")} ${levels.join(", ")}`
+                                                : ""}
+                                        </small>
+                                    </div>
+                                );
+                            })}
                         </div>
                     ) : null}
                 </div>

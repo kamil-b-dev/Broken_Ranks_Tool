@@ -74,8 +74,9 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
         has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
     });
     await expect(statRow.locator(".build-comparison-drif-sources")).toHaveCount(2);
-    await expect(statRow.locator(".build-drif-location-list.is-compact")).toHaveCount(2);
-    await expect(statRow.getByText(/^Zbroja/)).toHaveCount(2);
+    await expect(statRow.getByText(/Band/)).toHaveCount(2);
+    await expect(statRow).not.toContainText("podręcznika");
+    await expect(statRow).toContainText("poz. 1");
     const header = view.locator(".build-comparison-header");
     await expect(header).toBeAttached();
     await view.evaluate((element) => {

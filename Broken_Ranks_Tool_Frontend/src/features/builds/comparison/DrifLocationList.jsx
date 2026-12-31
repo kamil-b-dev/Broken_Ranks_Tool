@@ -3,10 +3,10 @@ import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 
 const slotLabels = new Map(SLOTS.map((slot) => [slot.key, slot.label]));
 
-const DrifLocationList = ({ locations, compact = false }) => {
+const DrifLocationList = ({ locations }) => {
     const { t } = useTranslation();
     return (
-        <ul className={`build-drif-location-list${compact ? " is-compact" : ""}`}>
+        <ul className="build-drif-location-list">
             {locations.map((location) => {
                 const slot = t(slotLabels.get(location.slotKey) || location.slotKey);
                 const item =
@@ -18,7 +18,7 @@ const DrifLocationList = ({ locations, compact = false }) => {
                         {location.level != null && (
                             <span>
                                 {" "}
-                                · {t(compact ? "poz." : "Poziom")} {location.level}
+                                · {t("Poziom")} {location.level}
                             </span>
                         )}
                     </li>

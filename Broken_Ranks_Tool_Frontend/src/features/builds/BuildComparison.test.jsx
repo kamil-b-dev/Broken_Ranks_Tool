@@ -146,7 +146,8 @@ describe("BuildComparison", () => {
         const statRow = screen
             .getByText("Szansa na krytyk", { selector: ".build-comparison-label" })
             .closest(".build-comparison-row");
-        expect(within(statRow).getByText("Hełm ognia")).toBeInTheDocument();
-        expect(within(statRow).getByText("Hełm mroku")).toBeInTheDocument();
+        expect(within(statRow).getAllByText(/Ling/)).toHaveLength(2);
+        expect(within(statRow).getAllByText(/poz\. 21/)).toHaveLength(2);
+        expect(within(statRow).queryByText(/Hełm/)).not.toBeInTheDocument();
     });
 });
