@@ -1,7 +1,6 @@
 import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
-    ADVISOR_TIME_BUDGET_MS,
     advisorModifiers,
     selectedAdvisorGoal,
     DEFAULT_ADVISOR_CHANGES,
@@ -320,10 +319,6 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                                 )}
                             </select>
                         </label>
-                        <div className="advisor-search-field">
-                            <span>{t("Budżet czasu analizy")}</span>
-                            <strong>{ADVISOR_TIME_BUDGET_MS / 1000} s</strong>
-                        </div>
                     </section>
                 </>
             )}

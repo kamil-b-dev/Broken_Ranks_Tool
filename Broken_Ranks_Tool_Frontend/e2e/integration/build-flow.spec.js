@@ -181,7 +181,7 @@ test("cancels a running advisor without requiring a plan before cancellation", a
     await page.getByLabel("Główny cel").selectOption("HIT_CHANCE_MENTAL");
     await page.getByLabel("Strategia planu").selectOption("BEST_RESULT");
     await page.getByLabel("Maksymalna ilość działań").selectOption("10");
-    await expect(page.getByText("4 s", { exact: true })).toBeVisible();
+    await expect(page.getByText("Budżet czasu analizy")).toHaveCount(0);
     await page.getByLabel("Zakupy drifów", { exact: true }).check();
     await page.getByLabel("Zakupy przedmiotów", { exact: true }).check();
     await page.getByLabel("Ulepszanie drifów", { exact: true }).check();

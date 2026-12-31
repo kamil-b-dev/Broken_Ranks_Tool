@@ -140,8 +140,7 @@ describe("AdvisorGoalsPanel", () => {
             advisorSearch: expect.objectContaining({ maxActions: 10 }),
         });
 
-        expect(screen.getByText("4 s")).toBeVisible();
-        expect(screen.queryByLabelText("Budżet czasu analizy")).not.toBeInTheDocument();
+        expect(screen.queryByText("Budżet czasu analizy")).not.toBeInTheDocument();
     });
 
     it("updates protected modifiers and every allowed change independently", async () => {

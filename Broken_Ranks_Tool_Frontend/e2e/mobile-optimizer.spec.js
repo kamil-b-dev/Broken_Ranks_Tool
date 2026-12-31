@@ -163,7 +163,7 @@ test("advisor preserves settings, cancels from another section and rejects a sta
     await section(page, "Dozwolone zmiany").tap();
     await page.getByLabel("Ulepszanie drifów").check();
     await page.getByLabel("Maksymalna ilość działań").selectOption("10");
-    await expect(page.getByText("4 s", { exact: true })).toBeVisible();
+    await expect(page.getByText("Budżet czasu analizy")).toHaveCount(0);
     await page.getByRole("button", { name: "Analizuj build" }).tap();
     await expect.poll(() => request?.advisor?.maxActions).toBe(10);
     expect(request.advisor).toMatchObject({
