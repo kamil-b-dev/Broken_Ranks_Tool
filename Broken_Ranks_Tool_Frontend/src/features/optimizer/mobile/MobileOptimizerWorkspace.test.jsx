@@ -243,7 +243,9 @@ describe("mobile optimizer integration", () => {
         fireEvent.click(within(helmet).getByRole("button", { name: "Zablokuj cały slot" }));
         section("Porady");
         expect(screen.getByText(/Wyszukiwanie zostało anulowane/)).toBeInTheDocument();
-        expect(screen.getByLabelText("Plan zmian")).toHaveTextContent("Przenieś SUBDRIF Band 6");
+        expect(screen.getByLabelText("Plan zmian")).toHaveTextContent(
+            "Przenieś SUBDRIF Szansa na krytyk 6"
+        );
         click("Zastosuj wybrany wariant");
         expect(screen.getByRole("alert")).toHaveTextContent("Build zmienił się od analizy");
         section("Build i blokady");

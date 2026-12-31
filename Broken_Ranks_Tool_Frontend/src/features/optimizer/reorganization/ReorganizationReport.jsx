@@ -28,7 +28,8 @@ export default function ReorganizationReport({
     task,
 }) {
     const { t } = useTranslation();
-    const { getName, getCategory } = useOptimizerLabelContext();
+    const { getName, getCategory, getDrifName } = useOptimizerLabelContext();
+    const drifName = (name) => getDrifName({ name }, name) || name;
     if (!report) return null;
     const location = (value) => {
         if (!value) return t("Plecak");
@@ -111,7 +112,7 @@ export default function ReorganizationReport({
                                             )}
                                         >
                                             {t("{0} ({1}, {2} lvl)", [
-                                                t(operation.name),
+                                                t(drifName(operation.name)),
                                                 t(operation.size),
                                                 operation.level,
                                             ])}
@@ -124,11 +125,11 @@ export default function ReorganizationReport({
                                             fromCategory={getCategory?.(operation.name)}
                                             toCategory={getCategory?.(operation.targetName)}
                                             from={t("{0} {1} lvl", [
-                                                t(operation.name),
+                                                t(drifName(operation.name)),
                                                 operation.level,
                                             ])}
                                             to={t("{0} {1} lvl", [
-                                                t(operation.targetName),
+                                                t(drifName(operation.targetName)),
                                                 operation.targetLevel,
                                             ])}
                                         />
@@ -153,7 +154,7 @@ export default function ReorganizationReport({
                     {report.moves.map((move, index) => (
                         <li key={index}>
                             <strong {...modifierCategoryAttrs(getCategory?.(move.name))}>
-                                {t(move.name)}
+                                {t(drifName(move.name))}
                             </strong>
                             <Route from={t(move.from)} to={t(move.to)} />
                         </li>
@@ -174,11 +175,11 @@ export default function ReorganizationReport({
                                 )}
                             </strong>{" "}
                             <span {...modifierCategoryAttrs(getCategory?.(upgrade.name))}>
-                                {t(upgrade.name)}
+                                {t(drifName(upgrade.name))}
                             </span>{" "}
                             {upgrade.before} →{" "}
                             <span {...modifierCategoryAttrs(getCategory?.(upgrade.targetName))}>
-                                {t(upgrade.targetName)}
+                                {t(drifName(upgrade.targetName))}
                             </span>{" "}
                             {upgrade.after} lvl · {t(upgrade.destination)}
                         </p>

@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useOptimizerLabelContext } from "../optimizerLabelContext";
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 
 export default function ReorganizationReservationFields({
@@ -9,6 +10,7 @@ export default function ReorganizationReservationFields({
     update,
 }) {
     const { t } = useTranslation();
+    const { getDrifName } = useOptimizerLabelContext();
     return (
         <div className="reorganization-stone reorganization-reservation">
             <label>
@@ -94,7 +96,7 @@ export default function ReorganizationReservationFields({
                             {space.stones.map((stone) => (
                                 <li key={stone.key}>
                                     <span {...stoneModifierAttrs(stone.drif)}>
-                                        {t(stone.drif.name)}
+                                        {t(getDrifName(stone.drif, stone.drif.name))}
                                     </span>{" "}
                                     · {t(stone.drif.size)} · {stone.level} lvl
                                     {!stone.movable && <> · {t("zablokowany")}</>}

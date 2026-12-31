@@ -3,7 +3,15 @@ import { getDrifMaxLevel, getOrbMaxLevel } from "../../shared/domain/equipment/e
 import { calculateItemCapacity, getEffectiveDrifMultiplier } from "./gear-slot/gearSlotDomain";
 
 /** Maximizes existing stones, reserving minimum power for later drif positions. */
-export const maximizeStoneLevels = ({ slots, items, orbs, drifs, gameRules, kind }) => {
+export const maximizeStoneLevels = ({
+    slots,
+    items,
+    orbs,
+    drifs,
+    gameRules,
+    kind,
+    getDrifName,
+}) => {
     const updates = {};
     const warnings = [];
     for (const [key, slot] of Object.entries(slots || {})) {
@@ -43,7 +51,7 @@ export const maximizeStoneLevels = ({ slots, items, orbs, drifs, gameRules, kind
             levels[index] = level;
             if (level < maximum)
                 limited.push(
-                    `${drif.name || drif.description || gameRules.bonusTranslations?.[drif.bonusType] || drif.bonusType} (${level}/${maximum})`
+                    `${getDrifName?.(drif) || drif.name || drif.description || gameRules.bonusTranslations?.[drif.bonusType] || drif.bonusType} (${level}/${maximum})`
                 );
         }
         if (!builtIn && remaining < 0) {

@@ -356,9 +356,27 @@ test("desktop locks start expanded in two full-width tables and retain their sta
         expect(
             await region.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
         ).toBe(true);
-        await expect(region.getByText("Band", { exact: true }).first()).toBeVisible();
-        await expect(region.getByText("Grod", { exact: true }).first()).toBeVisible();
-        await expect(region.getByText("Elen", { exact: true }).first()).toBeVisible();
+        await expect(
+            region
+                .getByText(catalog.gameRules.bonusTranslations.CRITICAL_CHANCE || "Band", {
+                    exact: true,
+                })
+                .first()
+        ).toBeVisible();
+        await expect(
+            region
+                .getByText(catalog.gameRules.bonusTranslations.DEFENSE_MELEE || "Grod", {
+                    exact: true,
+                })
+                .first()
+        ).toBeVisible();
+        await expect(
+            region
+                .getByText(catalog.gameRules.bonusTranslations.MANA_REGEN || "Elen", {
+                    exact: true,
+                })
+                .first()
+        ).toBeVisible();
     }
 
     await page.getByTitle("Zablokuj drif").first().click();

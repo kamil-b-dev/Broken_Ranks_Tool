@@ -57,6 +57,7 @@ export const buildStatColumns = ({
     locale = "pl",
     requestData,
     catalog,
+    drifName,
 }) => {
     const sortByDisplayName = (left, right) =>
         left.displayName.localeCompare(right.displayName, locale);
@@ -83,6 +84,10 @@ export const buildStatColumns = ({
     });
     const toDrifStat = (entry) => {
         const stat = { ...toStat(entry), modifierCategory: resolveDrifCategory(entry[0]) };
+        if (drifName)
+            stat.displayName = translateLabel(
+                drifName(stat.key, gameRules.bonusTranslations?.[stat.key] || stat.key)
+            );
         const cap = gameRules.drifMaxCaps?.[stat.key];
         if (cap != null && Number.isFinite(Number(cap))) {
             stat.cap = Number(cap);

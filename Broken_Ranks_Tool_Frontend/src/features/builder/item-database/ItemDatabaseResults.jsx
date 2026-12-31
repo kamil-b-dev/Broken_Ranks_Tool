@@ -1,14 +1,24 @@
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { memo, useMemo } from "react";
 
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import { getEquipmentIconClass, getRarityColor, getVariantLabel } from "./itemDatabasePresentation";
 
-const detailsProps = (item, type, onHover, onLeave, tooltipId, activeDetailsKey, t) => ({
+const detailsProps = (
+    item,
+    type,
+    onHover,
+    onLeave,
+    tooltipId,
+    activeDetailsKey,
+    t,
+    displayName
+) => ({
     type: "button",
     "aria-label": t("Szczegóły: {0} {1}", [
-        item.name || t(item.description || item.bonusType),
+        displayName || item.name || t(item.description || item.bonusType),
         t(item.size || item.tier || ""),
     ]).trim(),
     "aria-describedby": activeDetailsKey === `${type}:${item.id}` ? tooltipId : undefined,
@@ -75,6 +85,11 @@ const VariantRow = memo(
     }) => {
         const { t } = useTranslation();
         const baseItem = variants[0];
+        const names = useModifierNames();
+        const displayName = (item) =>
+            type === "drifs" && names
+                ? names.getDrifName(item, bonusTranslations[item.bonusType])
+                : undefined;
         return (
             <li className="database-result-row database-variant-row p-1.5 flex justify-between items-center gap-2 hover:bg-stone-900/50 transition-colors border-b border-stone-800/50 optimizer-info-divider">
                 <CategoryIcon
@@ -96,26 +111,42 @@ const VariantRow = memo(
                         onLeave,
                         tooltipId,
                         activeDetailsKey,
-                        t
+                        t,
+                        displayName(baseItem)
                     )}
                     className="truncate flex-1 cursor-help flex items-center gap-1.5"
                     onMouseMove={(event) => onHover(event, baseItem, type)}
                     onMouseLeave={onLeave}
                 >
-                    {baseItem.name && (
+                    {type === "drifs" && names ? (
                         <span
                             {...stoneModifierAttrs(baseItem, type)}
                             className="font-serif font-bold"
                         >
-                            {baseItem.name}
+                            {t(names.getDrifName(baseItem, bonusTranslations[baseItem.bonusType]))}
                         </span>
+                    ) : (
+                        <>
+                            {baseItem.name && (
+                                <span
+                                    {...stoneModifierAttrs(baseItem, type)}
+                                    className="font-serif font-bold"
+                                >
+                                    {baseItem.name}
+                                </span>
+                            )}
+                            <span
+                                className="text-stone-400 font-serif text-xs"
+                                {...stoneModifierAttrs(baseItem, type)}
+                            >
+                                {t(
+                                    bonusTranslations[baseItem.bonusType] ||
+                                        baseItem.bonusType ||
+                                        ""
+                                )}
+                            </span>
+                        </>
                     )}
-                    <span
-                        className="text-stone-400 font-serif text-xs"
-                        {...stoneModifierAttrs(baseItem, type)}
-                    >
-                        {t(bonusTranslations[baseItem.bonusType] || baseItem.bonusType || "")}
-                    </span>
                 </button>
                 <div className="flex gap-1 shrink-0">
                     {variants.map((variant) => (
@@ -128,7 +159,8 @@ const VariantRow = memo(
                                 onLeave,
                                 tooltipId,
                                 activeDetailsKey,
-                                t
+                                t,
+                                displayName(variant)
                             )}
                             draggable
                             onDragStart={(event) => onDragStart(event, variant, type)}

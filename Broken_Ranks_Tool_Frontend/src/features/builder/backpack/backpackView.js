@@ -17,9 +17,12 @@ export const BACKPACK_FILTERS = [
     ["ORB", "Orby"],
 ];
 
-export const backpackEntryLabel = (entry, data) => {
+export const backpackEntryLabel = (entry, data, names) => {
     const template = backpackTemplate(entry, data);
-    const name = template?.name || "Nieznany obiekt";
+    const name =
+        (entry.kind === "DRIF" && names?.getDrifName(template)) ||
+        template?.name ||
+        "Nieznany obiekt";
     return entry.kind === "ITEM"
         ? `${name} · ${entry.equipment.itemStars} ★ · orby: ${entry.equipment.orbIds.filter(Boolean).length} · drify: ${entry.equipment.drifIds.filter(Boolean).length}`
         : `${name} · ${template?.size || "kamień"} · poz. ${entry.level}`;
@@ -69,9 +72,11 @@ export const backpackSortOptions = (filter, data) => {
     return options;
 };
 
-const sortValue = (entry, template, key, gameRules) => {
+const sortValue = (entry, template, key, gameRules, names) => {
     if (key === "kind") return orderOf(kinds, entry.kind);
     if (!template) return null;
+    if (key === "name" && entry.kind === "DRIF" && names)
+        return names.getDrifName(template, template.name);
     if (key === "name")
         return (
             template.name ||
@@ -110,13 +115,21 @@ const sortValue = (entry, template, key, gameRules) => {
 };
 
 /** A sorted view never changes the persisted occurrence order. Missing attributes stay last. */
-export const visibleBackpackEntries = (entries, data, gameRules, filter, sort, direction) => {
+export const visibleBackpackEntries = (
+    entries,
+    data,
+    gameRules,
+    filter,
+    sort,
+    direction,
+    names
+) => {
     const visible = entries.filter((entry) => filter === "ALL" || entry.kind === filter);
     if (sort === "manual") return visible;
     const values = new Map(
         visible.map((entry) => [
             entry.id,
-            sortValue(entry, backpackTemplate(entry, data), sort, gameRules),
+            sortValue(entry, backpackTemplate(entry, data), sort, gameRules, names),
         ])
     );
     return visible.sort((left, right) => {

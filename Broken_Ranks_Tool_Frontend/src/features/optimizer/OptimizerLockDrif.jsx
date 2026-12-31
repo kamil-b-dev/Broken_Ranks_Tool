@@ -1,6 +1,7 @@
 import { stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 import OptimizerLockButton from "./OptimizerLockButton";
+import { useOptimizerLabelContext } from "./optimizerLabelContext";
 
 /** A single socket, preserving its original index for lock changes. */
 const OptimizerLockDrif = ({
@@ -14,7 +15,9 @@ const OptimizerLockDrif = ({
     t,
     splitLabel = false,
 }) => {
-    const label = drif ? drif.name + " (" + drif.size + ")" : t("Pusty drif");
+    const { getDrifName } = useOptimizerLabelContext();
+    const name = drif ? getDrifName(drif, drif.name) : "";
+    const label = drif ? name + " (" + drif.size + ")" : t("Pusty drif");
     const inherited = slotLocked && !locked;
     const action = t(
         slotLocked
@@ -44,7 +47,7 @@ const OptimizerLockDrif = ({
                 <span {...stoneModifierAttrs(drif)} title={label}>
                     {splitLabel && drif ? (
                         <>
-                            <b>{drif.name}</b>
+                            <b>{name}</b>
                             <small>{drif.size}</small>
                         </>
                     ) : (
@@ -61,7 +64,7 @@ const OptimizerLockDrif = ({
                     title={action}
                     ariaLabel={
                         slotLabel
-                            ? action + ": " + drif.name + ", " + slotLabel + ", " + (index + 1)
+                            ? action + ": " + name + ", " + slotLabel + ", " + (index + 1)
                             : undefined
                     }
                     onClick={() => onToggle(slotKey, index)}

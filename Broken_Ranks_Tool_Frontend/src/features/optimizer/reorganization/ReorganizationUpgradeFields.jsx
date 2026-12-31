@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useOptimizerLabelContext } from "../optimizerLabelContext";
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { upgradeSelection, LEVEL_LIMITS } from "./reorganizationConfiguration";
 
@@ -11,6 +12,7 @@ export default function ReorganizationUpgradeFields({
     updateRow,
 }) {
     const { t } = useTranslation();
+    const { getDrifName } = useOptimizerLabelContext();
     return (
         <div className="reorganization-upgrades">
             {rows.map((row, index) => {
@@ -74,7 +76,7 @@ export default function ReorganizationUpgradeFields({
                                             {...stoneModifierAttrs(stone.drif)}
                                         >
                                             {t(
-                                                `${stone.drif.name} · ${stone.level} lvl · ${stone.slotLabel}, gniazdo ${stone.index + 1}`
+                                                `${getDrifName(stone.drif, stone.drif.name)} · ${stone.level} lvl · ${stone.slotLabel}, gniazdo ${stone.index + 1}`
                                             )}
                                         </option>
                                     ))}
@@ -102,7 +104,7 @@ export default function ReorganizationUpgradeFields({
                                             value={drif.id}
                                             {...stoneModifierAttrs(drif)}
                                         >
-                                            {t(drif.name)} ({drif.size})
+                                            {t(getDrifName(drif, drif.name))} ({drif.size})
                                         </option>
                                     ))}
                                 </select>

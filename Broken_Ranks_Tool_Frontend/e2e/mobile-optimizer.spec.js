@@ -175,7 +175,9 @@ test("advisor preserves settings, cancels from another section and rejects a sta
     await page.getByRole("button", { name: "Zatrzymaj i pokaż znalezione plany" }).tap();
     await expect.poll(() => cancellation).toBe(request.advisor.cancellationToken);
     await section(page, "Porady").tap();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    await expect(page.getByLabel("Plan zmian")).toContainText(
+        "Przenieś SUBDRIF Szansa na krytyk 6"
+    );
     await page.getByText("Szczegóły obliczeń", { exact: true }).tap();
     await expect(page.locator(".optimizer-status-details")).toContainText(
         "Wyszukiwanie zostało anulowane."

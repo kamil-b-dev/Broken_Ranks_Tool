@@ -141,7 +141,9 @@ for (const language of ["pl", "en"]) {
                         exact: true,
                     });
                     await expect(report).toBeVisible();
-                    await expect(report.getByRole("list").first()).toContainText("Band");
+                    await expect(report.getByRole("list").first()).toContainText(
+                        t("Szansa na krytyk")
+                    );
                     await expect(page.locator(".optimizer-status-warnings")).toHaveText(
                         t("Statystyki nie uwzględniają synergetyków.")
                     );

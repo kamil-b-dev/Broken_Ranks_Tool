@@ -287,7 +287,7 @@ test("advisor goals and protection values fit without overlapping recommendation
     }
     await page.getByRole("button", { name: /^Analizuj build$/i }).click();
     const plan = page.getByLabel("Plan zmian");
-    await expect(plan).toContainText("Przenieś SUBDRIF Band 6");
+    await expect(plan).toContainText("Przenieś SUBDRIF Szansa na krytyk 6");
     const result = page.locator(".optimizer-flow-result");
     expect(
         await result.evaluate((node) => {

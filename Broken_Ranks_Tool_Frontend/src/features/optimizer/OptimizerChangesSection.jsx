@@ -20,7 +20,7 @@ const OptimizerChangesSection = ({
     const { t } = useTranslation();
     const [fullComparison, setFullComparison] = useState(false);
 
-    const { getName, formatText, getCategory } = useOptimizerLabelContext();
+    const { getName, formatText, formatDrifLabel, getCategory } = useOptimizerLabelContext();
     const displayedStatChanges = advisory
         ? (variant?.statChanges || []).filter(
               (change) =>
@@ -134,7 +134,9 @@ const OptimizerChangesSection = ({
                                                 >
                                                     {t(
                                                         formatPlacement(
-                                                            formatText(change.fromModifier),
+                                                            formatDrifLabel(
+                                                                formatText(change.fromModifier)
+                                                            ),
                                                             change.fromLevel,
                                                             t
                                                         )
@@ -148,7 +150,9 @@ const OptimizerChangesSection = ({
                                                 >
                                                     {t(
                                                         formatPlacement(
-                                                            formatText(change.toModifier),
+                                                            formatDrifLabel(
+                                                                formatText(change.toModifier)
+                                                            ),
                                                             change.toLevel,
                                                             t
                                                         )

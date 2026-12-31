@@ -1,5 +1,6 @@
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useCallback, useMemo, useState } from "react";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 import { getDrifMaxLevel, getOrbMaxLevel } from "../../../shared/domain/equipment/equipmentRules";
@@ -54,6 +55,7 @@ function ItemPicker({ data, onSelect }) {
 
 function StoneEditor({ kind, entry, data, onCreate, onUpdate }) {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const stones = kind === "ORB" ? data.orbs : data.drifs;
     const groups = useMemo(() => groupGearOptionsByType(stones), [stones]);
@@ -102,7 +104,11 @@ function StoneEditor({ kind, entry, data, onCreate, onUpdate }) {
                                 value={name}
                                 {...stoneModifierAttrs(groups[name]?.[0], kind)}
                             >
-                                {t(name)}
+                                {t(
+                                    kind === "DRIF" && names
+                                        ? names.getDrifName(groups[name]?.[0], name)
+                                        : name
+                                )}
                             </option>
                         ))}
                 </select>

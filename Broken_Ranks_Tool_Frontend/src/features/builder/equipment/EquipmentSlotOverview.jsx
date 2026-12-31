@@ -1,6 +1,7 @@
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useDraggedResource, setDraggedResource } from "../useDraggedResource";
 import { useState } from "react";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
@@ -59,6 +60,7 @@ const EquipmentSlotOverview = ({
     draggable,
 }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const draggedResource = useDraggedResource();
     const eligible =
@@ -191,6 +193,9 @@ const EquipmentSlotOverview = ({
                                 aria-label={t("Umieszczone drify")}
                             >
                                 {configuredDrifs.map((drif, index) => {
+                                    const displayName =
+                                        names?.getDrifName(drif, drif.displayName) ||
+                                        drif.displayName;
                                     const size = DRIF_SIZE_LABELS[drif.size?.toUpperCase()] || "D";
                                     const level = drif.level ? ` · poz. ${drif.level}` : "";
                                     return (
@@ -200,7 +205,7 @@ const EquipmentSlotOverview = ({
                                             data-stone-zone={`drif-${drif.position}`}
                                             data-category={drif.category?.toLowerCase()}
                                             title={t("{0} · {1}{2}", [
-                                                t(drif.displayName),
+                                                t(displayName),
                                                 t(drif.size || "drif"),
                                                 t(level),
                                             ])}
@@ -212,7 +217,7 @@ const EquipmentSlotOverview = ({
                                             />
                                             <i aria-hidden="true">{t(size)}</i>
                                             <span {...stoneModifierAttrs(drif)}>
-                                                {t(drif.displayName)}
+                                                {t(displayName)}
                                             </span>
                                             {drif.level ? <small>{t(drif.level)}</small> : null}
                                         </span>

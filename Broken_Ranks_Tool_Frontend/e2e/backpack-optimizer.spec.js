@@ -110,7 +110,7 @@ for (const layout of ["desktop", "mobile"]) {
             .click();
         await page
             .getByRole("checkbox", {
-                name: "Drif do optymalizacji: Band, SUBDRIF, poziom 3",
+                name: "Drif do optymalizacji: Szansa na krytyk, SUBDRIF, poziom 3",
                 exact: true,
             })
             .first()

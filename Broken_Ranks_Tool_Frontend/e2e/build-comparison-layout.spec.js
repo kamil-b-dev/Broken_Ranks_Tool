@@ -220,7 +220,7 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
     });
     await expect(statRow.locator(".build-comparison-drif-sources")).toHaveCount(2);
-    await expect(statRow.getByText(/Band/)).toHaveCount(2);
+    await expect(statRow.getByText(/Band/)).toHaveCount(0);
     await expect(statRow).not.toContainText("podręcznika");
     await expect(statRow).toContainText("poz. 1");
     const header = table.locator(".build-comparison-header").first();
@@ -289,6 +289,8 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     const nameSetting = page.getByRole("combobox", { name: "Nazwy modów" });
     await nameSetting.selectOption("DRIFS");
     await expect(commonTable.getByText("Band", { exact: true })).toBeVisible();
+    await expect(table.getByText("Band", { exact: true })).toBeVisible();
+    await expect(table.getByText("Szansa na krytyk", { exact: true })).toHaveCount(0);
     await expect(commonTable.getByText("Szansa na krytyk", { exact: true })).toHaveCount(0);
     await expect(uniqueTable.getByText("Drif 1", { exact: true })).toBeVisible();
     await expect(uniqueTable.getByText("Mod trafienia dystansowego", { exact: true })).toHaveCount(

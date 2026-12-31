@@ -1,5 +1,6 @@
 import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { doubleIncrement } from "./itemDatabasePresentation";
 import "../../../shared/styles/tooltips.css";
 
@@ -98,6 +99,7 @@ const OrbDetails = ({ item }) => {
 
 const ItemDatabaseTooltip = ({ tooltip, bonusTranslations, drifBasePowers, id, elementRef }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     if (!tooltip.show || !tooltip.item) return null;
     const { item, type } = tooltip;
@@ -116,6 +118,10 @@ const ItemDatabaseTooltip = ({ tooltip, bonusTranslations, drifBasePowers, id, e
                 >
                     {type === "items" ? (
                         item.name
+                    ) : type === "drifs" && names ? (
+                        <span {...stoneModifierAttrs(item, type)}>
+                            {t(names.getDrifName(item, bonusTranslations[item.bonusType]))}
+                        </span>
                     ) : (
                         <div className="flex flex-col">
                             {item.name && (

@@ -174,13 +174,17 @@ describe("BuildComparison", () => {
         const statRow = screen
             .getByText("Szansa na krytyk", { selector: ".build-comparison-label" })
             .closest(".build-comparison-row");
-        expect(within(statRow).getAllByText(/Ling/)).toHaveLength(2);
+        expect(within(statRow).queryByText(/Ling/)).not.toBeInTheDocument();
         expect(within(statRow).getAllByText(/poz\. 21/)).toHaveLength(2);
         expect(within(statRow).queryByText(/Hełm/)).not.toBeInTheDocument();
 
         const nameSetting = screen.getByRole("combobox", { name: "Nazwy modów" });
         await user.selectOptions(nameSetting, "DRIFS");
         expect(common.getByText("Ling")).toBeInTheDocument();
+        const namedStatRow = screen
+            .getByText("Ling", { selector: ".build-comparison-label" })
+            .closest(".build-comparison-row");
+        expect(within(namedStatRow).queryByText("Szansa na krytyk")).not.toBeInTheDocument();
         expect(common.queryByText("Szansa na krytyk")).not.toBeInTheDocument();
         expect(unique.getByText("Teld")).toBeInTheDocument();
         expect(unique.getByText("Alom")).toBeInTheDocument();

@@ -134,7 +134,9 @@ test("analyzes the current build once, displays a plan and applies it explicitly
                     plans: [
                         {
                             kind: "MOVES",
-                            actions: ["Przenieś SUBDRIF Band 6 z hełmu do butów, gniazdo 1"],
+                            actions: [
+                                "Przenieś SUBDRIF Szansa na krytyk 6 z hełmu do butów, gniazdo 1",
+                            ],
                             upgrades: 0,
                             drifCounts: { CRITICAL_CHANCE: 1 },
                         },
@@ -169,7 +171,9 @@ test("analyzes the current build once, displays a plan and applies it explicitly
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     await expect(page.getByRole("option", { name: /Obrażenia magiczne.*0%/ })).toBeAttached();
     await page.getByRole("button", { name: /Analizuj build/i }).click();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    await expect(page.getByLabel("Plan zmian")).toContainText(
+        "Przenieś SUBDRIF Szansa na krytyk 6"
+    );
     expect(requests).toHaveLength(1);
     expect(requests[0].originalSlots.helmet.drifIds.filter(Boolean).map(Number)).toEqual([10]);
     expect(requests[0].advisor).toMatchObject({

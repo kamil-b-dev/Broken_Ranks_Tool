@@ -1,6 +1,7 @@
 import { modifierCategoryAttrs, stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import {
     DRIF_MULTIPLIERS,
     getDrifMaxLevel,
@@ -83,6 +84,7 @@ const StandardDrifSlot = ({
             sizeIndex <= maxDrifIndex
         );
     });
+    const names = useModifierNames();
     const grouped = groupByType(allowed);
     const current = findCatalogTemplate(drifs, drifId);
     const currentCategory = current?.category || grouped[currentType]?.[0]?.category;
@@ -134,7 +136,12 @@ const StandardDrifSlot = ({
                         className="bg-stone-950 text-stone-300"
                         {...stoneModifierAttrs(grouped[type]?.[0])}
                     >
-                        {t(formatGroupLabel(type, grouped[type], bonusTranslations))}
+                        {t(
+                            names?.getDrifName(
+                                grouped[type]?.[0],
+                                formatGroupLabel(type, grouped[type], bonusTranslations)
+                            ) || formatGroupLabel(type, grouped[type], bonusTranslations)
+                        )}
                     </option>
                 ))}
             </select>

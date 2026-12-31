@@ -15,6 +15,7 @@ import DrifComposition from "./comparison/DrifComposition";
 import StatComparisonTable from "./comparison/StatComparisonTable";
 import { CATEGORY_DESCRIPTIONS } from "./comparison/comparisonPresentation";
 import EquipmentComparisonTable from "./comparison/EquipmentComparisonTable";
+import { useOptimizerLabels } from "../optimizer/useOptimizerLabels";
 
 const COMPARISON_TABS = [
     { value: "equipment", label: "Ekwipunek" },
@@ -24,6 +25,7 @@ const COMPARISON_TABS = [
 
 const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => {
     const { t } = useTranslation();
+    const names = useOptimizerLabels(gameRules, drifs);
 
     const [activeSection, setActiveSection] = useState("equipment");
     const workspaceRef = useRef(null);
@@ -182,10 +184,12 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                                 sections={drifSections}
                                 comparisonStyle={comparisonStyle}
                                 drifBuilds={drifAnalysis.builds}
+                                names={names}
                                 compact
                             />
                             <DrifComposition
                                 analysis={drifAnalysis}
+                                nameMode={names.mode}
                                 comparisonStyle={comparisonStyle}
                             />
                         </>

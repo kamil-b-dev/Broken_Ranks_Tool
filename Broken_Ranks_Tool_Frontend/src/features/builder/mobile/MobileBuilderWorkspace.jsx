@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useEffect, useRef, useState } from "react";
 import {
     useEquipmentCatalogState,
@@ -24,6 +25,7 @@ import SynergeticEditor from "../synergetics/SynergeticEditor";
 
 export default function MobileBuilderWorkspace() {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const equipment = { ...useEquipmentCatalogState(), ...useEquipmentSetup() };
     const { data, requestData, gameRules, handleSlotUpdate } = equipment;
@@ -59,7 +61,13 @@ export default function MobileBuilderWorkspace() {
     }, [route.section, route.slot]);
 
     const maximize = (kind) => {
-        const result = maximizeStoneLevels({ slots: requestData.slots, ...data, gameRules, kind });
+        const result = maximizeStoneLevels({
+            slots: requestData.slots,
+            ...data,
+            gameRules,
+            kind,
+            getDrifName: names?.getDrifName,
+        });
         Object.entries(result.updates).forEach(([key, slot]) => handleSlotUpdate(key, slot));
         setWarnings(result.warnings);
         setRevision((value) => value + 1);

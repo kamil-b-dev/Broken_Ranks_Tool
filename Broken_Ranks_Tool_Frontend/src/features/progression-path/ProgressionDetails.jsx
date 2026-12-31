@@ -1,5 +1,6 @@
 import { modifierCategoryAttrs, stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../shared/state/ModifierNamesContext";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 import { SLOT_NAMES, findTemplate, itemName, stoneDescription } from "./progressionReport";
 import { progressionInstructions } from "./progressionStoneActions";
@@ -144,6 +145,7 @@ export function ProgressionConfiguration({ group, data, resSlots }) {
 
 function ProgressionStatistics({ group, data, resSlots }) {
     const { t } = useTranslation();
+    const names = useModifierNames();
     return (
         <section aria-label={t("Podsumowanie statystyk")}>
             <h4>{t("Podsumowanie statystyk")}</h4>
@@ -157,7 +159,14 @@ function ProgressionStatistics({ group, data, resSlots }) {
                                 data.gameRules?.drifBonusCategories
                             )}
                         >
-                            {t(data.gameRules?.bonusTranslations?.[key] ?? key)}
+                            {t(
+                                group.final.calculation.drifCategories?.[key] && names
+                                    ? names.getName(
+                                          key,
+                                          data.gameRules?.bonusTranslations?.[key] ?? key
+                                      )
+                                    : (data.gameRules?.bonusTranslations?.[key] ?? key)
+                            )}
                         </dt>
                         <dd>{t(value)}</dd>
                     </div>

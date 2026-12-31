@@ -1,6 +1,7 @@
 import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useId, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 import "./stat-explanation.css";
 
@@ -14,6 +15,7 @@ const KIND_NAMES = {
 
 export default function StatExplanationDialog({ model, gameRules }) {
     const { t, locale } = useTranslation();
+    const names = useModifierNames();
     const dialog = useRef(null);
     const titleId = useId();
     const { selected, data, error, close, retry, opener: sourceOpener } = model;
@@ -60,7 +62,14 @@ export default function StatExplanationDialog({ model, gameRules }) {
                     id={titleId}
                     {...modifierCategoryAttrs(undefined, selected, gameRules?.drifBonusCategories)}
                 >
-                    {t(gameRules?.bonusTranslations?.[selected] || selected)}
+                    {t(
+                        drif && names
+                            ? names.getName(
+                                  selected,
+                                  gameRules?.bonusTranslations?.[selected] || selected
+                              )
+                            : gameRules?.bonusTranslations?.[selected] || selected
+                    )}
                 </h2>
                 {data && <strong className="stat-explanation-total">{t(raw ?? "—")}</strong>}
             </header>
@@ -109,7 +118,15 @@ export default function StatExplanationDialog({ model, gameRules }) {
                                         <summary>
                                             <span>
                                                 <strong>
-                                                    {source.stoneName ||
+                                                    {(source.kind === "DRIF" && names
+                                                        ? names.getDrifName(
+                                                              {
+                                                                  name: source.stoneName,
+                                                                  bonusType: selected,
+                                                              },
+                                                              source.stoneName
+                                                          )
+                                                        : source.stoneName) ||
                                                         source.itemName ||
                                                         t(KIND_NAMES[source.kind])}
                                                 </strong>

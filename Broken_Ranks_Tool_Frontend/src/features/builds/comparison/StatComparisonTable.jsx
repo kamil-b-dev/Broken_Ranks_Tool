@@ -3,64 +3,68 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import { formatComparisonValue } from "./comparisonValues";
 
-const formatDrifSource = (entry, t) => {
+const formatDrifSource = (entry, t, names, label) => {
     const levels = [
         ...new Set(
             entry.locations.map((location) => location.level).filter((level) => level != null)
         ),
     ].sort((a, b) => a - b);
-    const count = entry.locations.length > 1 ? ` ×${entry.locations.length}` : "";
-    const level = levels.length ? ` · ${t("poz.")} ${levels.join(", ")}` : "";
-    return `${entry.name}${count}${level}`;
+    const name = !names || (names.mode === "DRIFS" && entry.name !== label) ? entry.name : "";
+    const count = `×${entry.locations.length}`;
+    const level = levels.length ? `${t("poz.")} ${levels.join(", ")}` : "";
+    return [name, count, level].filter(Boolean).join(" · ");
 };
 
-const StatRows = ({ builds, rows, category, drifBuilds, compact }) => {
+const StatRows = ({ builds, rows, category, drifBuilds, compact, names }) => {
     const { t, locale } = useTranslation();
-    return rows.map((row) => (
-        <div className="build-comparison-row" key={row.key}>
-            <span className="build-comparison-label" {...modifierCategoryAttrs(category)}>
-                {t(row.label)}
-            </span>
-            {row.values.map((value, index) => {
-                const sources =
-                    drifBuilds?.[index]?.locationsByBonus.get(row.key)?.map((entry) => ({
-                        id: entry.id,
-                        text: formatDrifSource(entry, t),
-                    })) || [];
-                const sourceText = sources.map((source) => source.text).join("; ");
-                const rank = row.bestIndexes.includes(index)
-                    ? "best"
-                    : row.worstIndexes.includes(index)
-                      ? "worst"
-                      : null;
-                const rankLabel = rank
-                    ? t(rank === "best" ? "Najlepsza wartość" : "Najsłabsza wartość")
-                    : null;
-                return (
-                    <div
-                        key={`${builds[index].id}-${row.key}`}
-                        className={`build-comparison-stat-value${rank ? ` is-stat-${rank}` : ""}`}
-                        title={rankLabel || undefined}
-                    >
-                        {rankLabel && <span className="sr-only">{rankLabel}: </span>}
-                        <strong>{formatComparisonValue(value, locale)}</strong>
-                        {sources.length ? (
-                            <div
-                                className="build-comparison-drif-sources"
-                                title={sourceText}
-                                tabIndex={compact ? 0 : undefined}
-                            >
-                                {sourceText}
-                            </div>
-                        ) : null}
-                    </div>
-                );
-            })}
-        </div>
-    ));
+    return rows.map((row) => {
+        const label = category && names ? names.getName(row.key, row.label) : row.label;
+        return (
+            <div className="build-comparison-row" key={row.key}>
+                <span className="build-comparison-label" {...modifierCategoryAttrs(category)}>
+                    {t(label)}
+                </span>
+                {row.values.map((value, index) => {
+                    const sources =
+                        drifBuilds?.[index]?.locationsByBonus.get(row.key)?.map((entry) => ({
+                            id: entry.id,
+                            text: formatDrifSource(entry, t, names, label),
+                        })) || [];
+                    const sourceText = sources.map((source) => source.text).join("; ");
+                    const rank = row.bestIndexes.includes(index)
+                        ? "best"
+                        : row.worstIndexes.includes(index)
+                          ? "worst"
+                          : null;
+                    const rankLabel = rank
+                        ? t(rank === "best" ? "Najlepsza wartość" : "Najsłabsza wartość")
+                        : null;
+                    return (
+                        <div
+                            key={`${builds[index].id}-${row.key}`}
+                            className={`build-comparison-stat-value${rank ? ` is-stat-${rank}` : ""}`}
+                            title={rankLabel || undefined}
+                        >
+                            {rankLabel && <span className="sr-only">{rankLabel}: </span>}
+                            <strong>{formatComparisonValue(value, locale)}</strong>
+                            {sources.length ? (
+                                <div
+                                    className="build-comparison-drif-sources"
+                                    title={sourceText}
+                                    tabIndex={compact ? 0 : undefined}
+                                >
+                                    {sourceText}
+                                </div>
+                            ) : null}
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    });
 };
 
-const StatPanel = ({ builds, sections, drifBuilds, compact }) => {
+const StatPanel = ({ builds, sections, drifBuilds, compact, names }) => {
     const { t } = useTranslation();
     const columnHeader = (
         <div className="build-comparison-row build-comparison-header">
@@ -101,6 +105,7 @@ const StatPanel = ({ builds, sections, drifBuilds, compact }) => {
                                 rows={section.rows}
                                 category={section.category}
                                 drifBuilds={drifBuilds}
+                                names={names}
                                 compact={compact}
                             />
                         ) : (
@@ -123,6 +128,7 @@ const StatComparisonTable = ({
     sections,
     comparisonStyle,
     drifBuilds,
+    names,
     compact = false,
 }) => {
     const visibleSections = sections.filter((section) => compact || section.rows.length);
@@ -142,6 +148,7 @@ const StatComparisonTable = ({
                                 builds={builds}
                                 sections={[section]}
                                 drifBuilds={drifBuilds}
+                                names={names}
                                 compact
                             />
                         </div>
@@ -152,6 +159,7 @@ const StatComparisonTable = ({
                     builds={builds}
                     sections={visibleSections}
                     drifBuilds={drifBuilds}
+                    names={names}
                     compact={false}
                 />
             )}

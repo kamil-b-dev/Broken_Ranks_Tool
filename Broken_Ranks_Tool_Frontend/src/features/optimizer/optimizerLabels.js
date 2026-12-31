@@ -11,6 +11,7 @@ export const normalizeOptimizerLabelMode = (mode) => (mode === "DRIFS" ? "DRIFS"
 export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFIERS") => {
     const translations = gameRules?.bonusTranslations || {};
     const stoneNames = new Map();
+    const bonusByStoneName = new Map();
     [...drifs]
         .sort((left, right) => {
             const rank = (size) => {
@@ -24,8 +25,14 @@ export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFI
         })
         .forEach((drif) => {
             const name = typeof drif.name === "string" ? drif.name.trim() : "";
-            if (name && drif.bonusType && !stoneNames.has(drif.bonusType))
-                stoneNames.set(drif.bonusType, name);
+            if (name && drif.bonusType) {
+                if (!stoneNames.has(drif.bonusType)) stoneNames.set(drif.bonusType, name);
+                const normalized = name.toLocaleLowerCase("pl");
+                if (!bonusByStoneName.has(normalized))
+                    bonusByStoneName.set(normalized, drif.bonusType);
+                else if (bonusByStoneName.get(normalized) !== drif.bonusType)
+                    bonusByStoneName.set(normalized, null);
+            }
         });
     const categoryByLabel = new Map();
     const categoryForKey = (key) =>
@@ -53,8 +60,42 @@ export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFI
                 .toLocaleLowerCase("pl")
         ) ||
         "";
-    const getName = (key, fallback) =>
-        (mode === "DRIFS" && stoneNames.get(key)) || fallback || translations[key] || key;
+    const getName = (key, fallback) => {
+        if (mode === "DRIFS" && stoneNames.has(key)) return stoneNames.get(key);
+        const fallbackKey =
+            typeof fallback === "string"
+                ? bonusByStoneName.get(fallback.trim().toLocaleLowerCase("pl"))
+                : null;
+        return (fallbackKey === key && translations[key]) || fallback || translations[key] || key;
+    };
+    const getDrifName = (drif, fallback) => {
+        const key =
+            drif?.bonusType ||
+            bonusByStoneName.get(String(drif?.name || "").toLocaleLowerCase("pl"));
+        const modifier = translations[key] || drif?.description || fallback || key;
+        const name = drif?.name || stoneNames.get(key);
+        return (mode === "DRIFS" ? name || modifier : modifier || name) || "";
+    };
+    const stoneAlternatives = [...bonusByStoneName.entries()]
+        .filter(([, key]) => key)
+        .map(([name]) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .sort((left, right) => right.length - left.length);
+    const stonePattern = stoneAlternatives.length
+        ? new RegExp(
+              "(?<![\\p{L}\\p{N}_])(SUBDRIF|BIDRIF|MAGNIDRIF|ARCYDRIF)\\s+(" +
+                  stoneAlternatives.join("|") +
+                  ")(?![\\p{L}\\p{N}_])",
+              "giu"
+          )
+        : null;
+    const formatDrifLabel = (label) => {
+        if (mode !== "MODIFIERS" || typeof label !== "string") return label;
+        const key = bonusByStoneName.get(label.trim().toLocaleLowerCase("pl"));
+        if (key) return translations[key] || label;
+        return stonePattern
+            ? label.replace(stonePattern, (_, size, name) => size + " " + getDrifName({ name }))
+            : label;
+    };
     const aliases = new Map();
     const addAlias = (label, key) => {
         const name = stoneNames.get(key);
@@ -77,10 +118,12 @@ export const createOptimizerLabels = (gameRules = {}, drifs = [], mode = "MODIFI
     const formatText = (text) =>
         mode === "DRIFS" && typeof text === "string" && pattern
             ? text.replace(pattern, (label) => aliases.get(label.toLocaleLowerCase("pl")))
-            : text;
+            : formatDrifLabel(text);
     return {
         mode,
         getName,
+        getDrifName,
+        formatDrifLabel,
         getCategory,
         formatText,
         searchName: (key) => stoneNames.get(key) || translations[key] || key,

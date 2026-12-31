@@ -166,7 +166,9 @@ test("the 200th slot is usable, the 201st duplicate and equipment removal are bl
 }) => {
     await initialize(page, inventory(199));
     await openBackpack(page);
-    const duplicate = page.getByRole("button", { name: "Duplikuj: Band", exact: true }).first();
+    const duplicate = page
+        .getByRole("button", { name: "Duplikuj: Szansa na krytyk", exact: true })
+        .first();
     await duplicate.click();
     await expect.poll(async () => (await draft(page)).backpack.length).toBe(200);
     const full = await draft(page);
@@ -185,7 +187,10 @@ test("the 200th slot is usable, the 201st duplicate and equipment removal are bl
         .or(page.getByRole("navigation", { name: "Sekcje kreatora" }))
         .getByRole("button", { name: "Plecak", exact: true })
         .click();
-    await page.getByRole("button", { name: "Usuń z plecaka: Band", exact: true }).first().click();
+    await page
+        .getByRole("button", { name: "Usuń z plecaka: Szansa na krytyk", exact: true })
+        .first()
+        .click();
     await expect.poll(async () => (await draft(page)).backpack.length).toBe(199);
     await page.getByRole("button", { name: "Postać", exact: true }).click();
     await removeAll.click();

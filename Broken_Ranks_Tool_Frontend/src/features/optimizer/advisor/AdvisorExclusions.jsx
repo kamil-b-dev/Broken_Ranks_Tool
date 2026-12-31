@@ -1,7 +1,9 @@
 import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useOptimizerLabelContext } from "../optimizerLabelContext";
 export default function AdvisorExclusions({ settings, onChange, data, gameRules }) {
     const { t } = useTranslation();
+    const { getName } = useOptimizerLabelContext();
     const value = settings.advisorExclusions || { itemIds: [], purchaseBonusTypes: [] };
     const update = (field, values) =>
         onChange((previous) => ({ ...previous, advisorExclusions: { ...value, [field]: values } }));
@@ -77,7 +79,7 @@ export default function AdvisorExclusions({ settings, onChange, data, gameRules 
                                     gameRules?.drifBonusCategories
                                 )}
                             >
-                                {t(label)}
+                                {t(getName(key, label))}
                             </option>
                         ))}
                 </select>
@@ -92,7 +94,7 @@ export default function AdvisorExclusions({ settings, onChange, data, gameRules 
                                 gameRules?.drifBonusCategories
                             )}
                         >
-                            {t(gameRules?.bonusTranslations?.[key] || key)}
+                            {t(getName(key, gameRules?.bonusTranslations?.[key] || key))}
                         </span>
                         <button
                             type="button"

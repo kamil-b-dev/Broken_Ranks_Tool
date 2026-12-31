@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
 
+// These scenarios identify concrete stones by their names.
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() =>
+        localStorage.setItem("broken-ranks-tool.optimizer-labels.v1", "DRIFS")
+    );
+});
+
 const catalog = {
     ...builderCatalog,
     drifs: [

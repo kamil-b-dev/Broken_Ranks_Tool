@@ -17,7 +17,7 @@ const OptimizerStatusSection = ({
 }) => {
     const { t, locale } = useTranslation();
 
-    const { formatText, getCategory } = useOptimizerLabelContext();
+    const { formatText, getCategory, getDrifName } = useOptimizerLabelContext();
     const duration = status?.executionTimeSeconds ?? lastDurationSeconds;
     const advisor = status?.advisorReport;
     const successful =
@@ -115,7 +115,12 @@ const OptimizerStatusSection = ({
                                                         getCategory?.(drif.drifName)
                                                     )}
                                                 >
-                                                    {t(drif.drifName)}
+                                                    {t(
+                                                        getDrifName(
+                                                            { name: drif.drifName },
+                                                            drif.drifName
+                                                        )
+                                                    )}
                                                 </span>{" "}
                                                 {t(drif.size)}
                                             </th>

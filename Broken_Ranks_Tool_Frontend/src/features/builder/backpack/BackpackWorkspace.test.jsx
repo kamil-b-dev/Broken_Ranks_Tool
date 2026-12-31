@@ -439,12 +439,16 @@ describe("builder backpack workflow", () => {
             templateId: "60",
             level: 6,
         });
-        fireEvent.click(screen.getByRole("button", { name: "Duplikuj: Band" }));
+        fireEvent.click(screen.getByRole("button", { name: "Duplikuj: Szansa na krytyk" }));
         expect(exposeRef.current.backpack[0].id).not.toBe(exposeRef.current.backpack[1].id);
         const second = exposeRef.current.backpack[1].id;
-        fireEvent.click(screen.getAllByRole("button", { name: "Przesuń wcześniej: Band" })[1]);
+        fireEvent.click(
+            screen.getAllByRole("button", { name: "Przesuń wcześniej: Szansa na krytyk" })[1]
+        );
         expect(exposeRef.current.backpack[0].id).toBe(second);
-        fireEvent.click(screen.getAllByRole("button", { name: "Usuń z plecaka: Band" })[0]);
+        fireEvent.click(
+            screen.getAllByRole("button", { name: "Usuń z plecaka: Szansa na krytyk" })[0]
+        );
         expect(exposeRef.current.backpack).toHaveLength(1);
     });
 });

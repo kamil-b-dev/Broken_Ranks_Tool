@@ -1,4 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../shared/state/ModifierNamesContext";
 import "./styles/builder-layout.css";
 import "./styles/equipment-figure.css";
 import "./styles/builder-controls.css";
@@ -47,6 +48,7 @@ const BuilderWorkspace = ({
     backpackImportRevision,
 }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const [resourceSource, setResourceSource] = useState("database");
     const [equipmentView, setEquipmentView] = useState("character");
@@ -65,6 +67,7 @@ const BuilderWorkspace = ({
             ...data,
             gameRules: gameRules || {},
             kind,
+            getDrifName: names?.getDrifName,
         });
         Object.entries(updates).forEach(([key, slot]) => onSlotUpdate(key, slot));
         setLevelWarnings(warnings);

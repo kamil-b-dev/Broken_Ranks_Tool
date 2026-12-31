@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-import { useOptimizerLabels } from "../../optimizer/useOptimizerLabels";
 import DrifProfile from "./DrifProfile";
 import DrifComparisonTable from "./DrifComparisonTable";
 
@@ -19,9 +18,8 @@ const createOutsideSizeEntries = (builds) =>
     );
 
 /** Compact profile and size breakdowns for shared and remaining drifs. */
-const DrifComposition = ({ analysis, comparisonStyle }) => {
+const DrifComposition = ({ analysis, comparisonStyle, nameMode = "MODIFIERS" }) => {
     const { t } = useTranslation();
-    const { mode: nameMode } = useOptimizerLabels();
     const outsideRows = useMemo(
         () => createOutsideSizeEntries(analysis.outsideCommon),
         [analysis.outsideCommon]
