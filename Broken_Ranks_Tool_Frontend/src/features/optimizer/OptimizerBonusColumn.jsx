@@ -94,7 +94,10 @@ const OptimizerBonusColumn = ({
                                     </span>
                                 }
                             />
-                            <span {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}>
+                            <span
+                                className="optimizer-modifier-name"
+                                {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}
+                            >
                                 {t(getName(bonus.key, bonus.value))}
                             </span>
                             <span className="optimizer-bonus-add" aria-hidden="true">

@@ -32,7 +32,12 @@ const ProtectedModifierRow = memo(({ modifier, rule, onRuleChange }) => {
                         onRuleChange(modifier.key, { enabled: event.target.checked })
                     }
                 />
-                <span {...modifierCategoryAttrs(modifier.category, modifier.key)}>{t(name)}</span>
+                <span
+                    className="optimizer-modifier-name"
+                    {...modifierCategoryAttrs(modifier.category, modifier.key)}
+                >
+                    {t(name)}
+                </span>
                 <b>{modifier.value}%</b>
             </label>
             <label className="advisor-loss-control">

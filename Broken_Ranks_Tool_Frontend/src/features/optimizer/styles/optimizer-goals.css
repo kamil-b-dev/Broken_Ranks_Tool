@@ -217,6 +217,10 @@
 .advisor-modifier-row > label:first-child {
     min-width: 0;
 }
+.optimizer-modifier-name {
+    font: 400 0.86rem/1.4 var(--ui-font);
+}
+
 .advisor-modifier-row > label:first-child > span {
     overflow-wrap: anywhere;
 }

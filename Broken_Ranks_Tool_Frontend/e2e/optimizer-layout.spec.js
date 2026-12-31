@@ -334,3 +334,24 @@ test("reorganization keeps operations, constraints and report side by side on wi
         ).toBe(1);
     }
 });
+
+test("available bonus names match advisor protected modifier typography", async ({ page }) => {
+    const typography = (element) => {
+        const style = getComputedStyle(element);
+        return {
+            family: style.fontFamily,
+            size: style.fontSize,
+            weight: style.fontWeight,
+            lineHeight: style.lineHeight,
+        };
+    };
+    const available = page.locator(".optimizer-bonus-card [data-modifier-category]").first();
+    await expect(available).toBeVisible();
+    const availableFont = await available.evaluate(typography);
+    await page.getByRole("button", { name: "Doradca", exact: true }).click();
+    const protectedName = page
+        .locator(".advisor-modifier-row label:first-child [data-modifier-category]")
+        .first();
+    await expect(protectedName).toBeVisible();
+    expect(availableFont).toEqual(await protectedName.evaluate(typography));
+});
