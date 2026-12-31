@@ -63,6 +63,8 @@ for (const [layout, width] of [
         } else {
             await expect(page.getByLabel("Maksymalna liczba działań w planie")).toBeVisible();
             const locks = page.getByRole("button", { name: /Blokady i wykluczenia/ });
+            await expect(locks).toHaveAttribute("aria-expanded", "true");
+            await locks.click();
             await expect(locks).toHaveAttribute("aria-expanded", "false");
             await locks.click();
             await expect(locks).toHaveAttribute("aria-expanded", "true");

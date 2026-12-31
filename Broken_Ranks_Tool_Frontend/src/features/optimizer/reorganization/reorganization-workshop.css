@@ -1,13 +1,47 @@
-/* Reorganization: the chosen operation, its constraints and the executable
-   report are all present on desktop, with room for both item and socket names. */
-@media (min-width: 1280px) {
+/* Reorganization: operation, constraints and report share the desktop workspace. */
+.optimizer-console.is-reorganization .optimizer-flow-reorganization-locks {
+    grid-area: locks;
+    display: grid;
+    min-width: 0;
+    gap: 0.45rem;
+}
+.optimizer-console.is-reorganization .optimizer-flow-grid {
+    grid-template-areas: "options options" "locks locks" "rail rail" "goals result";
+}
+@media (max-width: 1023px) {
     .optimizer-console.is-reorganization .optimizer-flow-grid {
-        grid-template-columns: minmax(27rem, 3fr) minmax(22rem, 2fr);
+        grid-template-areas: "options" "locks" "rail" "goals" "result";
     }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
     .optimizer-console.is-reorganization .optimizer-flow-grid {
         grid-template-columns: minmax(26rem, 3fr) minmax(22rem, 2fr);
+    }
+}
+@media (min-width: 1280px) {
+    .optimizer-console.is-reorganization .optimizer-flow-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 1fr);
+        grid-template-areas: "rail rail rail" "goals options result" "locks locks locks";
+    }
+    .optimizer-console.is-reorganization .optimizer-flow-goals {
+        height: auto !important;
+        min-height: 0;
+        grid-template-rows: auto auto;
+        align-self: start;
+    }
+    .optimizer-console.is-reorganization .optimizer-flow-goals .optimizer-goals-column {
+        contain: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+    .optimizer-console.is-reorganization .optimizer-flow-goals .reorganization-goals {
+        overflow: visible;
+        max-height: none;
+        padding: 0.7rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-protections :is(th, td):last-child {
+        width: 5.75rem;
+        padding-left: 0.4rem;
     }
 }
 

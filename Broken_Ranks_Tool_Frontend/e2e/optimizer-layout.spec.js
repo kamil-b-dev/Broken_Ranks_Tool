@@ -68,7 +68,9 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         gridOverflow.scrollWidth,
         JSON.stringify({ width, ...gridOverflow })
     ).toBeLessThanOrEqual(gridOverflow.clientWidth + 1);
-    expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
+    expect(goalsBox.width).toBeGreaterThanOrEqual(
+        reorganizing && width >= 1280 ? 300 : advisory || reorganizing ? 380 : 512
+    );
     if (advisory && width >= 1280) expect(reportBox.width).toBeLessThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: /Źródło i uruchomienie/ });
@@ -109,6 +111,27 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
     if (await settingsStrip.count()) {
         const stripBox = await settingsStrip.boundingBox();
         expect(Math.abs(stripBox.width - settingsBox.width)).toBeLessThan(3);
+    }
+    if (reorganizing && width >= 1280) {
+        expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
+        expect(Math.abs(goalZone.y - optionsZone.y)).toBeLessThan(3);
+        expect(Math.abs(goalZone.y - resultZone.y)).toBeLessThan(3);
+        expect(goalZone.x + goalZone.width).toBeLessThanOrEqual(optionsZone.x + 1);
+        expect(optionsZone.x + optionsZone.width).toBeLessThanOrEqual(resultZone.x + 1);
+        expect(locksBox.y).toBeGreaterThanOrEqual(
+            Math.max(
+                goalZone.y + goalZone.height,
+                optionsZone.y + optionsZone.height,
+                resultZone.y + resultZone.height
+            ) - 1
+        );
+        expect(
+            await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length)
+        ).toBe(3);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
+        ).toBe(true);
+        return goalsBox.width;
     }
     expect(optionsZone.y + optionsZone.height).toBeLessThanOrEqual(railBox.y + 1);
     expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
@@ -166,7 +189,8 @@ test("advanced goals, constraints and report share the desktop workspace without
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();
     const disclosure = page.getByRole("button", { name: /Blokady opcjonalne/ });
-    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    await disclosure.click();
     await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
     await disclosure.click();
     await expect(disclosure).toHaveAttribute("aria-expanded", "true");
@@ -287,7 +311,7 @@ test("advisor goals and protection values fit without overlapping recommendation
     }
 });
 
-test("reorganization uses the same workspace grid without constricting its operation fields", async ({
+test("reorganization keeps operations, constraints and report side by side on wide screens", async ({
     page,
 }) => {
     await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
@@ -296,7 +320,9 @@ test("reorganization uses the same workspace grid without constricting its opera
         const operation = page.getByRole("group", { name: "Zadanie reorganizacji" });
         await expect(operation).toBeVisible();
         const box = await operation.boundingBox();
-        expect(box.width).toBeGreaterThan(370);
+        expect(box.width).toBeGreaterThan(width >= 1280 ? 280 : 370);
+        if (width === 1800)
+            await page.screenshot({ path: "../tmp/reorganization-layout-1800.png" });
         await expect(page.getByLabel("Maksymalna liczba przełożeń")).toBeVisible();
         expect(
             await page

@@ -289,15 +289,16 @@ test("modifier names keep the result category colors across desktop and mobile",
     }
 });
 
-test("desktop locks expand into two full-width tables and retain their state", async ({ page }) => {
+test("desktop locks start expanded in two full-width tables and retain their state", async ({
+    page,
+}) => {
     await page.setViewportSize({ width: 1800, height: 900 });
     await page.goto("/optimizer?ui=desktop&fullLocks=1");
     const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
     const region = page.getByRole("region", { name: "Blokady buildu" });
     const tables = region.getByRole("table");
-    await expect(locks).toHaveAttribute("aria-expanded", "false");
-    await expect(region).toBeHidden();
-    await locks.click();
+    await expect(locks).toHaveAttribute("aria-expanded", "true");
+    await expect(region).toBeVisible();
     await expect(tables).toHaveCount(2);
     for (const table of await tables.all()) {
         await expect(table.getByRole("row")).toHaveCount(7);
@@ -373,7 +374,6 @@ test("desktop locks expand into two full-width tables and retain their state", a
 test("whole-slot and individual drif locks have distinct states", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/optimizer?ui=desktop&fullLocks=1");
-    await page.getByRole("button", { name: /Blokady opcjonalne/ }).click();
     const row = page
         .locator(".optimizer-lock-table tbody tr")
         .filter({ hasText: "Zbroja podróżnika" });
