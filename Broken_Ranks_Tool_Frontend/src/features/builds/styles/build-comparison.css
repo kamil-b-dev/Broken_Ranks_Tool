@@ -646,21 +646,15 @@
     }
 }
 
-@container comparison-category (max-width: 19rem) {
+@container comparison-category (min-width: 15.01rem) and (max-width: 19rem) {
     .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-row {
-        grid-template-columns: repeat(var(--comparison-columns), minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 0.8fr));
     }
 
-    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-label {
-        grid-column: 1 / -1;
-        border-right: 0;
-    }
-
-    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-header > span {
-        display: none;
+    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-row > * {
+        padding: 0.2rem 0.25rem;
     }
 }
-
 .build-comparison-category-empty {
     margin: 0;
     padding: 0.55rem 0.4rem;

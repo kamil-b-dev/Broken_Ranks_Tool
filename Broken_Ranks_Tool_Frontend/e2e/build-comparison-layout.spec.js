@@ -14,7 +14,6 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         "Obrazenia fizyczne",
         "Podwojny atak",
         "Podwojne losowanie trafienia",
-        "Szansa kryt",
         "Przelamanie odpornosci uroki",
         "Odpornosc cc",
         "Odpornosc kryt",
@@ -28,6 +27,12 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         "Podwojne losowanie obrony",
         "Redukcja obrazen biernych",
         "Redukcja obrazen procentowych",
+        "Szansa odczarowanie",
+        "Regen mana",
+        "Wyssanie many",
+        "Zuzycie many",
+        "Regen kondycja",
+        "Zuzycie kondy",
     ];
     const catalog = {
         ...builderCatalog,
@@ -37,7 +42,7 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
                 id: 1000 + index,
                 name: `Drif ${index + 1}`,
                 bonusType: `TEST_DRIF_${index}`,
-                category: ["OFFENSIVE", "DEFENSIVE", "UTILITY"][Math.floor(index / 8)],
+                category: index < 11 ? "OFFENSIVE" : index < 23 ? "DEFENSIVE" : "UTILITY",
                 size: "SUBDRIF",
             })),
         ],
@@ -64,18 +69,19 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
             armor: { itemId: 2, drifIds: [60], drifLevels: { 0: 1 } },
             cape: {
                 itemId: 3,
-                drifIds: Array.from({ length: 24 }, (_, index) => 1000 + index),
+                drifIds: Array.from({ length: 29 }, (_, index) => 1000 + index),
                 drifLevels: Object.fromEntries(
-                    Array.from({ length: 24 }, (_, index) => [index, 21])
+                    Array.from({ length: 29 }, (_, index) => [index, 21])
                 ),
             },
         };
         first.stats = {};
         first.statSources = { drifCategories: {} };
-        for (let index = 0; index < 24; index++) {
+        for (let index = 0; index < 29; index++) {
             const key = `TEST_DRIF_${index}`;
             first.stats[key] = index + 1;
-            first.statSources.drifCategories[key] = categories[Math.floor(index / 8)];
+            first.statSources.drifCategories[key] =
+                index < 11 ? categories[0] : index < 23 ? categories[1] : categories[2];
         }
         first.stats.CRITICAL_CHANCE = 1;
         first.statSources.drifCategories.CRITICAL_CHANCE = "OFFENSIVE";
@@ -132,12 +138,12 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await expect(
         commonTable.locator(".build-drif-table-row .build-drif-location-list li")
     ).toHaveCount(2);
-    await expect(uniqueTable.locator(".build-drif-table-row")).toHaveCount(25);
+    await expect(uniqueTable.locator(".build-drif-table-row")).toHaveCount(30);
     await expect(
         uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
     ).toHaveCount(2);
     const table = view.locator(":scope > .build-comparison-table.is-compact");
-    await expect(table.locator(".build-comparison-label")).toHaveCount(25);
+    await expect(table.locator(".build-comparison-label")).toHaveCount(30);
     const panels = table.locator(".build-comparison-compact-panel");
     await expect(panels).toHaveCount(3);
     for (const [index, category] of ["offensive", "defensive", "utility"].entries()) {
@@ -218,7 +224,7 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await view.evaluate((element) => {
         element.scrollTop = 0;
     });
-    await expect(table.locator(".build-comparison-label")).toHaveCount(25);
+    await expect(table.locator(".build-comparison-label")).toHaveCount(30);
     await expect
         .poll(() =>
             table.evaluate((element) => {
