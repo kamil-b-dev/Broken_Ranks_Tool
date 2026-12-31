@@ -112,9 +112,12 @@ describe("OptimizerLocksColumn", () => {
             "aria-pressed",
             "true"
         );
-        const drif = screen.getByRole("button", { name: "Odblokuj drif: Drif krytyczny, Hełm, 1" });
+        const drif = screen.getByRole("button", {
+            name: "Zablokowany osobno i przez slot: Drif krytyczny, Hełm, 1",
+        });
         expect(drif).toBeDisabled();
         expect(drif).toHaveAttribute("aria-pressed", "true");
+        expect(drif).toHaveAttribute("data-lock-kind", "drif");
     });
 
     it("reports an empty build once, rather than listing every vacant slot", () => {
@@ -132,7 +135,10 @@ describe("OptimizerLocksColumn", () => {
         render(<OptimizerLocksColumn {...props} lockedSlots={["helmet"]} />);
 
         expect(screen.getByTitle("Odblokuj slot")).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByTitle("Odblokuj drif")).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByTitle("Odblokuj drif")).toBeDisabled();
+        expect(screen.getByTitle("Odblokuj slot")).toHaveAttribute("data-lock-kind", "slot");
+        const inherited = screen.getByTitle("Zablokowany przez slot");
+        expect(inherited).toHaveAttribute("data-lock-kind", "inherited");
+        expect(inherited).not.toHaveAttribute("aria-pressed");
+        expect(inherited).toBeDisabled();
     });
 });

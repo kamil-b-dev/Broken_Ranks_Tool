@@ -15,11 +15,24 @@ const OptimizerLockDrif = ({
     splitLabel = false,
 }) => {
     const label = drif ? drif.name + " (" + drif.size + ")" : t("Pusty drif");
-    const action = t(locked ? "Odblokuj drif" : "Zablokuj drif");
+    const inherited = slotLocked && !locked;
+    const action = t(
+        slotLocked
+            ? locked
+                ? "Zablokowany osobno i przez slot"
+                : "Zablokowany przez slot"
+            : locked
+              ? "Odblokuj drif"
+              : "Zablokuj drif"
+    );
 
     return (
         <div
-            className={"optimizer-lock-drif" + (locked ? " optimizer-lock-drif-locked" : "")}
+            className={
+                "optimizer-lock-drif" +
+                (locked ? " optimizer-lock-drif-locked" : "") +
+                (inherited ? " optimizer-lock-drif-inherited" : "")
+            }
             data-category={drif?.category?.toLowerCase()}
         >
             <span className="optimizer-lock-drif-copy">
@@ -42,6 +55,7 @@ const OptimizerLockDrif = ({
             {drif && (
                 <OptimizerLockButton
                     small
+                    kind={inherited ? "inherited" : "drif"}
                     locked={locked}
                     disabled={slotLocked}
                     title={action}

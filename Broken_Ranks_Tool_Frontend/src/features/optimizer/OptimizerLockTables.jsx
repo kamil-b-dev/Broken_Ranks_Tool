@@ -39,7 +39,10 @@ const OptimizerLockTables = ({
                             const slotLabel = t(slot.label);
                             const action = t(slotLocked ? "Odblokuj slot" : "Zablokuj cały slot");
                             return (
-                                <tr key={slot.key}>
+                                <tr
+                                    key={slot.key}
+                                    className={slotLocked ? "is-slot-locked" : undefined}
+                                >
                                     <th scope="row">
                                         <div className="optimizer-lock-table-item">
                                             <span
@@ -62,6 +65,7 @@ const OptimizerLockTables = ({
                                             </span>
                                             {item && (
                                                 <OptimizerLockButton
+                                                    kind="slot"
                                                     locked={slotLocked}
                                                     title={action}
                                                     ariaLabel={action + ": " + slotLabel}
@@ -82,10 +86,13 @@ const OptimizerLockTables = ({
                                               )
                                             : null;
                                         const locked = Boolean(
-                                            lockedDrifs?.[slot.key]?.includes(index) || slotLocked
+                                            lockedDrifs?.[slot.key]?.includes(index)
                                         );
                                         return (
-                                            <td key={index}>
+                                            <td
+                                                key={index}
+                                                className={locked ? "is-drif-locked" : undefined}
+                                            >
                                                 {hasId ||
                                                 lockedDrifs?.[slot.key]?.includes(index) ? (
                                                     <OptimizerLockDrif

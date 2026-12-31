@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
 import HelpHint from "../help/HelpHint";
-import OptimizerLockButton from "./OptimizerLockButton";
+import OptimizerLockButton, { OptimizerLockGlyph } from "./OptimizerLockButton";
 import OptimizerLockDrif from "./OptimizerLockDrif";
 import OptimizerLockTables from "./OptimizerLockTables";
 
@@ -102,6 +102,22 @@ const OptimizerLocksColumn = ({
                     </button>
                 </div>
             )}
+            {visibleSlots.length > 0 && (
+                <div className="optimizer-lock-legend" hidden={exclusionsActive}>
+                    <span>
+                        <OptimizerLockGlyph kind="slot" small />
+                        {t("Cały przedmiot (slot)")}
+                    </span>
+                    <span>
+                        <OptimizerLockGlyph kind="drif" small />
+                        {t("Pojedynczy drif")}
+                    </span>
+                    <span>
+                        <OptimizerLockGlyph kind="inherited" small />
+                        {t("Blokada ze slotu")}
+                    </span>
+                </div>
+            )}
             <div
                 className={
                     "optimizer-lock-list custom-scrollbar" + (tableLayout ? " is-slot-table" : "")
@@ -184,6 +200,7 @@ const OptimizerLocksColumn = ({
                                     </SlotLabel>
                                     {item && (
                                         <OptimizerLockButton
+                                            kind="slot"
                                             locked={slotLocked}
                                             title={t(
                                                 slotLocked ? "Odblokuj slot" : "Zablokuj cały slot"
@@ -204,8 +221,7 @@ const OptimizerLocksColumn = ({
                                                 index={index}
                                                 slotKey={slot.key}
                                                 locked={Boolean(
-                                                    lockedDrifs?.[slot.key]?.includes(index) ||
-                                                    slotLocked
+                                                    lockedDrifs?.[slot.key]?.includes(index)
                                                 )}
                                                 slotLocked={slotLocked}
                                                 onToggle={onToggleDrif}

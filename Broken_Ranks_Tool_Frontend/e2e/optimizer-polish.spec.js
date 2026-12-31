@@ -332,3 +332,21 @@ test("desktop locks expand into two full-width tables and retain their state", a
     await page.getByTitle("Odblokuj drif").first().click();
     await expect(locks).toContainText("(0)");
 });
+
+test("whole-slot and individual drif locks have distinct states", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/optimizer?ui=desktop&fullLocks=1");
+    await page.getByRole("button", { name: /Blokady opcjonalne/ }).click();
+    const row = page
+        .locator(".optimizer-lock-table tbody tr")
+        .filter({ hasText: "Zbroja podróżnika" });
+    await row.getByTitle("Zablokuj drif").first().click();
+    await row.getByRole("button", { name: "Zablokuj cały slot: Zbroja" }).click();
+    await expect(row).toHaveClass(/is-slot-locked/);
+    await expect(row.getByTitle("Zablokowany osobno i przez slot")).toBeDisabled();
+    await expect(row.getByTitle("Zablokowany przez slot")).toHaveCount(2);
+    await row.getByRole("button", { name: "Odblokuj slot: Zbroja" }).click();
+    await expect(row).not.toHaveClass(/is-slot-locked/);
+    await expect(row.getByTitle("Odblokuj drif")).toHaveAttribute("aria-pressed", "true");
+    await expect(row.getByTitle("Zablokuj drif")).toHaveCount(2);
+});
