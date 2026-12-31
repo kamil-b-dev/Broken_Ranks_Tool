@@ -145,10 +145,14 @@ for (const layout of ["desktop", "mobile"])
                 await expect(page.getByText("Pula drifów", { exact: true })).toHaveCount(0);
                 const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
                 await expect(form).toHaveCSS("font-family", /Inter/);
-                const material =
-                    task === "INSERT" ? /panel-oxblood-texture/ : /dark-basalt-texture/;
+                const material = /hammered-black-iron-texture/;
                 await expect(form).toHaveAttribute("data-reorganization-task", task);
                 await expect(form).toHaveCSS("background-image", material);
+                expect(
+                    await form.evaluate((el) =>
+                        getComputedStyle(el).getPropertyValue("--reorg-accent").trim()
+                    )
+                ).toBe("#d3a25a");
                 await expect(
                     page.getByRole("button", {
                         name: task === "INSERT" ? "Wstaw drif" : "Zwolnij miejsce",

@@ -1,7 +1,9 @@
-/* Three material treatments, from the existing optimized UI asset set.
+/* Shared gold material for the three operations, with a fallback for older results.
    Use the task itself (and the task recorded in a result), not a mutable
    colour preference, so the report never borrows the wrong operation theme. */
-[data-reorganization-task="UPGRADE"] {
+[data-reorganization-task="UPGRADE"],
+[data-reorganization-task="INSERT"],
+[data-reorganization-task="RESERVE"] {
     --reorg-material: url("../../../assets/ui/hammered-black-iron-texture.webp");
     --reorg-accent: #d3a25a;
     --reorg-accent-text: #f0d19a;
@@ -9,24 +11,6 @@
     --reorg-panel-wash: rgba(31, 22, 14, 0.72);
     --reorg-inactive-wash: #261b11;
     --reorg-edge: #805a32;
-}
-[data-reorganization-task="INSERT"] {
-    --reorg-material: url("../../../assets/ui/panel-oxblood-texture.webp");
-    --reorg-accent: #c99471;
-    --reorg-accent-text: #f1d0b5;
-    --reorg-wash: rgba(82, 27, 24, 0.32);
-    --reorg-panel-wash: rgba(31, 13, 14, 0.71);
-    --reorg-inactive-wash: #241414;
-    --reorg-edge: #855148;
-}
-[data-reorganization-task="RESERVE"] {
-    --reorg-material: url("../../../assets/ui/dark-basalt-texture.webp");
-    --reorg-accent: #a7b8bd;
-    --reorg-accent-text: #d7e3e3;
-    --reorg-wash: rgba(27, 44, 49, 0.35);
-    --reorg-panel-wash: rgba(11, 23, 26, 0.68);
-    --reorg-inactive-wash: #172024;
-    --reorg-edge: #576c70;
 }
 [data-reorganization-task="ARRANGE"] {
     --reorg-material: url("../../../assets/ui/panel-blackened-steel-texture.webp");
