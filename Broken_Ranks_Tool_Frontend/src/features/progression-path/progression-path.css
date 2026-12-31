@@ -42,15 +42,24 @@
     margin: 0;
     color: var(--ui-gold);
 }
-.progression-workspace h1 {
-    font-size: 20px;
+.progression-workspace .progression-heading h1 {
+    color: var(--ui-gold-bright);
+    font-family: var(--display-font);
+    font-size: 1.25rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 .progression-workspace h2 {
     font-size: 16px;
     font-weight: 600;
+}
+.progression-sources h2 {
+    color: var(--ui-gold-bright);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 .progression-workspace p {
     margin: 8px 0 16px;
@@ -67,6 +76,23 @@
     padding-bottom: 16px;
     border-bottom: 1px solid var(--ui-line);
 }
+.mobile-app .progression-workspace .progression-heading h1 {
+    font-size: 1.4rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
+.mobile-app .progression-workspace .progression-heading p {
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+.mobile-app .progression-workspace .progression-sources h2 {
+    font-size: 1.125rem;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
 .progression-heading > div:first-child {
     flex: 1 1 300px;
     min-width: 0;
@@ -74,6 +100,8 @@
 .progression-heading p {
     margin: 6px 0 0;
     max-width: 58ch;
+    font-size: 0.76rem;
+    line-height: 1.55;
 }
 .progression-actions {
     display: flex;
@@ -114,7 +142,7 @@
     gap: 6px;
     min-width: 0;
     color: var(--ui-text-muted);
-    font-size: 12px;
+    font-size: 0.8rem;
 }
 .progression-workspace select,
 .progression-workspace input:not([type="checkbox"]) {
@@ -127,7 +155,9 @@
     border-radius: 0;
     color: var(--ui-text);
     background: rgba(2, 3, 3, 0.82);
-    font: 13px var(--ui-font);
+    font: inherit;
+    font-family: var(--ui-font);
+    font-size: 1rem;
     color-scheme: dark;
 }
 .progression-controls {
@@ -335,9 +365,6 @@
 @media (max-width: 600px) {
     .progression-workspace {
         padding: 16px 12px;
-    }
-    .progression-workspace h1 {
-        font-size: 17px;
     }
     .progression-heading .progression-actions {
         width: 100%;
