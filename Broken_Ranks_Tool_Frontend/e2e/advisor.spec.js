@@ -175,7 +175,7 @@ test("analyzes the current build once, displays a plan and applies it explicitly
     expect(requests[0].advisor).toMatchObject({
         goal: "CRITICAL_CHANCE",
         allowedChanges: { drifs: false },
-        timeBudgetMs: 3000,
+        timeBudgetMs: 4000,
     });
     expect(requests[0].advisor.runId).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu

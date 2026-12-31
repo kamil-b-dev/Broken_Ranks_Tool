@@ -1,7 +1,7 @@
 import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
-    ADVISOR_TIME_BUDGETS,
+    ADVISOR_TIME_BUDGET_MS,
     advisorModifiers,
     selectedAdvisorGoal,
     DEFAULT_ADVISOR_CHANGES,
@@ -298,7 +298,7 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                     )}
                     <section className="advisor-goal-card advisor-search-limits">
                         <label className="advisor-search-field" htmlFor="advisor-actions">
-                            <span>{t("Maksymalna liczba działań w planie")}</span>
+                            <span>{t("Maksymalna ilość działań")}</span>
                             <select
                                 id="advisor-actions"
                                 value={search.maxActions}
@@ -320,28 +320,10 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                                 )}
                             </select>
                         </label>
-                        <label className="advisor-search-field" htmlFor="advisor-speed">
+                        <div className="advisor-search-field">
                             <span>{t("Budżet czasu analizy")}</span>
-                            <select
-                                id="advisor-speed"
-                                value={search.timeBudgetMs}
-                                onChange={(event) =>
-                                    update({
-                                        advisorSearch: {
-                                            ...search,
-                                            timeBudgetMs: Number(event.target.value),
-                                        },
-                                    })
-                                }
-                            >
-                                {ADVISOR_TIME_BUDGETS.map((budget) => (
-                                    <option key={budget} value={budget}>
-                                        {t(budget / 1000)}
-                                        {t(" sekund")}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                            <strong>{ADVISOR_TIME_BUDGET_MS / 1000} s</strong>
+                        </div>
                     </section>
                 </>
             )}

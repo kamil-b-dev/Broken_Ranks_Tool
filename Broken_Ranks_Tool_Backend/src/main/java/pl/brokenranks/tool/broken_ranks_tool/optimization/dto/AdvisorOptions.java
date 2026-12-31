@@ -10,8 +10,7 @@ import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_BONUS_T
 /** Relative goals and explicitly permitted actions for an inventory-preserving search. */
 @Data
 public class AdvisorOptions {
-    public static final int SHORT_TIME_BUDGET_MS = 3000;
-    public static final int LONG_TIME_BUDGET_MS = 6000;
+    public static final int TIME_BUDGET_MS = 4000;
 
     public enum Strategy {
         MINIMUM_CHANGE,
@@ -33,12 +32,17 @@ public class AdvisorOptions {
     /** Independent bearer secret required by the cancellation endpoint. */
     private UUID cancellationToken;
 
-    @Min(SHORT_TIME_BUDGET_MS)
-    @Max(LONG_TIME_BUDGET_MS)
-    private int timeBudgetMs = SHORT_TIME_BUDGET_MS;
+    @Min(TIME_BUDGET_MS)
+    @Max(TIME_BUDGET_MS)
+    private int timeBudgetMs = TIME_BUDGET_MS;
+
+    /** Accept previously supported client values, but always use the fixed budget. */
+    public void setTimeBudgetMs(int value) {
+        timeBudgetMs = value == 3000 || value == 6000 ? TIME_BUDGET_MS : value;
+    }
 
     public static boolean isSupportedTimeBudget(int value) {
-        return value == SHORT_TIME_BUDGET_MS || value == LONG_TIME_BUDGET_MS;
+        return value == TIME_BUDGET_MS;
     }
 
     @Min(1)

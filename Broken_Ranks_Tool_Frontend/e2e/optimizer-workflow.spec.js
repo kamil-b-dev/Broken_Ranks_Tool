@@ -57,11 +57,11 @@ for (const [layout, width] of [
         await goal.selectOption("CRITICAL_CHANCE");
         if (layout === "mobile") {
             await page.getByRole("button", { name: "Ustaw dozwolone zmiany", exact: true }).click();
-            await expect(page.getByLabel("Maksymalna liczba działań w planie")).toBeVisible();
+            await expect(page.getByLabel("Maksymalna ilość działań")).toBeVisible();
             await expect(goal).toBeVisible();
             await page.getByRole("button", { name: "Ustaw blokady buildu", exact: true }).click();
         } else {
-            await expect(page.getByLabel("Maksymalna liczba działań w planie")).toBeVisible();
+            await expect(page.getByLabel("Maksymalna ilość działań")).toBeVisible();
             const locks = page.getByRole("button", { name: /Blokady i wykluczenia/ });
             await expect(locks).toHaveAttribute("aria-expanded", "true");
             await locks.click();

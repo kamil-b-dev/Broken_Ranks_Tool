@@ -109,7 +109,7 @@ describe("useOptimizerConfigFiles", () => {
             maxVariantLossPercent: 25,
             advisorProfession: "PHYSICAL",
             advisorGoal: "DAMAGE",
-            advisorSearch: { targetMode: "GAIN", target: 15, maxActions: 2, timeBudgetMs: 6000 },
+            advisorSearch: { targetMode: "GAIN", target: 15, maxActions: 2, timeBudgetMs: 4000 },
             advisorProtectedModifiers: { CRITICAL_CHANCE: { enabled: true, loss: 0 } },
             advisorAllowedChanges: expect.objectContaining({ items: true, drifs: false }),
         });

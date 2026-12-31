@@ -41,7 +41,7 @@ describe("OpenAPI optimizer contract", () => {
 
     it("documents the supported advisor budgets and action range", () => {
         const options = contract.components.schemas.AdvisorOptions.properties;
-        expect(options.timeBudgetMs.enum).toEqual([3000, 6000]);
+        expect(options.timeBudgetMs.enum).toEqual([4000]);
         expect(options.maxActions).toMatchObject({ type: "integer", minimum: 1, maximum: 10 });
     });
 

@@ -215,7 +215,7 @@ test("preserves advisor exclusions and reopens a complete saved analysis without
     await page.getByRole("checkbox", { name: "Gwiazdki", exact: true }).uncheck();
     await page.getByRole("checkbox", { name: "Ulepszanie drifów", exact: true }).check();
     await page.getByRole("checkbox", { name: "Zakupy drifów", exact: true }).check();
-    await page.getByLabel("Maksymalna liczba działań w planie").selectOption("1");
+    await page.getByLabel("Maksymalna ilość działań").selectOption("1");
     const locks = page.getByRole("button", { name: /Blokady i wykluczenia/ });
     await locks.click();
     await expect(locks).toHaveAttribute("aria-expanded", "true");

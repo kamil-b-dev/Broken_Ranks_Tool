@@ -116,7 +116,6 @@ class OptimizationArcherPerformanceBenchmark {
         advisorOptions.setGoal(DRIF_BONUS_TYPE.CRITICAL_CHANCE);
         advisorOptions.setStrategy(AdvisorOptions.Strategy.BEST_RESULT);
         advisorOptions.setMaxActions(10);
-        advisorOptions.setTimeBudgetMs(6000);
         advisorOptions.setPurchaseScope(AdvisorOptions.PurchaseScope.ANY);
         advisorOptions.getAllowedChanges().setItems(true);
         advisorOptions.getAllowedChanges().setDrifs(true);

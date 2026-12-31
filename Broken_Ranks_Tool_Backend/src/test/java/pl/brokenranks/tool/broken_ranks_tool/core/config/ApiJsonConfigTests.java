@@ -21,6 +21,17 @@ class ApiJsonConfigTests {
         return builder.build();
     }
 
+    @Test
+    void normalizesLegacyAdvisorBudgetsFromJson() {
+        for (int budget : new int[] {3000, 4000, 6000}) {
+            var request =
+                    mapper.readValue(
+                            "{\"advisor\":{\"timeBudgetMs\":" + budget + "}}",
+                            OptimizationRequest.class);
+            assertThat(request.getAdvisor().getTimeBudgetMs()).isEqualTo(4000);
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {

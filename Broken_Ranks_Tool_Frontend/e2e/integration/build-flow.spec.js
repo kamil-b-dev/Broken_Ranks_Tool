@@ -180,8 +180,8 @@ test("cancels a running advisor without requiring a plan before cancellation", a
     await page.getByRole("button", { name: /^Doradca/ }).click();
     await page.getByLabel("Główny cel").selectOption("HIT_CHANCE_MENTAL");
     await page.getByLabel("Strategia planu").selectOption("BEST_RESULT");
-    await page.getByLabel("Maksymalna liczba działań w planie").selectOption("10");
-    await page.getByLabel("Budżet czasu analizy").selectOption("6000");
+    await page.getByLabel("Maksymalna ilość działań").selectOption("10");
+    await expect(page.getByText("4 s", { exact: true })).toBeVisible();
     await page.getByLabel("Zakupy drifów", { exact: true }).check();
     await page.getByLabel("Zakupy przedmiotów", { exact: true }).check();
     await page.getByLabel("Ulepszanie drifów", { exact: true }).check();
@@ -257,7 +257,7 @@ test("applies a verified advisor purchase plan explicitly", async ({ page, reque
     await page.getByRole("link", { name: /Optymalizator drifów/ }).click();
     await page.getByRole("button", { name: /^Doradca/ }).click();
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
-    await page.getByLabel("Maksymalna liczba działań w planie").selectOption("1");
+    await page.getByLabel("Maksymalna ilość działań").selectOption("1");
     await page.getByLabel("Zakupy drifów", { exact: true }).check();
     const result = page.waitForResponse(
         (res) => res.url().endsWith("/api/optimizer/drifs") && res.request().method() === "POST"

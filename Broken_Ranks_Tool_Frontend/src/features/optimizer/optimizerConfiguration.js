@@ -14,7 +14,7 @@ import {
 import {
     DEFAULT_ADVISOR_CHANGES,
     DEFAULT_ADVISOR_SEARCH,
-    normalizeAdvisorTimeBudget,
+    ADVISOR_TIME_BUDGET_MS,
     normalizeAdvisorPurchaseScope,
     normalizeAdvisorExclusions,
 } from "./advisor/advisorConfiguration";
@@ -259,9 +259,7 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
                       1,
                       10
                   ),
-                  timeBudgetMs: normalizeAdvisorTimeBudget(
-                      payload.settings.advisorSearch.timeBudgetMs
-                  ),
+                  timeBudgetMs: ADVISOR_TIME_BUDGET_MS,
                   limitBenefitToTarget:
                       payload.settings.advisorSearch.limitBenefitToTarget === true,
               }

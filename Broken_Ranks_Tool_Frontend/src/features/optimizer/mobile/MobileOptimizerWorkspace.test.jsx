@@ -221,7 +221,7 @@ describe("mobile optimizer integration", () => {
         section("Dozwolone zmiany");
         change("Profil buildu", "MAGICAL");
         fireEvent.click(screen.getByLabelText("Ulepszanie drifów"));
-        change("Maksymalna liczba działań w planie", "10");
+        change("Maksymalna ilość działań", "10");
         click("Analizuj build");
         await waitFor(() => expect(requestBody?.advisor?.maxActions).toBe(10));
         expect(requestBody.advisor.profession).toBe("MAGICAL");

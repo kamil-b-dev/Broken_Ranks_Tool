@@ -162,13 +162,13 @@ test("advisor preserves settings, cancels from another section and rejects a sta
     await accessible(page);
     await section(page, "Dozwolone zmiany").tap();
     await page.getByLabel("Ulepszanie drifów").check();
-    await page.getByLabel("Maksymalna liczba działań w planie").selectOption("10");
-    await page.getByLabel("Budżet czasu analizy").selectOption("6000");
+    await page.getByLabel("Maksymalna ilość działań").selectOption("10");
+    await expect(page.getByText("4 s", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Analizuj build" }).tap();
     await expect.poll(() => request?.advisor?.maxActions).toBe(10);
     expect(request.advisor).toMatchObject({
         strategy: "BEST_RESULT",
-        timeBudgetMs: 6000,
+        timeBudgetMs: 4000,
         allowedChanges: { drifUpgrades: true },
     });
     await section(page, "Build i blokady").tap();
