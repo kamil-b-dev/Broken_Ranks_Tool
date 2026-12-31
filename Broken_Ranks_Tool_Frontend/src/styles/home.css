@@ -230,3 +230,35 @@
     font-size: clamp(2.45rem, 4vw, 4rem);
     line-height: 1.08;
 }
+
+/* Keep the dashboard in the darker left side of the artwork. */
+@media (min-width: 901px) {
+    .app-shell-home .home-intro {
+        width: min(100%, 74rem);
+        margin-inline: 0;
+        padding: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3.2vw, 4rem);
+    }
+    .app-shell-home .home-hero-art {
+        background-position: right center;
+    }
+    .app-shell-home .home-hero-shade {
+        background:
+            linear-gradient(90deg, #080706fa 0%, #0c0b09f0 38%, #0b0908a0 62%, #0b090822 100%),
+            linear-gradient(0deg, #0b0908 0%, transparent 55%);
+    }
+}
+@media (min-width: 1200px) {
+    .app-shell-home .home-dashboard {
+        grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.9fr);
+        gap: 1.25rem;
+    }
+    .app-shell-home .home-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+    }
+    .app-shell-home .home-task {
+        min-height: 5.25rem;
+        gap: 0.55rem;
+        padding: 0.65rem 0.7rem;
+    }
+}
