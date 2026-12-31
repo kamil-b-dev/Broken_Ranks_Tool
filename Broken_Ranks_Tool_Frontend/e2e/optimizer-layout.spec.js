@@ -54,7 +54,7 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         true
     );
     expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
-    if (advisory && width >= 1280) expect(reportBox.width).toBeGreaterThan(goalsBox.width);
+    if (advisory && width >= 1280) expect(reportBox.width).toBeLessThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: /Źródło i uruchomienie/ });
     const [railBox, goalZone, optionsZone, resultZone, settingsBox, locksBox] = await Promise.all([
@@ -77,9 +77,18 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         )
     ).toBe(width >= 1024 ? 2 : 1);
     if (width >= 1024) {
-        expect(reportBox.width).toBeGreaterThanOrEqual(375);
+        expect(reportBox.width).toBeGreaterThanOrEqual(319);
         expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
         expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
+        expect(Math.abs(goalZone.width / resultZone.width - 1.5)).toBeLessThan(0.08);
+        if (!advisory && !reorganizing) {
+            const [bonuses, priorities] = await Promise.all([
+                page.locator(".optimizer-bonus-column").boundingBox(),
+                page.locator(".optimizer-priority-column").boundingBox(),
+            ]);
+            expect(Math.abs(bonuses.width / priorities.width - 0.5)).toBeLessThan(0.08);
+            expect(Math.abs(priorities.width / resultZone.width - 1)).toBeLessThan(0.12);
+        }
     } else {
         expect(resultZone.y).toBeGreaterThanOrEqual(goalZone.y + goalZone.height - 1);
     }

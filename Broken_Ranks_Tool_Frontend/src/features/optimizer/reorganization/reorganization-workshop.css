@@ -2,12 +2,12 @@
    report are all present on desktop, with room for both item and socket names. */
 @media (min-width: 1280px) {
     .optimizer-console.is-reorganization .optimizer-flow-grid {
-        grid-template-columns: minmax(27rem, 1.08fr) minmax(28rem, 1.27fr);
+        grid-template-columns: minmax(27rem, 3fr) minmax(22rem, 2fr);
     }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
     .optimizer-console.is-reorganization .optimizer-flow-grid {
-        grid-template-columns: minmax(26rem, 1fr) minmax(25rem, 1fr);
+        grid-template-columns: minmax(26rem, 3fr) minmax(22rem, 2fr);
     }
 }
 
