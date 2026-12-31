@@ -620,6 +620,7 @@
 
 /* Compact statistics use parallel tables when there is room, without a nested scrollbar. */
 .build-comparison-table.is-compact {
+    container: comparison-statistics / inline-size;
     min-width: 0;
     flex: 0 0 auto;
     overflow: visible;
@@ -627,12 +628,13 @@
 
 .build-comparison-compact-panels {
     display: grid;
-    grid-template-columns: repeat(var(--stat-panels), minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     gap: 0.5rem;
 }
 
 .build-comparison-compact-panel {
+    container: comparison-category / inline-size;
     min-width: 0;
     border: 1px solid rgba(82, 61, 43, 0.58);
 }
@@ -704,17 +706,54 @@
     outline: 1px solid var(--ui-text-dim);
 }
 
-.build-comparison-table.is-narrow .build-comparison-row {
-    grid-template-columns: repeat(var(--comparison-columns), minmax(0, 1fr));
+/* Keep the three categories together on desktop; stack them when space is limited. */
+@container comparison-statistics (max-width: 46rem) {
+    .build-comparison-compact-panels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-.build-comparison-table.is-narrow .build-comparison-label {
-    grid-column: 1 / -1;
-    border-right: 0;
+@container comparison-statistics (max-width: 30rem) {
+    .build-comparison-compact-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
-.build-comparison-table.is-narrow .build-comparison-header > span {
-    display: none;
+@container comparison-category (max-width: 15rem) {
+    .build-comparison-table.is-compact .build-comparison-row {
+        grid-template-columns: repeat(var(--comparison-columns), minmax(0, 1fr));
+    }
+
+    .build-comparison-table.is-compact .build-comparison-label {
+        grid-column: 1 / -1;
+        border-right: 0;
+    }
+
+    .build-comparison-table.is-compact .build-comparison-header > span {
+        display: none;
+    }
+}
+
+@container comparison-category (max-width: 19rem) {
+    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-row {
+        grid-template-columns: repeat(var(--comparison-columns), minmax(0, 1fr));
+    }
+
+    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-label {
+        grid-column: 1 / -1;
+        border-right: 0;
+    }
+
+    .build-comparison-table.is-compact[data-build-count="3"] .build-comparison-header > span {
+        display: none;
+    }
+}
+
+.build-comparison-category-empty {
+    margin: 0;
+    padding: 0.55rem 0.4rem;
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
 }
 
 .build-comparison-drif-view > .build-drif-result-heading {

@@ -128,6 +128,23 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
     const table = view.locator(".build-comparison-table.is-compact");
     await expect(table.locator(".build-comparison-label")).toHaveCount(25);
+    const panels = table.locator(".build-comparison-compact-panel");
+    await expect(panels).toHaveCount(3);
+    for (const [index, category] of ["offensive", "defensive", "utility"].entries()) {
+        await expect(panels.nth(index).locator(".build-comparison-stat-section")).toHaveAttribute(
+            "data-category",
+            category
+        );
+    }
+    await expect
+        .poll(() =>
+            table
+                .locator(".build-comparison-compact-panels")
+                .evaluate(
+                    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
+                )
+        )
+        .toBe(3);
     await expect
         .poll(() =>
             table.evaluate((element) => {
@@ -137,12 +154,12 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
                         element.getBoundingClientRect().bottom <=
                         viewport.getBoundingClientRect().bottom,
                     fitsHorizontally: element.scrollWidth <= element.clientWidth + 1,
-                    multiplePanels:
-                        element.querySelectorAll(".build-comparison-compact-panel").length >= 2,
+                    categoryPanels:
+                        element.querySelectorAll(".build-comparison-compact-panel").length === 3,
                 };
             })
         )
-        .toEqual({ fitsVertically: true, fitsHorizontally: true, multiplePanels: true });
+        .toEqual({ fitsVertically: true, fitsHorizontally: true, categoryPanels: true });
     await page.setViewportSize({ width: 1366, height: 768 });
     await expect
         .poll(() =>
@@ -218,4 +235,13 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
             workspace.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
         )
         .toBe(812 - 80);
+    await expect
+        .poll(() =>
+            table
+                .locator(".build-comparison-compact-panels")
+                .evaluate(
+                    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
+                )
+        )
+        .toBe(1);
 });
