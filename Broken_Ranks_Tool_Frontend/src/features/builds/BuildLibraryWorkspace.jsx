@@ -41,9 +41,7 @@ const BuildLibraryWorkspace = ({
         const normalize = (value) => String(value ?? "").toLocaleLowerCase(locale);
         const term = normalize(query.trim());
         const matching = builds.filter((build) =>
-            [build.name, ...(build.tags || []), build.notes].some((value) =>
-                normalize(value).includes(term)
-            )
+            [build.name, build.notes].some((value) => normalize(value).includes(term))
         );
         if (order === "name") return matching.sort((a, b) => a.name.localeCompare(b.name, locale));
         if (order === "newest") {
@@ -114,7 +112,7 @@ const BuildLibraryWorkspace = ({
                             <input
                                 type="search"
                                 value={query}
-                                placeholder={t("Nazwa, oznaczenie lub notatka")}
+                                placeholder={t("Nazwa lub notatka")}
                                 onChange={(event) => setQuery(event.target.value)}
                             />
                         </label>

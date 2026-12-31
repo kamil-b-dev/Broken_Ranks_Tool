@@ -86,7 +86,7 @@ describe("BuildLibraryWorkspace", () => {
         expect(props.onRemove).toHaveBeenCalledWith("a");
     });
 
-    it("finds builds by name, tags and notes without losing comparison selection", async () => {
+    it("finds builds by name and note without losing comparison selection", async () => {
         const user = userEvent.setup();
         props.builds = [
             { ...build("a", "Mag", "2026-09-10"), tags: ["ogień"] },
@@ -105,8 +105,11 @@ describe("BuildLibraryWorkspace", () => {
         await user.click(screen.getByRole("button", { name: /Wróć do listy buildów/ }));
         expect(screen.getByRole("heading", { name: "Zapisane buildy" })).toHaveFocus();
         await user.clear(query);
-        await user.type(query, "ogień");
+        await user.type(query, "Mag");
         expect(screen.getByRole("checkbox", { name: "Porównaj" })).toBeChecked();
+        await user.clear(query);
+        await user.type(query, "ogień");
+        expect(screen.getByText("Brak pasujących buildów")).toBeVisible();
         await user.clear(query);
         await user.type(query, "nieistniejący");
         expect(screen.getByText("Brak pasujących buildów")).toBeVisible();

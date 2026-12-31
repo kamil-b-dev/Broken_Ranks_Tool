@@ -33,44 +33,14 @@ export default function BuildRecordTools({ record, data, library }) {
                     onChange={(event) => setNotes(event.target.value)}
                 />
             </label>
-            <button
-                type="button"
-                disabled={!library?.updateMetadata || busy}
-                onClick={() => run(() => library.updateMetadata(record.id, { notes }))}
-            >
-                {t("Zapisz opis")}
-            </button>
-            {!!record.revisions?.length && (
-                <div className="build-tools-row">
-                    <label>
-                        {t("Wersja buildu")}
-                        <select
-                            value={version}
-                            onChange={(event) => setVersion(event.target.value)}
-                        >
-                            {record.revisions.map((entry, index) => (
-                                <option
-                                    key={index}
-                                    value={index}
-                                >{`${index + 1} · ${entry.updatedAt}`}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                            run(() => {
-                                parseBuildPayload(record.revisions[Number(version)].payload, data);
-                                return library.restoreVersion(record.id, Number(version));
-                            })
-                        }
-                    >
-                        {t("Przywróć wersję")}
-                    </button>
-                </div>
-            )}
-            <div className="build-tools-row">
+            <div className="build-record-actions">
+                <button
+                    type="button"
+                    disabled={!library?.updateMetadata || busy}
+                    onClick={() => run(() => library.updateMetadata(record.id, { notes }))}
+                >
+                    {t("Zapisz opis")}
+                </button>
                 <button
                     type="button"
                     disabled={busy || !library?.updateCalculation}
@@ -107,6 +77,36 @@ export default function BuildRecordTools({ record, data, library }) {
                     {t("Udostępnij link")}
                 </button>
             </div>
+            {!!record.revisions?.length && (
+                <div className="build-tools-row">
+                    <label>
+                        {t("Wersja buildu")}
+                        <select
+                            value={version}
+                            onChange={(event) => setVersion(event.target.value)}
+                        >
+                            {record.revisions.map((entry, index) => (
+                                <option
+                                    key={index}
+                                    value={index}
+                                >{`${index + 1} · ${entry.updatedAt}`}</option>
+                            ))}
+                        </select>
+                    </label>
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                            run(() => {
+                                parseBuildPayload(record.revisions[Number(version)].payload, data);
+                                return library.restoreVersion(record.id, Number(version));
+                            })
+                        }
+                    >
+                        {t("Przywróć wersję")}
+                    </button>
+                </div>
+            )}
             {link && (
                 <label>
                     {t("Link do podglądu")}
