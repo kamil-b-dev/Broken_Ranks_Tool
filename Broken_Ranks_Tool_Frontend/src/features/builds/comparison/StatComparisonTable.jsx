@@ -21,8 +21,8 @@ const StatRows = ({ builds, rows, category, drifBuilds }) => {
                         <div className="build-comparison-drif-sources">
                             {drifBuilds[index].locationsByBonus.get(row.key).map((entry) => (
                                 <div key={entry.id}>
-                                    <small>{entry.name}</small>
-                                    <DrifLocationList locations={entry.locations} />
+                                    <small>{entry.name}:</small>{" "}
+                                    <DrifLocationList locations={entry.locations} compact />
                                 </div>
                             ))}
                         </div>

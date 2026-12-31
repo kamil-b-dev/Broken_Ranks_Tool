@@ -40,9 +40,13 @@
     height: auto;
     grid-template-columns: minmax(0, 1fr);
 }
-.mobile-app .build-library-theme .build-comparison-panel {
+.mobile-app .build-library-theme .build-library-list-panel {
+    position: static;
     height: auto;
-    min-height: calc(100dvh - 5rem);
+}
+.mobile-app .build-library-theme .build-comparison-workspace {
+    height: calc(100dvh - 5rem - env(safe-area-inset-bottom, 0px));
+    scroll-margin-top: env(safe-area-inset-top, 0px);
 }
 .mobile-app .build-library-theme .build-library-list {
     overflow: visible;

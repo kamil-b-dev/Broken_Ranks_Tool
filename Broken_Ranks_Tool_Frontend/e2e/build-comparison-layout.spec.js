@@ -42,15 +42,31 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
     await checks.nth(1).check();
     await page.getByRole("tab", { name: "Drify", exact: true }).click();
 
-    const panel = page.locator(".build-comparison-panel");
+    const workspace = page.locator(".build-comparison-workspace");
     await expect
         .poll(() =>
-            panel.evaluate((element) =>
-                Math.round(element.getBoundingClientRect().height + 32 - window.innerHeight)
+            workspace.evaluate((element) =>
+                Math.abs(Math.round(element.getBoundingClientRect().top))
             )
         )
-        .toBe(0);
+        .toBe(16);
+    await expect
+        .poll(() =>
+            workspace.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
+        )
+        .toBe(900 - 16);
+    const listPanel = page.locator(".build-library-list-panel");
+    await expect
+        .poll(() =>
+            listPanel.evaluate((element) =>
+                Math.abs(Math.round(element.getBoundingClientRect().top))
+            )
+        )
+        .toBe(16);
     const view = page.locator(".build-comparison-drif-view");
+    await expect
+        .poll(() => view.evaluate((element) => Math.round(element.getBoundingClientRect().bottom)))
+        .toBe(900 - 16);
     await expect(view.locator(".build-drif-common .build-drif-location-list li")).toHaveCount(2);
     await expect(view.locator(".build-drif-common").getByText(/^Zbroja/)).toHaveCount(2);
     await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
@@ -58,6 +74,7 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
         has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
     });
     await expect(statRow.locator(".build-comparison-drif-sources")).toHaveCount(2);
+    await expect(statRow.locator(".build-drif-location-list.is-compact")).toHaveCount(2);
     await expect(statRow.getByText(/^Zbroja/)).toHaveCount(2);
     const header = view.locator(".build-comparison-header");
     await expect(header).toBeAttached();
@@ -78,4 +95,21 @@ test("drif comparison shows locations in a full-height panel with a sticky heade
             })
         )
         .toBe(0);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/builds?ui=mobile");
+    await checks.nth(0).check();
+    await checks.nth(1).check();
+    await page.getByRole("tab", { name: "Drify", exact: true }).click();
+    await expect
+        .poll(() =>
+            workspace.evaluate((element) =>
+                Math.abs(Math.round(element.getBoundingClientRect().top))
+            )
+        )
+        .toBe(0);
+    await expect
+        .poll(() =>
+            workspace.evaluate((element) => Math.round(element.getBoundingClientRect().bottom))
+        )
+        .toBe(812 - 80);
 });

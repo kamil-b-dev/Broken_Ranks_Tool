@@ -576,23 +576,62 @@
     border: 1px solid rgba(107, 72, 40, 0.64);
 }
 
+/* Keep the tabs and their scrollable content together within the viewport. */
+.build-comparison-workspace {
+    display: flex;
+    min-height: 0;
+    height: calc(100vh - 2rem);
+    height: calc(100dvh - 2rem);
+    flex-direction: column;
+    margin-top: 0.75rem;
+    scroll-margin-top: 1rem;
+}
+
+.build-comparison-workspace > .build-comparison-toolbar {
+    flex: 0 0 auto;
+    margin-top: 0;
+}
+
+.build-comparison-workspace > [role="tabpanel"] {
+    min-height: 0;
+    flex: 1;
+}
+
+.build-comparison-workspace > #build-comparison-panel-character:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
+
+.build-drif-location-list.is-compact {
+    display: inline;
+}
+
+.build-drif-location-list.is-compact li {
+    display: inline;
+}
+
+.build-drif-location-list.is-compact li:not(:last-child)::after {
+    content: "; ";
+}
+
 .build-comparison-drif-sources {
-    display: grid;
-    gap: 0.2rem;
-    margin-top: 0.3rem;
-    padding-top: 0.25rem;
-    border-top: 1px solid rgba(126, 90, 47, 0.3);
+    margin-top: 0.15rem;
     color: var(--ui-text-dim);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
-.build-comparison-drif-sources > div {
-    display: grid;
-    gap: 0.1rem;
+.build-comparison-drif-sources small {
+    display: inline;
+    margin: 0;
+    font-size: inherit;
 }
 
-.build-comparison-drif-sources small {
-    margin: 0;
+.build-comparison-drif-view .build-comparison-row:not(.build-comparison-header) > * {
+    padding-block: 0.35rem;
+}
+
+.build-comparison-drif-view .build-comparison-row > div {
+    justify-content: flex-start;
 }

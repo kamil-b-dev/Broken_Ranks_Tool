@@ -75,15 +75,11 @@
         grid-template-columns: 1fr;
     }
 
-    .build-library-list-panel {
+    .build-library-layout > .build-library-list-panel {
+        position: static;
+        height: auto;
         min-height: 28rem;
         max-height: 38rem;
-    }
-
-    .build-comparison-panel {
-        height: calc(100vh - 2rem);
-        height: calc(100dvh - 2rem);
-        min-height: 0;
     }
 }
 

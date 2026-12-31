@@ -1,5 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
     DRIF_CATEGORY_LABELS,
     DRIF_CATEGORY_ORDER,
@@ -27,6 +27,11 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
 
     const [activeSection, setActiveSection] = useState("equipment");
     const [onlyDifferences, setOnlyDifferences] = useState(true);
+    const workspaceRef = useRef(null);
+    const changeSection = (section) => {
+        setActiveSection(section);
+        workspaceRef.current?.scrollIntoView?.({ block: "start" });
+    };
     const equipmentRows = useMemo(
         () => createEquipmentComparisonRows(builds, items),
         [builds, items]
@@ -118,77 +123,79 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                     {t("wspólnych drifów")}
                 </span>
             </div>
-            <div className="build-comparison-toolbar">
-                <TabList
-                    label={t("Zakres porównania buildów")}
-                    idPrefix="build-comparison"
-                    tabs={COMPARISON_TABS}
-                    active={activeSection}
-                    onChange={setActiveSection}
-                />
-                <label>
-                    <input
-                        type="checkbox"
-                        checked={onlyDifferences}
-                        onChange={(event) => setOnlyDifferences(event.target.checked)}
+            <div className="build-comparison-workspace" ref={workspaceRef}>
+                <div className="build-comparison-toolbar">
+                    <TabList
+                        label={t("Zakres porównania buildów")}
+                        idPrefix="build-comparison"
+                        tabs={COMPARISON_TABS}
+                        active={activeSection}
+                        onChange={changeSection}
                     />
-                    {t("W tabelach: tylko różnice")}
-                </label>
-            </div>
+                    <label>
+                        <input
+                            type="checkbox"
+                            checked={onlyDifferences}
+                            onChange={(event) => setOnlyDifferences(event.target.checked)}
+                        />
+                        {t("W tabelach: tylko różnice")}
+                    </label>
+                </div>
 
-            {activeSection === "equipment" && (
-                <EquipmentComparisonTable
-                    active={activeSection === "equipment"}
-                    builds={builds}
-                    rows={equipmentRows}
-                    onlyDifferences={onlyDifferences}
-                    comparisonStyle={comparisonStyle}
-                />
-            )}
-
-            <div
-                id="build-comparison-panel-character"
-                role="tabpanel"
-                aria-labelledby="build-comparison-tab-character"
-                tabIndex={0}
-                hidden={activeSection !== "character"}
-            >
-                {activeSection === "character" && (
-                    <StatComparisonTable
+                {activeSection === "equipment" && (
+                    <EquipmentComparisonTable
+                        active={activeSection === "equipment"}
                         builds={builds}
-                        sections={characterSections}
+                        rows={equipmentRows}
                         onlyDifferences={onlyDifferences}
                         comparisonStyle={comparisonStyle}
                     />
                 )}
-            </div>
 
-            <div
-                id="build-comparison-panel-drifs"
-                role="tabpanel"
-                aria-labelledby="build-comparison-tab-drifs"
-                tabIndex={0}
-                hidden={activeSection !== "drifs"}
-                className="build-comparison-drif-view custom-scrollbar"
-            >
-                {activeSection === "drifs" && (
-                    <>
-                        <DrifComposition
-                            analysis={drifAnalysis}
-                            comparisonStyle={comparisonStyle}
-                        />
-                        <div className="build-drif-result-heading">
-                            <strong>{t("Różnica w statystykach")}</strong>
-                        </div>
+                <div
+                    id="build-comparison-panel-character"
+                    role="tabpanel"
+                    aria-labelledby="build-comparison-tab-character"
+                    tabIndex={0}
+                    hidden={activeSection !== "character"}
+                >
+                    {activeSection === "character" && (
                         <StatComparisonTable
                             builds={builds}
-                            sections={drifSections}
+                            sections={characterSections}
                             onlyDifferences={onlyDifferences}
                             comparisonStyle={comparisonStyle}
-                            drifBuilds={drifAnalysis.builds}
                         />
-                    </>
-                )}
+                    )}
+                </div>
+
+                <div
+                    id="build-comparison-panel-drifs"
+                    role="tabpanel"
+                    aria-labelledby="build-comparison-tab-drifs"
+                    tabIndex={0}
+                    hidden={activeSection !== "drifs"}
+                    className="build-comparison-drif-view custom-scrollbar"
+                >
+                    {activeSection === "drifs" && (
+                        <>
+                            <DrifComposition
+                                analysis={drifAnalysis}
+                                comparisonStyle={comparisonStyle}
+                            />
+                            <div className="build-drif-result-heading">
+                                <strong>{t("Różnica w statystykach")}</strong>
+                            </div>
+                            <StatComparisonTable
+                                builds={builds}
+                                sections={drifSections}
+                                onlyDifferences={onlyDifferences}
+                                comparisonStyle={comparisonStyle}
+                                drifBuilds={drifAnalysis.builds}
+                            />
+                        </>
+                    )}
+                </div>
             </div>
 
             {activeSection !== "equipment" && builds.some((build) => !build.stats) && (
