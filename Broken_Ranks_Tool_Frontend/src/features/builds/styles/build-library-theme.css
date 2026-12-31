@@ -64,8 +64,7 @@
         .build-comparison-stat-section > header strong,
         .build-drif-analysis-heading strong,
         .build-drif-result-heading strong,
-        .build-drif-profile-label strong,
-        .build-drif-unique-grid article > strong
+        .build-drif-profile-label strong
     ) {
     color: var(--library-gold);
 }
@@ -76,8 +75,7 @@
         .build-comparison-hero strong,
         .build-comparison-row strong,
         .build-drif-profile-grid > strong,
-        .build-drif-profile-row > div > strong,
-        .build-drif-token > span strong
+        .build-drif-profile-row > div > strong
     ) {
     color: var(--library-text);
 }
@@ -98,13 +96,8 @@
         .build-drif-analysis-heading small,
         .build-drif-result-heading small,
         .build-drif-profile-grid > strong small,
-        .build-drif-profile-label small,
         .build-drif-profile-row > div > span,
-        .build-drif-category-groups > div > span,
-        .build-drif-token > span small,
-        .build-drif-token > em,
-        .build-drif-empty,
-        .build-drif-unique-grid article > small
+        .build-drif-empty
     ) {
     color: var(--library-muted);
 }
@@ -278,12 +271,7 @@
     background: rgba(3, 4, 5, 0.62);
 }
 
-.build-library-theme .build-drif-token {
-    background-color: rgba(6, 5, 7, 0.72);
-}
-
-.build-library-theme .build-drif-profile-row > div i.has-value,
-.build-library-theme .build-drif-token > i {
+.build-library-theme .build-drif-profile-row > div i.has-value {
     color: var(--library-gold);
     border-color: var(--library-line);
     background: var(--library-inset);

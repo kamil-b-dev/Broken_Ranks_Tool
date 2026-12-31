@@ -129,15 +129,6 @@
     .build-comparison-toolbar button {
         white-space: nowrap;
     }
-
-    .build-drif-unique-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .build-drif-unique-grid article {
-        border-right: 0;
-        border-bottom: 1px solid rgba(76, 57, 41, 0.52);
-    }
 }
 
 @media (max-width: 1250px) {

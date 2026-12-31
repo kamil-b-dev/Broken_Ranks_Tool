@@ -126,7 +126,17 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await expect(view.locator(".build-drif-common .build-drif-location-list li")).toHaveCount(2);
     await expect(view.locator(".build-drif-common").getByText(/^Zbroja/)).toHaveCount(2);
     await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
-    const table = view.locator(".build-comparison-table.is-compact");
+    const commonTable = view.locator(".build-drif-common .build-drif-composition-table");
+    const uniqueTable = view.locator(".build-drif-unique .build-drif-composition-table");
+    await expect(commonTable.locator(".build-drif-table-row")).toHaveCount(1);
+    await expect(
+        commonTable.locator(".build-drif-table-row .build-drif-location-list li")
+    ).toHaveCount(2);
+    await expect(uniqueTable.locator(".build-drif-table-row")).toHaveCount(25);
+    await expect(
+        uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
+    ).toHaveCount(2);
+    const table = view.locator(":scope > .build-comparison-table.is-compact");
     await expect(table.locator(".build-comparison-label")).toHaveCount(25);
     const panels = table.locator(".build-comparison-compact-panel");
     await expect(panels).toHaveCount(3);
@@ -174,14 +184,14 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         )
         .toBe(true);
     await page.setViewportSize({ width: 1600, height: 900 });
-    const statRow = view.locator(".build-comparison-row").filter({
+    const statRow = table.locator(".build-comparison-row").filter({
         has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
     });
     await expect(statRow.locator(".build-comparison-drif-sources")).toHaveCount(2);
     await expect(statRow.getByText(/Band/)).toHaveCount(2);
     await expect(statRow).not.toContainText("podręcznika");
     await expect(statRow).toContainText("poz. 1");
-    const header = view.locator(".build-comparison-header").first();
+    const header = table.locator(".build-comparison-header").first();
     await expect(header).toBeAttached();
     await view.evaluate((element) => {
         const header = element.querySelector(".build-comparison-header");
@@ -201,6 +211,9 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         )
         .toBe(0);
     await checks.nth(2).check();
+    await expect(
+        uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
+    ).toHaveCount(3);
     await page.setViewportSize({ width: 1366, height: 768 });
     await view.evaluate((element) => {
         element.scrollTop = 0;
