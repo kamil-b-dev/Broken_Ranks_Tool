@@ -99,3 +99,39 @@ test.describe("mobile slot navigation", () => {
         ).toBeVisible();
     });
 });
+
+for (const width of [1440, 1100]) {
+    test(
+        "desktop positions the catalog, equipment and slot editor at " + width + "px",
+        async ({ page }) => {
+            await mockBuilder(page);
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto("/builder");
+
+            const database = page.locator(".builder-workspace-grid > .builder-database-column");
+            const equipment = page.locator(".builder-workspace-grid > .builder-equipment-column");
+            const editor = page.locator(".builder-workspace-grid > .builder-slot-editor-column");
+            await expect(database).toBeVisible();
+            await expect(equipment).toBeVisible();
+            await expect(editor).toBeVisible();
+            const databaseBox = await database.boundingBox();
+            const equipmentBox = await equipment.boundingBox();
+            const editorBox = await editor.boundingBox();
+            expect(databaseBox?.x).toBeLessThan(equipmentBox?.x);
+            expect(equipmentBox?.width).toBeGreaterThan(databaseBox?.width);
+            if (width > 1250) {
+                expect(equipmentBox?.x).toBeLessThan(editorBox?.x);
+                expect(editorBox?.y).toBe(databaseBox?.y);
+            } else {
+                expect(editorBox?.x).toBe(databaseBox?.x);
+                expect(editorBox?.y).toBeGreaterThan(databaseBox?.y);
+            }
+
+            const profession = page.locator(".equipment-profession-control");
+            await expect(profession).toHaveCSS("border-top-left-radius", "0px");
+            await expect(profession).toHaveCSS("border-top-right-radius", "0px");
+            await expect(profession).toHaveCSS("border-bottom-left-radius", "0px");
+            await expect(profession).toHaveCSS("border-bottom-right-radius", "0px");
+        }
+    );
+}

@@ -223,9 +223,9 @@
 
 /* Keep the editor beside the kit at everyday laptop widths, not beneath the result table. */
 .builder-workspace-grid {
-    grid-template-columns: minmax(30rem, 1.65fr) minmax(19rem, 1fr) minmax(16rem, 0.9fr);
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(30rem, 1.65fr) minmax(19rem, 1fr);
     grid-template-areas:
-        "equipment editor database"
+        "database equipment editor"
         "stats stats stats";
 }
 .builder-workspace-grid > .builder-equipment-column {
@@ -291,11 +291,11 @@
 }
 @media (max-width: 1250px) {
     .builder-workspace-grid {
-        grid-template-columns: minmax(28rem, 1.4fr) minmax(19rem, 1fr);
+        grid-template-columns: minmax(19rem, 1fr) minmax(28rem, 1.4fr);
         grid-template-areas:
-            "equipment editor"
-            "stats stats"
-            "database database";
+            "database equipment"
+            "editor equipment"
+            "stats stats";
     }
     .builder-workspace-grid > .builder-database-column {
         overflow: visible;
