@@ -81,11 +81,6 @@ const HomeWorkspace = ({
             <div className="home-intro">
                 <section className="home-welcome" aria-labelledby="home-title">
                     <Heading id="home-title">{t("Broken Ranks Tool")}</Heading>
-                    <p className="home-lead">
-                        {t(
-                            "Zaplanuj ekwipunek, dobierz drify i sprawdź kolejne kroki rozwoju postaci."
-                        )}
-                    </p>
                 </section>
                 <div className="home-dashboard">
                     <section className="home-workflows" aria-labelledby="home-workflows-title">
@@ -189,11 +184,6 @@ const HomeWorkspace = ({
                         </button>
                     </section>
                 </div>
-                <p className="home-storage-note">
-                    {t(
-                        "Twoje buildy są zapisywane lokalnie. Pamiętaj o kopii zapasowej przed zmianą urządzenia."
-                    )}
-                </p>
             </div>
         </main>
     );
