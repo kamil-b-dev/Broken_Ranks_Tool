@@ -163,6 +163,14 @@ for (const layout of ["desktop", "mobile"])
                     await expect(
                         page.getByRole("group", { name: "Ustawienia i ograniczenia", exact: true })
                     ).toHaveCSS("font-family", /Inter/);
+                    const rows = page.locator(
+                        ".reorganization-constraints .reorganization-protections tbody tr"
+                    );
+                    await expect(rows.first()).toBeVisible();
+                    const heights = await rows.evaluateAll((elements) =>
+                        elements.map((row) => row.getBoundingClientRect().height)
+                    );
+                    expect(Math.max(...heights)).toBeLessThanOrEqual(48);
                 }
                 await expect(page.getByLabel("Dołącz zaznaczone drify z plecaka")).toHaveCount(0);
                 await page.screenshot({

@@ -358,3 +358,77 @@
     .optimizer-apply-variant {
     min-height: 44px;
 }
+
+/* Compact desktop reorganization controls. */
+@media (min-width: 1024px) {
+    .optimizer-console.is-reorganization .reorganization-goals {
+        gap: 0.4rem;
+        padding: 0.5rem 0.6rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-tasks {
+        gap: 0.25rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-tasks button {
+        min-height: 32px;
+        padding: 0.2rem 0.35rem;
+        line-height: 1.2;
+    }
+    .optimizer-console.is-reorganization .reorganization-stone {
+        gap: 0.35rem;
+        padding: 0.45rem 0.55rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-goals label:not(.reorganization-checkbox) {
+        gap: 0.2rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-goals :is(select, input[type="number"]) {
+        min-height: 30px;
+        padding: 0.25rem 0.4rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-add {
+        min-height: 32px;
+        padding: 0.2rem 0.45rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-preflight {
+        padding: 0.25rem 0.45rem;
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-constraints {
+        container: reorg-constraints / inline-size;
+    }
+    .optimizer-console.is-reorganization .reorganization-advanced-open > label {
+        margin: 0 0 0.2rem;
+    }
+    .optimizer-console.is-reorganization .reorganization-constraints .reorganization-checkbox {
+        min-height: 0;
+        gap: 0.3rem;
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-protections tbody :is(th, td) {
+        padding-block: 0.2rem;
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-protections thead th {
+        padding-block: 0.25rem;
+        line-height: 1.2;
+    }
+    .optimizer-console.is-reorganization .reorganization-protection-values {
+        margin-top: 0.1rem;
+        line-height: 1.2;
+    }
+    .optimizer-console.is-reorganization .reorganization-report .reorganization-operations {
+        gap: 0.4rem;
+    }
+    @container reorg-constraints (min-width: 35rem) {
+        .optimizer-console.is-reorganization
+            .reorganization-protections
+            tbody
+            .reorganization-checkbox {
+            display: inline-flex;
+            vertical-align: middle;
+        }
+        .optimizer-console.is-reorganization .reorganization-protection-values {
+            display: inline;
+            margin-inline-start: 0.35rem;
+        }
+    }
+}
