@@ -102,8 +102,9 @@ describe("BuildLibraryWorkspace", () => {
         expect(screen.getByText("Wybrane do porównania: 1/3")).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: /Przejdź do porównania/ }));
         expect(screen.getByRole("heading", { name: "Porównywarka buildów" })).toHaveFocus();
-        await user.click(screen.getByRole("button", { name: /Wróć do listy buildów/ }));
-        expect(screen.getByRole("heading", { name: "Zapisane buildy" })).toHaveFocus();
+        expect(
+            screen.queryByRole("button", { name: /Wróć do listy buildów/ })
+        ).not.toBeInTheDocument();
         await user.clear(query);
         await user.type(query, "Mag");
         expect(screen.getByRole("checkbox", { name: "Porównaj" })).toBeChecked();

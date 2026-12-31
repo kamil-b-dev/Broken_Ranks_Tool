@@ -450,10 +450,6 @@
     cursor: not-allowed;
 }
 
-.build-library-return {
-    margin-top: 0.5rem;
-}
-
 .build-library-theme :is(h3[tabindex], button):focus-visible {
     outline: 2px solid var(--library-gold);
     outline-offset: 3px;

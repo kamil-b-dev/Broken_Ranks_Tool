@@ -35,7 +35,6 @@ const BuildLibraryWorkspace = ({
     const [query, setQuery] = useState("");
     const [order, setOrder] = useState("saved");
     const comparisonHeading = useRef(null);
-    const listHeading = useRef(null);
     const backupHeading = useRef(null);
     const visibleBuilds = useMemo(() => {
         const normalize = (value) => String(value ?? "").toLocaleLowerCase(locale);
@@ -98,9 +97,7 @@ const BuildLibraryWorkspace = ({
                 <aside className="build-library-list-panel workbench">
                     <div className="build-library-panel-heading">
                         <div>
-                            <h3 ref={listHeading} tabIndex={-1}>
-                                {t("Zapisane buildy")}
-                            </h3>
+                            <h3>{t("Zapisane buildy")}</h3>
                         </div>
                         <small className="build-library-matches" aria-live="polite">
                             {t("Widoczne: {0} z {1}", [visibleBuilds.length, builds.length])}
@@ -179,13 +176,6 @@ const BuildLibraryWorkspace = ({
                             <h3 id="comparison-heading" ref={comparisonHeading} tabIndex={-1}>
                                 {t("Porównywarka buildów")}
                             </h3>
-                            <button
-                                type="button"
-                                className="build-library-jump build-library-return"
-                                onClick={() => listHeading.current?.focus()}
-                            >
-                                ↑ {t("Wróć do listy buildów")}
-                            </button>
                         </div>
                         {availableSelectedIds.length > 0 && (
                             <button type="button" onClick={() => setSelectedIds([])}>
