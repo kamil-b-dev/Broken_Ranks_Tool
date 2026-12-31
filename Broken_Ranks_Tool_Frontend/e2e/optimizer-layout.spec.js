@@ -50,9 +50,24 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         report.boundingBox(),
     ]);
     expect(gridBox.x + gridBox.width).toBeLessThanOrEqual(width);
-    expect(await grid.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
-        true
-    );
+    const gridOverflow = await grid.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return {
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            overflowing: [...element.querySelectorAll("*")]
+                .filter((child) => child.getBoundingClientRect().right > bounds.right + 1)
+                .slice(0, 12)
+                .map((child) => ({
+                    className: child.className,
+                    right: Math.round(child.getBoundingClientRect().right - bounds.right),
+                })),
+        };
+    });
+    expect(
+        gridOverflow.scrollWidth,
+        JSON.stringify({ width, ...gridOverflow })
+    ).toBeLessThanOrEqual(gridOverflow.clientWidth + 1);
     expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
     if (advisory && width >= 1280) expect(reportBox.width).toBeLessThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
@@ -77,17 +92,24 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         )
     ).toBe(width >= 1024 ? 2 : 1);
     if (width >= 1024) {
-        expect(reportBox.width).toBeGreaterThanOrEqual(319);
+        expect(reportBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 319 : 207);
         expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
         expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
-        expect(Math.abs(goalZone.width / resultZone.width - 1.5)).toBeLessThan(0.08);
+        if (advisory || reorganizing) {
+            expect(Math.abs(goalZone.width / resultZone.width - 1.5)).toBeLessThan(0.08);
+        } else if (width >= 1280) {
+            expect(Math.abs(goalZone.width / resultZone.width - 4)).toBeLessThan(0.12);
+        } else {
+            expect(goalZone.width / resultZone.width).toBeGreaterThan(3);
+        }
         if (!advisory && !reorganizing) {
             const [bonuses, priorities] = await Promise.all([
                 page.locator(".optimizer-bonus-column").boundingBox(),
                 page.locator(".optimizer-priority-column").boundingBox(),
             ]);
-            expect(Math.abs(bonuses.width / priorities.width - 0.5)).toBeLessThan(0.08);
-            expect(Math.abs(priorities.width / resultZone.width - 1)).toBeLessThan(0.12);
+            expect(Math.abs(bonuses.width / priorities.width - 1 / 3)).toBeLessThan(0.08);
+            if (width >= 1280)
+                expect(Math.abs(priorities.width / resultZone.width - 3)).toBeLessThan(0.18);
         }
     } else {
         expect(resultZone.y).toBeGreaterThanOrEqual(goalZone.y + goalZone.height - 1);

@@ -467,3 +467,22 @@
 .advisor-action-list li {
     padding: 0.35rem 0;
 }
+
+/* Keep placements readable in the narrow desktop result panel. */
+@container (max-width: 24rem) {
+    .optimizer-console .optimizer-flow-result .optimizer-change-row {
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement > span,
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement strong {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

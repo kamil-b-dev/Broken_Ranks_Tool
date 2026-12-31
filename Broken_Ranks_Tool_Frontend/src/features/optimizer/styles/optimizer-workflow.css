@@ -630,7 +630,7 @@
     line-height: 1.25;
 }
 .optimizer-console .optimizer-flow-grid {
-    grid-template-columns: minmax(28rem, 3fr) minmax(20rem, 2fr);
+    grid-template-columns: minmax(0, 4fr) minmax(13rem, 1fr);
     grid-template-areas:
         "options options"
         "rail rail"
@@ -649,8 +649,10 @@
     padding: 0;
     border: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     align-content: start;
+    container-type: inline-size;
 }
 .optimizer-console .optimizer-flow-rail {
     grid-area: rail;
@@ -771,7 +773,7 @@
     padding: 0.3rem 0.5rem;
 }
 .optimizer-console .optimizer-flow-configuration .optimizer-goals-workspace {
-    grid-template-columns: minmax(10.5rem, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(10.5rem, 1fr) minmax(0, 3fr);
     min-height: 20rem;
 }
 .optimizer-console .optimizer-flow-result .optimizer-report-scroll {
@@ -861,7 +863,7 @@
    editing surfaces, not navigation cards. Keep the goals and result readable. */
 @media (min-width: 1280px) {
     .optimizer-console .optimizer-flow-grid {
-        grid-template-columns: minmax(32rem, 3fr) minmax(20rem, 2fr);
+        grid-template-columns: minmax(0, 4fr) minmax(13rem, 1fr);
         grid-template-areas:
             "options options"
             "rail rail"
