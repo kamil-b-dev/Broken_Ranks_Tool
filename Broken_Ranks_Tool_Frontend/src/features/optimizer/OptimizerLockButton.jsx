@@ -1,5 +1,5 @@
 /** A shield protects an entire slot; a padlock protects one drif. */
-export const OptimizerLockGlyph = ({ kind = "drif", locked = false, small = false }) => (
+const OptimizerLockGlyph = ({ kind = "drif", locked = false, small = false }) => (
     <svg
         className={small ? "h-3 w-3" : "h-3.5 w-3.5"}
         fill={kind !== "inherited" && locked ? "currentColor" : "none"}

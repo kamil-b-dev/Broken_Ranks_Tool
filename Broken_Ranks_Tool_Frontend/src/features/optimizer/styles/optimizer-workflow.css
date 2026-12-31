@@ -1159,30 +1159,6 @@
 }
 
 /* Slot protection covers the whole row; individual drifs mark only their cell. */
-.optimizer-lock-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    padding: 0.35rem 0.4rem 0;
-    color: var(--ui-text-muted);
-    font-size: 0.7rem;
-}
-.optimizer-lock-legend[hidden] {
-    display: none;
-}
-.optimizer-lock-legend > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-.optimizer-lock-legend svg {
-    width: 0.95rem;
-    height: 0.95rem;
-    color: #d3a35b;
-}
-.optimizer-lock-legend > span:last-child svg {
-    color: var(--ui-text-dim);
-}
 .optimizer-lock-table tbody tr.is-slot-locked {
     background: rgba(143, 92, 31, 0.23);
 }

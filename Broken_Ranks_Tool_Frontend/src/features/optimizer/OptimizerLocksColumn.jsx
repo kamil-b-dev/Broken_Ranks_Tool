@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
 import HelpHint from "../help/HelpHint";
-import OptimizerLockButton, { OptimizerLockGlyph } from "./OptimizerLockButton";
+import OptimizerLockButton from "./OptimizerLockButton";
 import OptimizerLockDrif from "./OptimizerLockDrif";
 import OptimizerLockTables from "./OptimizerLockTables";
 
@@ -100,22 +100,6 @@ const OptimizerLocksColumn = ({
                     >
                         {t("Wykluczenia")}
                     </button>
-                </div>
-            )}
-            {visibleSlots.length > 0 && (
-                <div className="optimizer-lock-legend" hidden={exclusionsActive}>
-                    <span>
-                        <OptimizerLockGlyph kind="slot" small />
-                        {t("Cały przedmiot (slot)")}
-                    </span>
-                    <span>
-                        <OptimizerLockGlyph kind="drif" small />
-                        {t("Pojedynczy drif")}
-                    </span>
-                    <span>
-                        <OptimizerLockGlyph kind="inherited" small />
-                        {t("Blokada ze slotu")}
-                    </span>
                 </div>
             )}
             <div
