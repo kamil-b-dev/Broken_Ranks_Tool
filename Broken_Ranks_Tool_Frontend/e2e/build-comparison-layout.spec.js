@@ -141,7 +141,8 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     const uniqueTable = view.locator(".build-drif-unique .build-drif-composition-table");
     const sharedMod = commonTable.locator('[data-modifier="CRITICAL_CHANCE"]');
     await expect(sharedMod.getByText("S ×1", { exact: true })).toHaveCount(2);
-    await expect(sharedMod.getByText("Band", { exact: true })).toBeVisible();
+    await expect(sharedMod.getByText("Szansa na krytyk", { exact: true })).toBeVisible();
+    await expect(sharedMod.getByText("Band", { exact: true })).toHaveCount(0);
     await expect(uniqueTable.locator(".build-drif-modifier-row")).toHaveCount(30);
     const uniqueMod = uniqueTable.locator('[data-modifier="TEST_DRIF_0"]');
     await expect(uniqueMod.getByText("S ×1", { exact: true })).toHaveCount(1);
@@ -285,6 +286,15 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
             })
         )
         .toBe(true);
+    const nameSetting = page.getByRole("combobox", { name: "Nazwy modów" });
+    await nameSetting.selectOption("DRIFS");
+    await expect(commonTable.getByText("Band", { exact: true })).toBeVisible();
+    await expect(commonTable.getByText("Szansa na krytyk", { exact: true })).toHaveCount(0);
+    await expect(uniqueTable.getByText("Drif 1", { exact: true })).toBeVisible();
+    await expect(uniqueTable.getByText("Mod trafienia dystansowego", { exact: true })).toHaveCount(
+        0
+    );
+    await nameSetting.selectOption("MODIFIERS");
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/builds?ui=mobile");
     await checks.nth(0).check();

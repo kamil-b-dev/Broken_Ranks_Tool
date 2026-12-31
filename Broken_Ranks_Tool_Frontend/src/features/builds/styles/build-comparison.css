@@ -555,15 +555,6 @@
 }
 
 .build-drif-modifier-label {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.1rem;
-}
-
-.build-drif-modifier-label small {
-    margin: 0;
-    font-weight: 400;
-    text-transform: none;
     overflow-wrap: anywhere;
 }
 

@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import BuildComparison from "./BuildComparison";
+import OptimizerLabelSettings from "../optimizer/OptimizerLabelSettings";
+import { OPTIMIZER_LABEL_STORAGE_KEY } from "../optimizer/optimizerLabels";
 
 const builds = [
     {
@@ -79,46 +81,50 @@ const builds = [
 describe("BuildComparison", () => {
     it("shows matching and differing equipment and statistics without a filter", async () => {
         const user = userEvent.setup();
+        localStorage.removeItem(OPTIMIZER_LABEL_STORAGE_KEY);
         render(
-            <BuildComparison
-                builds={builds}
-                items={[
-                    { id: 1, name: "Hełm ognia", tier: "X" },
-                    { id: 2, name: "Hełm mroku", tier: "XI" },
-                ]}
-                drifs={[
-                    {
-                        id: 8,
-                        name: "Ling",
-                        bonusType: "CRITICAL_CHANCE",
-                        category: "OFFENSIVE",
-                        size: "SUBDRIF",
-                    },
-                    {
-                        id: 11,
-                        name: "Teld",
-                        bonusType: "DAMAGE_REDUCTION",
-                        category: "DEFENSIVE",
-                        size: "BIDRIF",
-                    },
-                    {
-                        id: 12,
-                        name: "Alom",
-                        bonusType: "MANA_REGEN",
-                        category: "UTILITY",
-                        size: "MAGNIDRIF",
-                    },
-                ]}
-                gameRules={{
-                    bonusTranslations: {
-                        ATTACK: "Atak",
-                        ORB_ATTACK: "Atak z orba",
-                        CRITICAL_CHANCE: "Szansa na krytyk",
-                        DAMAGE_REDUCTION: "Redukcja obrażeń",
-                        MANA_REGEN: "Regeneracja many",
-                    },
-                }}
-            />
+            <>
+                <OptimizerLabelSettings />
+                <BuildComparison
+                    builds={builds}
+                    items={[
+                        { id: 1, name: "Hełm ognia", tier: "X" },
+                        { id: 2, name: "Hełm mroku", tier: "XI" },
+                    ]}
+                    drifs={[
+                        {
+                            id: 8,
+                            name: "Ling",
+                            bonusType: "CRITICAL_CHANCE",
+                            category: "OFFENSIVE",
+                            size: "SUBDRIF",
+                        },
+                        {
+                            id: 11,
+                            name: "Teld",
+                            bonusType: "DAMAGE_REDUCTION",
+                            category: "DEFENSIVE",
+                            size: "BIDRIF",
+                        },
+                        {
+                            id: 12,
+                            name: "Alom",
+                            bonusType: "MANA_REGEN",
+                            category: "UTILITY",
+                            size: "MAGNIDRIF",
+                        },
+                    ]}
+                    gameRules={{
+                        bonusTranslations: {
+                            ATTACK: "Atak",
+                            ORB_ATTACK: "Atak z orba",
+                            CRITICAL_CHANCE: "Szansa na krytyk",
+                            DAMAGE_REDUCTION: "Redukcja obrażeń",
+                            MANA_REGEN: "Regeneracja many",
+                        },
+                    }}
+                />
+            </>
         );
 
         expect(screen.getByText("Hełm ognia")).toBeInTheDocument();
@@ -150,12 +156,14 @@ describe("BuildComparison", () => {
         const sharedRow = common
             .getByText("Szansa na krytyk", { selector: ".build-drif-modifier-label > span" })
             .closest(".build-drif-modifier-row");
-        expect(within(sharedRow).getByText("Ling")).toBeInTheDocument();
+        expect(within(sharedRow).queryByText("Ling")).not.toBeInTheDocument();
         expect(within(sharedRow).getAllByText("S ×1")).toHaveLength(2);
         expect(common.queryByText(/Hełm/)).not.toBeInTheDocument();
         const unique = within(screen.getByText("Poza wspólną częścią").closest("section"));
-        expect(unique.getByText("Teld")).toBeInTheDocument();
-        expect(unique.getByText("Alom")).toBeInTheDocument();
+        expect(unique.getByText("Redukcja obrażeń")).toBeInTheDocument();
+        expect(unique.getByText("Regeneracja many")).toBeInTheDocument();
+        expect(unique.queryByText("Teld")).not.toBeInTheDocument();
+        expect(unique.queryByText("Alom")).not.toBeInTheDocument();
         expect(unique.getByText("B ×1")).toBeInTheDocument();
         expect(unique.getByText("M ×1")).toBeInTheDocument();
         expect(unique.getAllByText("×0")).toHaveLength(2);
@@ -169,5 +177,18 @@ describe("BuildComparison", () => {
         expect(within(statRow).getAllByText(/Ling/)).toHaveLength(2);
         expect(within(statRow).getAllByText(/poz\. 21/)).toHaveLength(2);
         expect(within(statRow).queryByText(/Hełm/)).not.toBeInTheDocument();
+
+        const nameSetting = screen.getByRole("combobox", { name: "Nazwy modów" });
+        await user.selectOptions(nameSetting, "DRIFS");
+        expect(common.getByText("Ling")).toBeInTheDocument();
+        expect(common.queryByText("Szansa na krytyk")).not.toBeInTheDocument();
+        expect(unique.getByText("Teld")).toBeInTheDocument();
+        expect(unique.getByText("Alom")).toBeInTheDocument();
+        expect(unique.queryByText("Redukcja obrażeń")).not.toBeInTheDocument();
+        await user.selectOptions(nameSetting, "MODIFIERS");
+        expect(
+            common.getByText("Szansa na krytyk", { selector: ".build-drif-modifier-label > span" })
+        ).toBeInTheDocument();
+        localStorage.removeItem(OPTIMIZER_LABEL_STORAGE_KEY);
     });
 });

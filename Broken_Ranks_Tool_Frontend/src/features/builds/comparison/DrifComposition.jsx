@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useOptimizerLabels } from "../../optimizer/useOptimizerLabels";
 import DrifProfile from "./DrifProfile";
 import DrifComparisonTable from "./DrifComparisonTable";
 
@@ -20,6 +21,7 @@ const createOutsideSizeEntries = (builds) =>
 /** Compact profile and size breakdowns for shared and remaining drifs. */
 const DrifComposition = ({ analysis, comparisonStyle }) => {
     const { t } = useTranslation();
+    const { mode: nameMode } = useOptimizerLabels();
     const outsideRows = useMemo(
         () => createOutsideSizeEntries(analysis.outsideCommon),
         [analysis.outsideCommon]
@@ -36,6 +38,7 @@ const DrifComposition = ({ analysis, comparisonStyle }) => {
                 <DrifComparisonTable
                     builds={analysis.builds}
                     entries={analysis.common}
+                    nameMode={nameMode}
                     comparisonStyle={comparisonStyle}
                     emptyLabel="Brak wspólnych drifów we wszystkich buildach."
                 />
@@ -49,6 +52,7 @@ const DrifComposition = ({ analysis, comparisonStyle }) => {
                 <DrifComparisonTable
                     builds={analysis.builds}
                     entries={outsideRows}
+                    nameMode={nameMode}
                     outside
                     comparisonStyle={comparisonStyle}
                     emptyLabel="Brak różnic w drifach."

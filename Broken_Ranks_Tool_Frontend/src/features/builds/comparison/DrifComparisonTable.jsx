@@ -8,19 +8,24 @@ import {
     DRIF_SIZE_ORDER,
 } from "../../../shared/domain/equipment/drifCategories";
 
-// Group templates by modifier, keeping size counts separate for each build.
-const getModifierRows = (entries, builds) => {
+// Group by the selected name, keeping size counts separate for each build.
+const getLabelRows = (entries, builds, nameMode) => {
     const buildIndexes = new Map(builds.map((build, index) => [build.id, index]));
-    const modifiers = new Map();
+    const rows = new Map();
     entries.forEach((entry) => {
-        const key = entry.bonusType || entry.bonusLabel || entry.name || entry.id;
-        const row = modifiers.get(key) || {
+        const label =
+            nameMode === "DRIFS"
+                ? entry.name || entry.bonusLabel || String(entry.id)
+                : entry.bonusLabel || entry.name || String(entry.id);
+        const key =
+            nameMode === "DRIFS"
+                ? `drif:${entry.bonusType || ""}:${entry.name || entry.id}`
+                : entry.bonusType || entry.bonusLabel || entry.name || entry.id;
+        const row = rows.get(key) || {
             key,
-            label: entry.bonusLabel || entry.name,
-            names: new Set(),
+            label,
             counts: builds.map(() => new Map()),
         };
-        if (entry.name && entry.name !== row.label) row.names.add(entry.name);
         const size = DRIF_SIZE_ORDER.includes(entry.size) ? entry.size : "UNKNOWN";
         entry.locationsByBuild.forEach(({ id, locations }) => {
             const index = buildIndexes.get(id);
@@ -28,11 +33,9 @@ const getModifierRows = (entries, builds) => {
             const counts = row.counts[index];
             counts.set(size, (counts.get(size) || 0) + locations.length);
         });
-        modifiers.set(key, row);
+        rows.set(key, row);
     });
-    return [...modifiers.values()].sort((left, right) =>
-        left.label.localeCompare(right.label, "pl")
-    );
+    return [...rows.values()].sort((left, right) => left.label.localeCompare(right.label, "pl"));
 };
 
 const SizeBreakdown = ({ counts }) => {
@@ -52,7 +55,7 @@ const SizeBreakdown = ({ counts }) => {
     );
 };
 
-const DrifModifierRow = ({ row, builds, category, outside }) => {
+const DrifModifierRow = ({ row, builds, category, outside, nameMode }) => {
     const { t } = useTranslation();
     return (
         <div className="build-comparison-row build-drif-modifier-row" data-modifier={row.key}>
@@ -60,8 +63,7 @@ const DrifModifierRow = ({ row, builds, category, outside }) => {
                 className="build-comparison-label build-drif-modifier-label"
                 {...modifierCategoryAttrs(category)}
             >
-                <span>{t(row.label)}</span>
-                {row.names.size > 0 && <small>{[...row.names].sort().join(", ")}</small>}
+                <span>{nameMode === "DRIFS" ? row.label : t(row.label)}</span>
             </span>
             {builds.map((build, index) => (
                 <div
@@ -75,8 +77,15 @@ const DrifModifierRow = ({ row, builds, category, outside }) => {
     );
 };
 
-/** Compare modifier names and their size breakdowns, grouped by drif category. */
-const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, outside = false }) => {
+/** Compare the selected names and size breakdowns, grouped by drif category. */
+const DrifComparisonTable = ({
+    builds,
+    entries,
+    comparisonStyle,
+    emptyLabel,
+    outside = false,
+    nameMode = "MODIFIERS",
+}) => {
     const { t } = useTranslation();
     if (!entries.length) return <p className="build-drif-empty">{t(emptyLabel)}</p>;
     const categories = [
@@ -96,7 +105,7 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                             (DRIF_CATEGORY_ORDER.includes(entry.category) ? entry.category : "") ===
                             category
                     );
-                    const rows = getModifierRows(categoryEntries, builds);
+                    const rows = getLabelRows(categoryEntries, builds, nameMode);
                     return (
                         <section
                             className="build-comparison-compact-panel build-comparison-stat-section"
@@ -112,7 +121,7 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                                 </span>
                             </header>
                             <div className="build-comparison-row build-comparison-header">
-                                <span>{t("Mod")}</span>
+                                <span>{t(nameMode === "DRIFS" ? "Drif" : "Mod")}</span>
                                 {builds.map((build) => (
                                     <strong key={build.id} title={build.name}>
                                         {build.name}
@@ -127,6 +136,7 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                                         builds={builds}
                                         category={category}
                                         outside={outside}
+                                        nameMode={nameMode}
                                     />
                                 ))
                             ) : (
