@@ -422,8 +422,31 @@
     gap: 0.35rem;
 }
 
-.build-comparison-table.is-compact .build-drif-size-label {
-    text-transform: capitalize;
+.build-drif-modifier-label {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.build-drif-modifier-label small {
+    margin: 0;
+    font-weight: 400;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.build-drif-size-breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.35rem;
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.build-drif-size-breakdown > span {
+    white-space: nowrap;
 }
 
 .build-drif-empty {

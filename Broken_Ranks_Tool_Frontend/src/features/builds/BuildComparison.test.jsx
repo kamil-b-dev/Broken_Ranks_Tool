@@ -139,18 +139,17 @@ describe("BuildComparison", () => {
         expect(screen.getAllByText("Użytkowe").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Szansa na krytyk").length).toBeGreaterThan(0);
         const common = within(screen.getByText("Część wspólna").closest("section"));
-        const sharedSize = common
-            .getByText("subdrif", { selector: ".build-drif-size-label" })
-            .closest(".build-drif-size-row");
-        expect(within(sharedSize).getAllByText("×1")).toHaveLength(2);
-        expect(common.queryByText("Ling")).not.toBeInTheDocument();
+        const sharedRow = common
+            .getByText("Szansa na krytyk", { selector: ".build-drif-modifier-label > span" })
+            .closest(".build-drif-modifier-row");
+        expect(within(sharedRow).getByText("Ling")).toBeInTheDocument();
+        expect(within(sharedRow).getAllByText("S ×1")).toHaveLength(2);
+        expect(common.queryByText(/Hełm/)).not.toBeInTheDocument();
         const unique = within(screen.getByText("Poza wspólną częścią").closest("section"));
-        expect(
-            unique.getByText("bidrif", { selector: ".build-drif-size-label" })
-        ).toBeInTheDocument();
-        expect(
-            unique.getByText("magnidrif", { selector: ".build-drif-size-label" })
-        ).toBeInTheDocument();
+        expect(unique.getByText("Teld")).toBeInTheDocument();
+        expect(unique.getByText("Alom")).toBeInTheDocument();
+        expect(unique.getByText("B ×1")).toBeInTheDocument();
+        expect(unique.getByText("M ×1")).toBeInTheDocument();
         expect(unique.getAllByText("×0")).toHaveLength(2);
         expect(unique.queryByText(/Hełm/)).not.toBeInTheDocument();
         const statRow = screen

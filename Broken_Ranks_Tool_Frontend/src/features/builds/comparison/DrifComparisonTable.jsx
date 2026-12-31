@@ -4,47 +4,78 @@ import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import {
     DRIF_CATEGORY_LABELS,
     DRIF_CATEGORY_ORDER,
+    DRIF_SIZE_LABELS,
     DRIF_SIZE_ORDER,
 } from "../../../shared/domain/equipment/drifCategories";
 
-// Sum copies of every drif template of the same size, separately for each build.
-const getSizeRows = (entries, builds) => {
+// Group templates by modifier, keeping size counts separate for each build.
+const getModifierRows = (entries, builds) => {
     const buildIndexes = new Map(builds.map((build, index) => [build.id, index]));
-    const countsBySize = new Map();
+    const modifiers = new Map();
     entries.forEach((entry) => {
+        const key = entry.bonusType || entry.bonusLabel || entry.name || entry.id;
+        const row = modifiers.get(key) || {
+            key,
+            label: entry.bonusLabel || entry.name,
+            names: new Set(),
+            counts: builds.map(() => new Map()),
+        };
+        if (entry.name && entry.name !== row.label) row.names.add(entry.name);
         const size = DRIF_SIZE_ORDER.includes(entry.size) ? entry.size : "UNKNOWN";
-        const counts = countsBySize.get(size) || builds.map(() => 0);
         entry.locationsByBuild.forEach(({ id, locations }) => {
             const index = buildIndexes.get(id);
-            if (index != null) counts[index] += locations.length;
+            if (index == null || !locations.length) return;
+            const counts = row.counts[index];
+            counts.set(size, (counts.get(size) || 0) + locations.length);
         });
-        countsBySize.set(size, counts);
+        modifiers.set(key, row);
     });
-    return [...DRIF_SIZE_ORDER, "UNKNOWN"]
-        .filter((size) => countsBySize.get(size)?.some(Boolean))
-        .map((size) => ({ size, counts: countsBySize.get(size) }));
+    return [...modifiers.values()].sort((left, right) =>
+        left.label.localeCompare(right.label, "pl")
+    );
 };
 
-const DrifSizeRow = ({ size, counts, builds, category, outside }) => {
+const SizeBreakdown = ({ counts }) => {
+    const { t } = useTranslation();
+    const sizes = [...DRIF_SIZE_ORDER, "UNKNOWN"].filter((size) => counts.has(size));
+    return (
+        <span className="build-drif-size-breakdown">
+            {sizes.length
+                ? sizes.map((size) => (
+                      <span key={size} title={size === "UNKNOWN" ? t("Nieznany rozmiar") : t(size)}>
+                          {size === "UNKNOWN" ? "?" : t(DRIF_SIZE_LABELS[size])} ×
+                          {t(counts.get(size))}
+                      </span>
+                  ))
+                : "×0"}
+        </span>
+    );
+};
+
+const DrifModifierRow = ({ row, builds, category, outside }) => {
     const { t } = useTranslation();
     return (
-        <div className="build-comparison-row build-drif-size-row" data-size={size}>
+        <div className="build-comparison-row build-drif-modifier-row" data-modifier={row.key}>
             <span
-                className="build-comparison-label build-drif-size-label"
+                className="build-comparison-label build-drif-modifier-label"
                 {...modifierCategoryAttrs(category)}
             >
-                {size === "UNKNOWN" ? t("Nieznany rozmiar") : t(size.toLowerCase())}
+                <span>{t(row.label)}</span>
+                {row.names.size > 0 && <small>{[...row.names].sort().join(", ")}</small>}
             </span>
             {builds.map((build, index) => (
-                <div key={build.id} className={outside && counts[index] ? "is-different" : ""}>
-                    <strong>{`×${t(counts[index])}`}</strong>
+                <div
+                    key={build.id}
+                    className={outside && row.counts[index].size ? "is-different" : ""}
+                >
+                    <SizeBreakdown counts={row.counts[index]} />
                 </div>
             ))}
         </div>
     );
 };
 
-/** Compare only size counts, grouped by drif category. */
+/** Compare modifier names and their size breakdowns, grouped by drif category. */
 const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, outside = false }) => {
     const { t } = useTranslation();
     if (!entries.length) return <p className="build-drif-empty">{t(emptyLabel)}</p>;
@@ -65,7 +96,7 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                             (DRIF_CATEGORY_ORDER.includes(entry.category) ? entry.category : "") ===
                             category
                     );
-                    const rows = getSizeRows(categoryEntries, builds);
+                    const rows = getModifierRows(categoryEntries, builds);
                     return (
                         <section
                             className="build-comparison-compact-panel build-comparison-stat-section"
@@ -81,7 +112,7 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                                 </span>
                             </header>
                             <div className="build-comparison-row build-comparison-header">
-                                <span>{t("Rozmiar")}</span>
+                                <span>{t("Mod")}</span>
                                 {builds.map((build) => (
                                     <strong key={build.id} title={build.name}>
                                         {build.name}
@@ -90,9 +121,9 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                             </div>
                             {rows.length ? (
                                 rows.map((row) => (
-                                    <DrifSizeRow
-                                        key={row.size}
-                                        {...row}
+                                    <DrifModifierRow
+                                        key={row.key}
+                                        row={row}
                                         builds={builds}
                                         category={category}
                                         outside={outside}

@@ -7,6 +7,10 @@ import DrifComparisonTable from "./DrifComparisonTable";
 const createOutsideSizeEntries = (builds) =>
     builds.flatMap((build) =>
         build.entries.map((entry) => ({
+            id: entry.id,
+            name: entry.name,
+            bonusType: entry.bonusType,
+            bonusLabel: entry.bonusLabel,
             category: entry.category,
             size: entry.size,
             locationsByBuild: [{ id: build.id, locations: entry.locations }],
