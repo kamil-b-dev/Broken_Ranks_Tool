@@ -88,7 +88,7 @@ const OptimizerPanel = ({
         handleUndoReorganization,
     } = useOptimizerWorkspace({ optimizerSettings, onOptimizerSettingsChange });
     const [activeMobileColumn, setActiveMobileColumn] = useState("priorities");
-    const [locksOpen, setLocksOpen] = useState(true);
+    const [locksOpen, setLocksOpen] = useState(false);
     const locksId = useId();
     const goalsHeading = useRef(null);
     const resultHeading = useRef(null);
@@ -179,54 +179,52 @@ const OptimizerPanel = ({
                                 />
                             )}
                         </div>
-                        <div className="optimizer-flow-locks">
-                            <div className="optimizer-lock-toolbar">
-                                <button
-                                    type="button"
-                                    className="optimizer-locks-disclosure"
-                                    aria-expanded={showLocks}
-                                    aria-controls={locksId}
-                                    onClick={() => {
-                                        setLocksOpen(!showLocks);
-                                        if (activeMobileColumn === "slots")
-                                            setActiveMobileColumn("priorities");
-                                    }}
-                                >
-                                    <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
-                                    {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
-                                    {lockCount})
-                                </button>
-                                <HelpHint kind="locks" label="Blokady" />
-                            </div>
-                            <div
-                                id={locksId}
-                                className="optimizer-locks-region"
-                                hidden={!showLocks}
+                        <div className="optimizer-lock-toolbar">
+                            <button
+                                type="button"
+                                className="optimizer-locks-disclosure"
+                                aria-expanded={showLocks}
+                                aria-controls={locksId}
+                                onClick={() => {
+                                    setLocksOpen(!showLocks);
+                                    if (activeMobileColumn === "slots")
+                                        setActiveMobileColumn("priorities");
+                                }}
                             >
-                                <OptimizerLocksColumn
-                                    layout="grid"
-                                    compactHeading
-                                    active
-                                    slots={requestData.slots}
-                                    items={data.items}
-                                    drifs={data.drifs}
-                                    lockedSlots={lockedSlots}
-                                    lockedDrifs={lockedDrifs}
-                                    onToggleSlot={toggleSlotLock}
-                                    onToggleDrif={toggleDrifLock}
-                                    mode={optimizerSettings.mode}
-                                    exclusions={
-                                        optimizerSettings.mode === "ADVISOR" && (
-                                            <AdvisorExclusions
-                                                settings={optimizerSettings}
-                                                onChange={onOptimizerSettingsChange}
-                                                data={data}
-                                                gameRules={gameRules}
-                                            />
-                                        )
-                                    }
-                                />
-                            </div>
+                                <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
+                                {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
+                                {lockCount})
+                            </button>
+                            <HelpHint kind="locks" label="Blokady" />
+                        </div>
+                        <div
+                            id={locksId}
+                            className="optimizer-flow-locks optimizer-locks-region"
+                            hidden={!showLocks}
+                        >
+                            <OptimizerLocksColumn
+                                layout="table"
+                                compactHeading
+                                active
+                                slots={requestData.slots}
+                                items={data.items}
+                                drifs={data.drifs}
+                                lockedSlots={lockedSlots}
+                                lockedDrifs={lockedDrifs}
+                                onToggleSlot={toggleSlotLock}
+                                onToggleDrif={toggleDrifLock}
+                                mode={optimizerSettings.mode}
+                                exclusions={
+                                    optimizerSettings.mode === "ADVISOR" && (
+                                        <AdvisorExclusions
+                                            settings={optimizerSettings}
+                                            onChange={onOptimizerSettingsChange}
+                                            data={data}
+                                            gameRules={gameRules}
+                                        />
+                                    )
+                                }
+                            />
                         </div>
                     </div>
                     <aside className="optimizer-flow-rail" aria-label={t("Źródło i uruchomienie")}>

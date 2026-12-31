@@ -62,9 +62,10 @@ for (const [layout, width] of [
             await page.getByRole("button", { name: "Ustaw blokady buildu", exact: true }).click();
         } else {
             await expect(page.getByLabel("Maksymalna liczba działań w planie")).toBeVisible();
-            await expect(
-                page.getByRole("button", { name: /Blokady i wykluczenia/ })
-            ).toHaveAttribute("aria-expanded", "true");
+            const locks = page.getByRole("button", { name: /Blokady i wykluczenia/ });
+            await expect(locks).toHaveAttribute("aria-expanded", "false");
+            await locks.click();
+            await expect(locks).toHaveAttribute("aria-expanded", "true");
         }
         await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
         await expect(goal).toHaveValue("CRITICAL_CHANCE");

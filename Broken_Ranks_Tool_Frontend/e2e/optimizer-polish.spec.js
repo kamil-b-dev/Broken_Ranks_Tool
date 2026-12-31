@@ -289,58 +289,46 @@ test("modifier names keep the result category colors across desktop and mobile",
     }
 });
 
-test("desktop locks show all drifs in two stable rows without horizontal scrolling", async ({
-    page,
-}) => {
+test("desktop locks expand into two full-width tables and retain their state", async ({ page }) => {
     await page.setViewportSize({ width: 1800, height: 900 });
     await page.goto("/optimizer?ui=desktop&fullLocks=1");
-    const cards = page.locator(".optimizer-flow-locks .optimizer-lock-card");
-    const list = page.locator(".optimizer-flow-locks .optimizer-lock-list.is-slot-grid");
     const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
-    await expect(cards).toHaveCount(SLOTS.length);
+    const region = page.getByRole("region", { name: "Blokady buildu" });
+    const tables = region.getByRole("table");
+    await expect(locks).toHaveAttribute("aria-expanded", "false");
+    await expect(region).toBeHidden();
+    await locks.click();
+    await expect(tables).toHaveCount(2);
+    for (const table of await tables.all()) {
+        await expect(table.getByRole("row")).toHaveCount(7);
+    }
 
     for (const width of [1800, 1440, 1280, 1024]) {
         await page.setViewportSize({ width, height: 900 });
-        const bounds = () =>
-            cards.evaluateAll((elements) =>
-                elements.map((element) => {
-                    const { x, y, height } = element.getBoundingClientRect();
-                    return { x, y, height };
-                })
-            );
 
-        const before = await bounds();
-        expect(new Set(before.map((card) => Math.round(card.y))).size).toBe(2);
-        expect(new Set(before.slice(0, 6).map((card) => Math.round(card.y))).size).toBe(1);
-        expect(new Set(before.slice(6).map((card) => Math.round(card.y))).size).toBe(1);
-        expect(new Set(before.map((card) => Math.round(card.height))).size).toBe(1);
+        const boxes = await Promise.all((await tables.all()).map((table) => table.boundingBox()));
+        const rowHeights = await region
+            .locator("tbody tr")
+            .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
+        expect(Math.max(...rowHeights) - Math.min(...rowHeights)).toBeLessThan(2);
+        if (width >= 1280) {
+            expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(3);
+            expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width);
+        }
         expect(
-            await list.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
+            await region.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
         ).toBe(true);
-        await expect(page.getByText("Band (SUBDRIF)", { exact: true }).first()).toBeVisible();
-        await expect(page.getByText("Grod (ARCYDRIF)", { exact: true }).first()).toBeVisible();
-        await expect(page.getByText("Elen (MAGNIDRIF)", { exact: true }).first()).toBeVisible();
-        expect(
-            await list
-                .locator(".optimizer-lock-drifs")
-                .evaluateAll((areas) =>
-                    areas.every((area) => area.scrollHeight <= area.clientHeight + 1)
-                )
-        ).toBe(true);
-        await page.getByTitle("Zablokuj drif").first().click();
-        await expect(page.getByTitle("Odblokuj drif").first()).toHaveAttribute(
-            "aria-pressed",
-            "true"
-        );
-        expect(await bounds()).toEqual(before);
-        await page.getByTitle("Odblokuj drif").first().click();
+        await expect(region.getByText("Band", { exact: true }).first()).toBeVisible();
+        await expect(region.getByText("Grod", { exact: true }).first()).toBeVisible();
+        await expect(region.getByText("Elen", { exact: true }).first()).toBeVisible();
     }
 
-    const goals = page.locator(".optimizer-flow-goals");
-    const openGoals = await goals.boundingBox();
+    await page.getByTitle("Zablokuj drif").first().click();
+    await expect(locks).toContainText("(1)");
     await locks.click();
-    await expect(list).toBeHidden();
+    await expect(region).toBeHidden();
     await locks.click();
-    await expect(list).toBeVisible();
-    expect((await goals.boundingBox()).height).toBeCloseTo(openGoals.height, 0);
+    await expect(page.getByTitle("Odblokuj drif").first()).toHaveAttribute("aria-pressed", "true");
+    await page.getByTitle("Odblokuj drif").first().click();
+    await expect(locks).toContainText("(0)");
 });

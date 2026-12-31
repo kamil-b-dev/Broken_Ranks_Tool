@@ -76,17 +76,22 @@ describe("OptimizerLocksColumn", () => {
         render(
             <OptimizerLocksColumn
                 {...props}
-                layout="grid"
+                layout="table"
                 slots={{ helmet: { itemId: 7, drifIds: [9, null, 10] } }}
                 drifs={[...props.drifs, { id: 10, name: "Drugi drif", size: "ARCYDRIF" }]}
                 onToggleDrif={onToggleDrif}
             />
         );
 
-        expect(screen.getAllByRole("article")).toHaveLength(SLOTS.length);
-        const helmet = screen.getByText("Hełm testowy").closest("article");
-        expect(within(helmet).getByText("Drif krytyczny (BIDRIF)")).toBeVisible();
-        expect(within(helmet).getByText("Drugi drif (ARCYDRIF)")).toBeVisible();
+        const tables = screen.getAllByRole("table");
+        expect(tables).toHaveLength(2);
+        expect(tables.map((table) => within(table).getAllByRole("row").length)).toEqual([7, 7]);
+        expect(tables.flatMap((table) => within(table).getAllByRole("row").slice(1))).toHaveLength(
+            SLOTS.length
+        );
+        const helmet = screen.getByText("Hełm testowy").closest("tr");
+        expect(within(helmet).getByText("Drif krytyczny")).toBeVisible();
+        expect(within(helmet).getByText("Drugi drif")).toBeVisible();
         expect(within(helmet).queryByRole("button", { name: /Hełm testowy/ })).toBeNull();
         await user.click(within(helmet).getAllByTitle("Zablokuj drif", { selector: "button" })[0]);
         const secondLock = within(helmet).getAllByTitle("Zablokuj drif", { selector: "button" })[1];
@@ -94,6 +99,24 @@ describe("OptimizerLocksColumn", () => {
         expect(onToggleDrif).toHaveBeenNthCalledWith(1, "helmet", 0);
         expect(onToggleDrif).toHaveBeenNthCalledWith(2, "helmet", 2);
     });
+    it("exposes contextual table controls and respects a locked slot", () => {
+        render(
+            <OptimizerLocksColumn
+                {...props}
+                layout="table"
+                lockedSlots={["helmet"]}
+                lockedDrifs={{ helmet: [0] }}
+            />
+        );
+        expect(screen.getByRole("button", { name: "Odblokuj slot: Hełm" })).toHaveAttribute(
+            "aria-pressed",
+            "true"
+        );
+        const drif = screen.getByRole("button", { name: "Odblokuj drif: Drif krytyczny, Hełm, 1" });
+        expect(drif).toBeDisabled();
+        expect(drif).toHaveAttribute("aria-pressed", "true");
+    });
+
     it("reports an empty build once, rather than listing every vacant slot", () => {
         render(<OptimizerLocksColumn {...props} slots={{}} />);
         expect(screen.getByText("Brak wyposażenia do zablokowania.")).toBeInTheDocument();

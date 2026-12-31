@@ -1,0 +1,60 @@
+import { stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
+import CategoryIcon from "../../shared/ui/CategoryIcon";
+import OptimizerLockButton from "./OptimizerLockButton";
+
+/** A single socket, preserving its original index for lock changes. */
+const OptimizerLockDrif = ({
+    drif,
+    index,
+    slotKey,
+    slotLabel,
+    locked,
+    slotLocked,
+    onToggle,
+    t,
+    splitLabel = false,
+}) => {
+    const label = drif ? drif.name + " (" + drif.size + ")" : t("Pusty drif");
+    const action = t(locked ? "Odblokuj drif" : "Zablokuj drif");
+
+    return (
+        <div
+            className={"optimizer-lock-drif" + (locked ? " optimizer-lock-drif-locked" : "")}
+            data-category={drif?.category?.toLowerCase()}
+        >
+            <span className="optimizer-lock-drif-copy">
+                <CategoryIcon
+                    kind="drif"
+                    category={drif?.category}
+                    className="optimizer-lock-drif-category-icon"
+                />
+                <span {...stoneModifierAttrs(drif)} title={label}>
+                    {splitLabel && drif ? (
+                        <>
+                            <b>{drif.name}</b>
+                            <small>{drif.size}</small>
+                        </>
+                    ) : (
+                        label
+                    )}
+                </span>
+            </span>
+            {drif && (
+                <OptimizerLockButton
+                    small
+                    locked={locked}
+                    disabled={slotLocked}
+                    title={action}
+                    ariaLabel={
+                        slotLabel
+                            ? action + ": " + drif.name + ", " + slotLabel + ", " + (index + 1)
+                            : undefined
+                    }
+                    onClick={() => onToggle(slotKey, index)}
+                />
+            )}
+        </div>
+    );
+};
+
+export default OptimizerLockDrif;

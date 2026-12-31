@@ -78,7 +78,7 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         page.locator(".optimizer-flow-options").boundingBox(),
         page.locator(".optimizer-flow-result").boundingBox(),
         page.locator(".optimizer-flow-settings").boundingBox(),
-        page.locator(".optimizer-flow-locks").boundingBox(),
+        page.locator(".optimizer-lock-toolbar").boundingBox(),
     ]);
     const settingsAreStacked = await page
         .locator(".optimizer-flow-settings .optimizer-settings-options > label")
@@ -93,12 +93,8 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
     expect(settingsAreStacked).toBe(true);
     expect(optionsZone.y + optionsZone.height).toBeLessThanOrEqual(railBox.y + 1);
     expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
-    if (width >= 1200 && (!(advisory || reorganizing) || width >= 1400)) {
-        expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(locksBox.x + 1);
-        expect(Math.abs(settingsBox.y - locksBox.y)).toBeLessThan(3);
-    } else {
-        expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(locksBox.y + 1);
-    }
+    expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(locksBox.y + 1);
+    expect(Math.abs(settingsBox.x - locksBox.x)).toBeLessThan(3);
     expect(
         await grid.evaluate(
             (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
@@ -130,7 +126,14 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
         true
     );
-    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
+    const disclosure = page.getByRole("button", { name: /Blokady (opcjonalne|i wykluczenia)/ });
+    if ((await disclosure.getAttribute("aria-expanded")) === "true") {
+        const region = page.getByRole("region", { name: "Blokady buildu" });
+        await expect(region).toBeVisible();
+        const tableArea = await region.boundingBox();
+        expect(tableArea.width).toBeGreaterThan(optionsZone.width - 30);
+        expect(tableArea.y).toBeGreaterThanOrEqual(settingsBox.y + settingsBox.height - 1);
+    }
     return goalsBox.width;
 };
 
@@ -141,13 +144,11 @@ test("advanced goals, constraints and report share the desktop workspace without
     await page.getByText("Rozmiary drifów", { exact: true }).click();
     await page.getByLabel("Ogranicz SUBDRIF dla Szansa na krytyk").check();
     const disclosure = page.getByRole("button", { name: /Blokady opcjonalne/ });
-    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
-    await disclosure.click();
     await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeHidden();
     await disclosure.click();
     await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("region", { name: "Blokady buildu" })).toBeVisible();
     const emptyWidths = new Map();
     for (const width of [1800, 1440, 1366, 1280, 1024]) {
         emptyWidths.set(width, await assertLayout(page, width));
