@@ -303,17 +303,45 @@ test("desktop locks expand into two full-width tables and retain their state", a
         await expect(table.getByRole("row")).toHaveCount(7);
     }
 
-    for (const width of [1800, 1440, 1280, 1024]) {
+    for (const width of [1848, 1800, 1440, 1280, 1024]) {
         await page.setViewportSize({ width, height: 900 });
 
         const boxes = await Promise.all((await tables.all()).map((table) => table.boundingBox()));
         const rowHeights = await region
             .locator("tbody tr")
             .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
-        expect(Math.max(...rowHeights) - Math.min(...rowHeights)).toBeLessThan(2);
+        expect(Math.max(...rowHeights) - Math.min(...rowHeights)).toBeLessThan(1);
         if (width >= 1280) {
-            expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(3);
+            expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(1);
             expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width);
+            const geometry = await tables.evaluateAll((elements) =>
+                elements.map((table) => {
+                    const bounds = table.getBoundingClientRect();
+                    return [...table.rows].map((row) => {
+                        const rowBounds = row.getBoundingClientRect();
+                        return {
+                            top: rowBounds.top - bounds.top,
+                            bottom: rowBounds.bottom - bounds.top,
+                            cells: [...row.cells].map((cell) => {
+                                const cellBounds = cell.getBoundingClientRect();
+                                return {
+                                    left: cellBounds.left - bounds.left,
+                                    width: cellBounds.width,
+                                };
+                            }),
+                        };
+                    });
+                })
+            );
+            geometry[0].forEach((left, rowIndex) => {
+                const right = geometry[1][rowIndex];
+                expect(Math.abs(left.top - right.top)).toBeLessThan(1);
+                expect(Math.abs(left.bottom - right.bottom)).toBeLessThan(1);
+                left.cells.forEach((cell, columnIndex) => {
+                    expect(Math.abs(cell.left - right.cells[columnIndex].left)).toBeLessThan(1);
+                    expect(Math.abs(cell.width - right.cells[columnIndex].width)).toBeLessThan(1);
+                });
+            });
         }
         expect(
             await region.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)

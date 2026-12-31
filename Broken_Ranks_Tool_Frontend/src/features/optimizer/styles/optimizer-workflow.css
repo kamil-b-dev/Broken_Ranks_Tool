@@ -1037,29 +1037,36 @@
 .optimizer-lock-table {
     width: 100%;
     table-layout: fixed;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     border: 1px solid #634a30;
     background: rgba(3, 4, 4, 0.55);
 }
+.optimizer-lock-table .optimizer-lock-item-col {
+    width: 34%;
+}
 .optimizer-lock-table th,
 .optimizer-lock-table td {
+    box-sizing: border-box;
     min-width: 0;
-    padding: 0.3rem 0.4rem;
+    padding: 0 0.4rem;
     border-bottom: 1px solid rgba(103, 71, 40, 0.55);
     text-align: left;
     vertical-align: middle;
 }
 .optimizer-lock-table thead th {
+    height: 1.75rem;
     color: var(--ui-text-muted);
     font-size: 0.68rem;
     font-weight: 600;
+    line-height: 1;
     background: #19130e;
 }
-.optimizer-lock-table th:first-child {
-    width: 34%;
-}
-.optimizer-lock-table tbody tr {
-    height: 3.2rem;
+/* Integer-sized cells keep both tables on the same baseline, even with empty sockets. */
+.optimizer-lock-table tbody th,
+.optimizer-lock-table tbody td {
+    height: 3.25rem;
+    line-height: 1.15;
 }
 .optimizer-lock-table tbody tr:hover {
     background: rgba(91, 61, 28, 0.16);

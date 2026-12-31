@@ -23,6 +23,12 @@ const OptimizerLockTables = ({
                     <caption className="sr-only">
                         {t("Blokady buildu") + " " + (groupIndex + 1)}
                     </caption>
+                    <colgroup>
+                        <col className="optimizer-lock-item-col" />
+                        {sockets.map((index) => (
+                            <col key={index} />
+                        ))}
+                    </colgroup>
                     <thead>
                         <tr>
                             <th scope="col">{t("Przedmiot")}</th>
