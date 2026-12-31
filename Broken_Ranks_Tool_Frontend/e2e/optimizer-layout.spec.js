@@ -80,11 +80,24 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         page.locator(".optimizer-flow-settings").boundingBox(),
         page.locator(".optimizer-flow-locks").boundingBox(),
     ]);
+    const settingsAreStacked = await page
+        .locator(".optimizer-flow-settings .optimizer-settings-options > label")
+        .evaluateAll((labels) =>
+            labels.every(
+                (label, index) =>
+                    index === 0 ||
+                    label.getBoundingClientRect().top >=
+                        labels[index - 1].getBoundingClientRect().bottom - 1
+            )
+        );
+    expect(settingsAreStacked).toBe(true);
     expect(optionsZone.y + optionsZone.height).toBeLessThanOrEqual(railBox.y + 1);
     expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
-    if (width > 760) {
+    if (width >= 1200 && (!(advisory || reorganizing) || width >= 1400)) {
         expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(locksBox.x + 1);
         expect(Math.abs(settingsBox.y - locksBox.y)).toBeLessThan(3);
+    } else {
+        expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(locksBox.y + 1);
     }
     expect(
         await grid.evaluate(

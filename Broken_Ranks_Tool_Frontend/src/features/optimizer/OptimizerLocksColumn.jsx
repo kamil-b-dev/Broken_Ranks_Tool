@@ -40,9 +40,10 @@ const OptimizerLocksColumn = ({
     onToggleDrif,
     exclusions,
     compactHeading = false,
-    horizontal = false,
+    layout = "expandable",
 }) => {
     const { t } = useTranslation();
+    const gridLayout = layout === "grid";
 
     const equippedSlots = useMemo(
         () =>
@@ -68,6 +69,8 @@ const OptimizerLocksColumn = ({
             lockedDrifs?.[slot.key]?.length
         )
     );
+    // Keep every slot in its usual position in the desktop grid once a build exists.
+    const displayedSlots = gridLayout && visibleSlots.length ? equippedSlots : visibleSlots;
     const [expandedSlot, setExpandedSlot] = useState(
         () =>
             visibleSlots.find(
@@ -119,16 +122,17 @@ const OptimizerLocksColumn = ({
                 </div>
             )}
             <div
-                className="optimizer-lock-list custom-scrollbar"
+                className={
+                    "optimizer-lock-list custom-scrollbar" + (gridLayout ? " is-slot-grid" : "")
+                }
                 hidden={exclusionsActive}
-                role={horizontal ? "group" : undefined}
-                aria-label={horizontal ? t("Blokady buildu") : undefined}
-                tabIndex={horizontal ? 0 : undefined}
+                role={gridLayout ? "group" : undefined}
+                aria-label={gridLayout ? t("Blokady buildu") : undefined}
             >
                 {visibleSlots.length === 0 && (
                     <p className="optimizer-lock-empty">{t("Brak wyposażenia do zablokowania.")}</p>
                 )}
-                {visibleSlots.map(({ slot, slotData, item }) => {
+                {displayedSlots.map(({ slot, slotData, item }) => {
                     // Preserve the original socket index even when empty sockets
                     // are omitted from this presentation-only list.
                     const occupiedDrifs = (slotData?.drifIds || [])
@@ -137,9 +141,9 @@ const OptimizerLocksColumn = ({
                             ({ drifId, index }) =>
                                 hasIdentifier(drifId) || lockedDrifs?.[slot.key]?.includes(index)
                         );
-                    const slotLocked = lockedSlots?.includes(slot.key);
-                    const canExpand = Boolean(item && occupiedDrifs.length);
-                    const expanded = canExpand && expandedSlot === slot.key;
+                    const slotLocked = Boolean(lockedSlots?.includes(slot.key));
+                    const canExpand = !gridLayout && Boolean(item && occupiedDrifs.length);
+                    const expanded = gridLayout || (canExpand && expandedSlot === slot.key);
                     const SlotLabel = canExpand ? "button" : "div";
                     return (
                         <article
@@ -166,7 +170,9 @@ const OptimizerLocksColumn = ({
                                         <span className="optimizer-lock-label">
                                             {t(slot.label)}
                                         </span>
-                                        <strong>{item?.name || "Brak przedmiotu"}</strong>
+                                        <strong title={item?.name}>
+                                            {item?.name || t("Brak przedmiotu")}
+                                        </strong>
                                     </span>
                                     {item?.tier && (
                                         <small>
@@ -189,7 +195,7 @@ const OptimizerLocksColumn = ({
                                     </button>
                                 )}
                             </div>
-                            {expanded && item && (
+                            {expanded && (item || gridLayout) && (
                                 <div className="optimizer-lock-drifs">
                                     {occupiedDrifs.map(({ drifId, index }) => {
                                         const drif = drifs.find(
@@ -209,7 +215,14 @@ const OptimizerLocksColumn = ({
                                                         category={drif?.category}
                                                         className="optimizer-lock-drif-category-icon"
                                                     />
-                                                    <span {...stoneModifierAttrs(drif)}>
+                                                    <span
+                                                        {...stoneModifierAttrs(drif)}
+                                                        title={
+                                                            drif
+                                                                ? drif.name + " (" + drif.size + ")"
+                                                                : undefined
+                                                        }
+                                                    >
                                                         {drif
                                                             ? `${drif.name} (${drif.size})`
                                                             : "Pusty drif"}

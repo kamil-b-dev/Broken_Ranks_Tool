@@ -204,7 +204,7 @@ const OptimizerPanel = ({
                                 hidden={!showLocks}
                             >
                                 <OptimizerLocksColumn
-                                    horizontal
+                                    layout="grid"
                                     compactHeading
                                     active
                                     slots={requestData.slots}

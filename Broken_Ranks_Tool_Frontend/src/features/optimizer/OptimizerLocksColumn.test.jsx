@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import OptimizerLocksColumn from "./OptimizerLocksColumn";
@@ -69,6 +70,30 @@ describe("OptimizerLocksColumn", () => {
         expect(onToggleSlot).toHaveBeenCalledWith("helmet");
     });
 
+    it("shows all desktop slots and their drifs without expanding cards", async () => {
+        const user = userEvent.setup();
+        const onToggleDrif = vi.fn();
+        render(
+            <OptimizerLocksColumn
+                {...props}
+                layout="grid"
+                slots={{ helmet: { itemId: 7, drifIds: [9, null, 10] } }}
+                drifs={[...props.drifs, { id: 10, name: "Drugi drif", size: "ARCYDRIF" }]}
+                onToggleDrif={onToggleDrif}
+            />
+        );
+
+        expect(screen.getAllByRole("article")).toHaveLength(SLOTS.length);
+        const helmet = screen.getByText("Hełm testowy").closest("article");
+        expect(within(helmet).getByText("Drif krytyczny (BIDRIF)")).toBeVisible();
+        expect(within(helmet).getByText("Drugi drif (ARCYDRIF)")).toBeVisible();
+        expect(within(helmet).queryByRole("button", { name: /Hełm testowy/ })).toBeNull();
+        await user.click(within(helmet).getAllByTitle("Zablokuj drif", { selector: "button" })[0]);
+        const secondLock = within(helmet).getAllByTitle("Zablokuj drif", { selector: "button" })[1];
+        await user.click(secondLock);
+        expect(onToggleDrif).toHaveBeenNthCalledWith(1, "helmet", 0);
+        expect(onToggleDrif).toHaveBeenNthCalledWith(2, "helmet", 2);
+    });
     it("reports an empty build once, rather than listing every vacant slot", () => {
         render(<OptimizerLocksColumn {...props} slots={{}} />);
         expect(screen.getByText("Brak wyposażenia do zablokowania.")).toBeInTheDocument();

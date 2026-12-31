@@ -33,8 +33,8 @@ const fullBuild = {
                 optimizerBuild.requestData.slots[slot.key] ?? {
                     itemId: catalogItem(index),
                     itemStars: 9,
-                    drifIds: [],
-                    drifLevels: {},
+                    drifIds: [60, 61, 62],
+                    drifLevels: { 0: 6, 1: 6, 2: 6 },
                     orbIds: [],
                     orbLevels: [],
                 },
@@ -47,6 +47,17 @@ function catalogItem(index) {
 }
 const catalog = {
     ...optimizerCatalog,
+    drifs: [
+        ...optimizerCatalog.drifs,
+        {
+            id: 61,
+            name: "Grod",
+            bonusType: "DEFENSE_MELEE",
+            category: "DEFENSIVE",
+            size: "ARCYDRIF",
+        },
+        { id: 62, name: "Elen", bonusType: "MANA_REGEN", category: "UTILITY", size: "MAGNIDRIF" },
+    ],
     gameRules: {
         ...optimizerCatalog.gameRules,
         drifBasePowers: {
@@ -278,29 +289,58 @@ test("modifier names keep the result category colors across desktop and mobile",
     }
 });
 
-test("desktop locks scroll horizontally without resizing the goals when collapsed", async ({
+test("desktop locks show all drifs in two stable rows without horizontal scrolling", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1800, height: 900 });
     await page.goto("/optimizer?ui=desktop&fullLocks=1");
-    await expect(page.locator(".optimizer-lock-card")).toHaveCount(SLOTS.length);
-    const goals = page.locator(".optimizer-flow-goals");
-    const bonusList = page.locator(".optimizer-bonus-list");
-    const priorityList = page.locator(".optimizer-priority-list");
+    const cards = page.locator(".optimizer-flow-locks .optimizer-lock-card");
+    const list = page.locator(".optimizer-flow-locks .optimizer-lock-list.is-slot-grid");
     const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
-    const list = page.locator(".optimizer-flow-locks .optimizer-lock-list").first();
-    await expect(list).toHaveCSS("flex-direction", "row");
-    await expect(list).toHaveAttribute("tabindex", "0");
-    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    const [openGoals, bonus, priority] = await Promise.all(
-        [goals, bonusList, priorityList].map((locator) => locator.boundingBox())
-    );
-    expect(Math.abs(bonus.y + bonus.height - (priority.y + priority.height))).toBeLessThan(2);
-    expect(await priorityList.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await expect(cards).toHaveCount(SLOTS.length);
+
+    for (const width of [1800, 1440, 1280, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        const bounds = () =>
+            cards.evaluateAll((elements) =>
+                elements.map((element) => {
+                    const { x, y, height } = element.getBoundingClientRect();
+                    return { x, y, height };
+                })
+            );
+
+        const before = await bounds();
+        expect(new Set(before.map((card) => Math.round(card.y))).size).toBe(2);
+        expect(new Set(before.slice(0, 6).map((card) => Math.round(card.y))).size).toBe(1);
+        expect(new Set(before.slice(6).map((card) => Math.round(card.y))).size).toBe(1);
+        expect(new Set(before.map((card) => Math.round(card.height))).size).toBe(1);
+        expect(
+            await list.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)
+        ).toBe(true);
+        await expect(page.getByText("Band (SUBDRIF)", { exact: true }).first()).toBeVisible();
+        await expect(page.getByText("Grod (ARCYDRIF)", { exact: true }).first()).toBeVisible();
+        await expect(page.getByText("Elen (MAGNIDRIF)", { exact: true }).first()).toBeVisible();
+        expect(
+            await list
+                .locator(".optimizer-lock-drifs")
+                .evaluateAll((areas) =>
+                    areas.every((area) => area.scrollHeight <= area.clientHeight + 1)
+                )
+        ).toBe(true);
+        await page.getByTitle("Zablokuj drif").first().click();
+        await expect(page.getByTitle("Odblokuj drif").first()).toHaveAttribute(
+            "aria-pressed",
+            "true"
+        );
+        expect(await bounds()).toEqual(before);
+        await page.getByTitle("Odblokuj drif").first().click();
+    }
+
+    const goals = page.locator(".optimizer-flow-goals");
+    const openGoals = await goals.boundingBox();
     await locks.click();
     await expect(list).toBeHidden();
     await locks.click();
     await expect(list).toBeVisible();
-    const closedGoals = await goals.boundingBox();
-    expect(closedGoals.height).toBeCloseTo(openGoals.height, 0);
+    expect((await goals.boundingBox()).height).toBeCloseTo(openGoals.height, 0);
 });
