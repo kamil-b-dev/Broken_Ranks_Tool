@@ -375,10 +375,10 @@ const OptimizerPanel = ({
                     {reorganizing ? (
                         <>
                             {railPanel}
+                            <div className="optimizer-flow-reorganization-locks">{locksPanel}</div>
                             {goalsPanel}
                             {optionsPanel}
                             {resultPanel}
-                            <div className="optimizer-flow-reorganization-locks">{locksPanel}</div>
                         </>
                     ) : (
                         <>

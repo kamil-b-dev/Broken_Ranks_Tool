@@ -118,13 +118,15 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         expect(Math.abs(goalZone.y - resultZone.y)).toBeLessThan(3);
         expect(goalZone.x + goalZone.width).toBeLessThanOrEqual(optionsZone.x + 1);
         expect(optionsZone.x + optionsZone.width).toBeLessThanOrEqual(resultZone.x + 1);
-        expect(locksBox.y).toBeGreaterThanOrEqual(
-            Math.max(
-                goalZone.y + goalZone.height,
-                optionsZone.y + optionsZone.height,
-                resultZone.y + resultZone.height
-            ) - 1
+        expect(railBox.y + railBox.height).toBeLessThanOrEqual(locksBox.y + 1);
+        const locksPanel = await page.locator(".optimizer-flow-reorganization-locks").boundingBox();
+        expect(locksPanel.y + locksPanel.height).toBeLessThanOrEqual(goalZone.y + 1);
+        expect(goalZone.y - (locksPanel.y + locksPanel.height)).toBeLessThan(30);
+        const lockTables = await page.locator(".optimizer-lock-tables").boundingBox();
+        expect(locksPanel.y + locksPanel.height - (lockTables.y + lockTables.height)).toBeLessThan(
+            20
         );
+        expect(locksBox.width).toBeGreaterThan(optionsZone.width + resultZone.width);
         expect(
             await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length)
         ).toBe(3);
