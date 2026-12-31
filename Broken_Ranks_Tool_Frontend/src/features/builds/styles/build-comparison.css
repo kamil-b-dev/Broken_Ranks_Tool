@@ -111,18 +111,6 @@
     background: rgba(55, 30, 12, 0.42);
 }
 
-.build-comparison-toolbar > label {
-    color: var(--ui-text-dim);
-    font-size: 0.825rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.build-comparison-toolbar input {
-    margin-right: 0.35rem;
-    accent-color: #9f6833;
-}
-
 .build-comparison-table {
     min-height: 0;
     flex: 1;
@@ -207,7 +195,7 @@
     text-transform: uppercase;
 }
 
-.build-comparison-no-differences {
+.build-comparison-no-data {
     margin: 2rem;
     color: var(--ui-text-dim);
     font-size: 0.96rem;

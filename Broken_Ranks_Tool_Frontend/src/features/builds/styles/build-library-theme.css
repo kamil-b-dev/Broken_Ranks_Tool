@@ -89,9 +89,8 @@
         .saved-build-card time,
         .build-comparison-hero small,
         .build-comparison-difference-strip > span,
-        .build-comparison-toolbar > label,
         .build-comparison-row small,
-        .build-comparison-no-differences,
+        .build-comparison-no-data,
         .build-comparison-hint,
         .build-comparison-stat-section > header small,
         .build-drif-analysis-heading small,
@@ -234,10 +233,6 @@
 
 .build-library-theme .build-comparison-toolbar button {
     color: var(--library-muted);
-}
-
-.build-library-theme .build-comparison-toolbar input {
-    accent-color: #c3924b;
 }
 
 .build-library-theme .build-comparison-header,

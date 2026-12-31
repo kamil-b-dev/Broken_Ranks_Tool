@@ -26,7 +26,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
     const { t } = useTranslation();
 
     const [activeSection, setActiveSection] = useState("equipment");
-    const [onlyDifferences, setOnlyDifferences] = useState(true);
     const workspaceRef = useRef(null);
     const changeSection = (section) => {
         setActiveSection(section);
@@ -132,14 +131,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                         active={activeSection}
                         onChange={changeSection}
                     />
-                    <label>
-                        <input
-                            type="checkbox"
-                            checked={onlyDifferences}
-                            onChange={(event) => setOnlyDifferences(event.target.checked)}
-                        />
-                        {t("W tabelach: tylko różnice")}
-                    </label>
                 </div>
 
                 {activeSection === "equipment" && (
@@ -147,7 +138,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                         active={activeSection === "equipment"}
                         builds={builds}
                         rows={equipmentRows}
-                        onlyDifferences={onlyDifferences}
                         comparisonStyle={comparisonStyle}
                     />
                 )}
@@ -163,7 +153,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                         <StatComparisonTable
                             builds={builds}
                             sections={characterSections}
-                            onlyDifferences={onlyDifferences}
                             comparisonStyle={comparisonStyle}
                         />
                     )}
@@ -180,12 +169,11 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
                     {activeSection === "drifs" && (
                         <>
                             <div className="build-drif-result-heading">
-                                <strong>{t("Różnica w statystykach")}</strong>
+                                <strong>{t("Statystyki drifów")}</strong>
                             </div>
                             <StatComparisonTable
                                 builds={builds}
                                 sections={drifSections}
-                                onlyDifferences={onlyDifferences}
                                 comparisonStyle={comparisonStyle}
                                 drifBuilds={drifAnalysis.builds}
                                 compact

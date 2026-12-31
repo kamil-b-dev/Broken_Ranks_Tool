@@ -62,7 +62,7 @@ const builds = [
             HP: 500,
             ORB_ATTACK: 3,
             CRITICAL_CHANCE: 10,
-            DAMAGE_REDUCTION: 6,
+            DAMAGE_REDUCTION: 5,
             MANA_REGEN: 4,
         },
         statSources: {
@@ -77,7 +77,7 @@ const builds = [
 ];
 
 describe("BuildComparison", () => {
-    it("switches between differing equipment and statistics", async () => {
+    it("shows matching and differing equipment and statistics without a filter", async () => {
         const user = userEvent.setup();
         render(
             <BuildComparison
@@ -123,12 +123,17 @@ describe("BuildComparison", () => {
 
         expect(screen.getByText("Hełm ognia")).toBeInTheDocument();
         expect(screen.getByText("Hełm mroku")).toBeInTheDocument();
+        expect(
+            screen
+                .getByRole("tabpanel", { name: "Ekwipunek" })
+                .querySelectorAll(".build-comparison-row:not(.build-comparison-header)")
+        ).toHaveLength(12);
         await user.click(screen.getByRole("tab", { name: "Postać i orby" }));
         expect(screen.getByText("Atak")).toBeInTheDocument();
         expect(screen.getByText("125")).toBeInTheDocument();
-        expect(screen.queryByText("HP")).not.toBeInTheDocument();
-        expect(screen.queryByText("Atak z orba")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("checkbox", { name: "W tabelach: tylko różnice" }));
+        expect(
+            screen.queryByRole("checkbox", { name: "W tabelach: tylko różnice" })
+        ).not.toBeInTheDocument();
         expect(screen.getByText("HP")).toBeInTheDocument();
         expect(screen.getByText("Atak z orba")).toBeInTheDocument();
 
@@ -152,6 +157,9 @@ describe("BuildComparison", () => {
         expect(unique.getByText("M ×1")).toBeInTheDocument();
         expect(unique.getAllByText("×0")).toHaveLength(2);
         expect(unique.queryByText(/Hełm/)).not.toBeInTheDocument();
+        expect(
+            screen.getByText("Redukcja obrażeń", { selector: ".build-comparison-label" })
+        ).toBeInTheDocument();
         const statRow = screen
             .getByText("Szansa na krytyk", { selector: ".build-comparison-label" })
             .closest(".build-comparison-row");

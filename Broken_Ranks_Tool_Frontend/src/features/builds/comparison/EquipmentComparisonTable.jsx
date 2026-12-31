@@ -1,8 +1,6 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
-const EquipmentComparisonTable = ({ active, builds, rows, onlyDifferences, comparisonStyle }) => {
+const EquipmentComparisonTable = ({ active, builds, rows, comparisonStyle }) => {
     const { t } = useTranslation();
-
-    const visibleRows = rows.filter((row) => !onlyDifferences || row.differs);
 
     return (
         <div
@@ -20,8 +18,8 @@ const EquipmentComparisonTable = ({ active, builds, rows, onlyDifferences, compa
                     <strong key={build.id}>{build.name}</strong>
                 ))}
             </div>
-            {visibleRows.length ? (
-                visibleRows.map((row) => (
+            {rows.length ? (
+                rows.map((row) => (
                     <div className="build-comparison-row" key={row.key}>
                         <span className="build-comparison-label">{t(row.label)}</span>
                         {row.values.map((value, index) => (
@@ -45,9 +43,7 @@ const EquipmentComparisonTable = ({ active, builds, rows, onlyDifferences, compa
                     </div>
                 ))
             ) : (
-                <p className="build-comparison-no-differences">
-                    {t("Brak różnic w wybranym zakresie.")}
-                </p>
+                <p className="build-comparison-no-data">{t("Brak danych w wybranym zakresie.")}</p>
             )}
         </div>
     );

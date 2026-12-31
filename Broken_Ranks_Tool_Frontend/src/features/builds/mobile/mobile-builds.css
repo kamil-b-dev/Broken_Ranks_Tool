@@ -179,13 +179,6 @@
     flex-wrap: wrap;
     gap: 0.25rem;
 }
-.mobile-app .build-library-theme .build-comparison-toolbar > label {
-    display: flex;
-    gap: 0.6rem;
-    align-items: center;
-    color: var(--mobile-muted);
-    font-size: 0.875rem;
-}
 .mobile-app
     .build-library-theme
     :is(

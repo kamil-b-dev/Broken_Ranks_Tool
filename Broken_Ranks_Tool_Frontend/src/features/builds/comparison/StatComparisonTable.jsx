@@ -95,15 +95,13 @@ const StatPanel = ({ builds, sections, drifBuilds, compact }) => {
                             />
                         ) : (
                             <p className="build-comparison-category-empty">
-                                {t("Brak różnic w wybranym zakresie.")}
+                                {t("Brak danych w wybranym zakresie.")}
                             </p>
                         )}
                     </section>
                 ))
             ) : (
-                <p className="build-comparison-no-differences">
-                    {t("Brak różnic w wybranym zakresie.")}
-                </p>
+                <p className="build-comparison-no-data">{t("Brak danych w wybranym zakresie.")}</p>
             )}
         </>
     );
@@ -113,17 +111,11 @@ const StatPanel = ({ builds, sections, drifBuilds, compact }) => {
 const StatComparisonTable = ({
     builds,
     sections,
-    onlyDifferences,
     comparisonStyle,
     drifBuilds,
     compact = false,
 }) => {
-    const visibleSections = sections
-        .map((section) => ({
-            ...section,
-            rows: section.rows.filter((row) => !onlyDifferences || row.differs),
-        }))
-        .filter((section) => compact || section.rows.length);
+    const visibleSections = sections.filter((section) => compact || section.rows.length);
 
     return (
         <div

@@ -17,7 +17,7 @@ export const buildTopics = [
         title: "Buildy lokalne",
         steps: [
             "Wybierz zapisany build, aby go wczytać, pobrać do pliku lub zmienić jego nazwę.",
-            "Zaznacz 2 lub 3 buildy do porównania. Przełączaj zakładki ekwipunku, postaci i orbów oraz drifów. Włącz „W tabelach: tylko różnice”, aby ukryć zgodne wartości.",
+            "Zaznacz 2 lub 3 buildy do porównania. Przełączaj zakładki ekwipunku, postaci i orbów oraz drifów. Tabele pokazują wszystkie wartości.",
             "„Nadpisz” zastępuje zapisany build aktualnym zestawem. Nadpisanie i usunięcie wymagają drugiego kliknięcia potwierdzającego.",
         ],
         related: ["comparison", "library-backup", "builds"],
@@ -36,7 +36,7 @@ export const buildTopics = [
         id: "comparison",
         title: "Porównywanie buildów",
         steps: [
-            "Zaznacz 2 lub 3 zapisane buildy. Zakładki pokazują wyposażenie, postać i orby oraz skład drifów; „W tabelach: tylko różnice” ukrywa zgodne wiersze.",
+            "Zaznacz 2 lub 3 zapisane buildy. Zakładki pokazują wyposażenie, postać i orby oraz skład drifów. Tabele pokazują wszystkie wartości.",
             "Kolumny pokazują wartości zapisane dla każdego buildu. Podświetlenie najlepszej wartości uwzględnia capy i ujemny kierunek redukcji zużycia zasobów.",
             "„—” oznacza brak zapisanej statystyki. Wczytaj taki build, przelicz statystyki i nadpisz zapis, aby uzupełnić dane do porównania.",
         ],
