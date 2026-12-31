@@ -1,16 +1,3 @@
-/* Advisor is a decision and recommendation surface, not a goal-list editor.
-   Give its plan more room; keep every setting visible beside it. */
-@media (min-width: 1280px) {
-    .optimizer-console.is-advisor .optimizer-flow-grid {
-        grid-template-columns: minmax(26rem, 3fr) minmax(22rem, 2fr);
-    }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-    .optimizer-console.is-advisor .optimizer-flow-grid {
-        grid-template-columns: minmax(26rem, 3fr) minmax(22rem, 2fr);
-    }
-}
-
 /* One compact goal card, a strategy row, then the modifiers that must survive
    the recommendation. Scope styles to advisor controls on both layouts. */
 :is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-panel-goals,

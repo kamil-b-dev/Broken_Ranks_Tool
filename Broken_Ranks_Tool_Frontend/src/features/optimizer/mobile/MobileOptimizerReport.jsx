@@ -44,6 +44,7 @@ export default function MobileOptimizerReport({ model, advisory }) {
             aria-label={t(advisory ? "Porady Doradcy" : "Wynik optymalizacji")}
         >
             <OptimizerReportViews
+                reportVersion={model.optimizationStatus}
                 archive={
                     <AnalysisArchive
                         document={model.analysisDocument}

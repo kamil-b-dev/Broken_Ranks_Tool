@@ -18,6 +18,7 @@ const OptimizerReportColumn = ({
     elapsedSeconds,
     startedAt,
     status,
+    reportVersion,
     lastDurationSeconds,
     currentDetails,
     displayedVariant,
@@ -120,7 +121,9 @@ const OptimizerReportColumn = ({
             className={`optimizer-workspace-column optimizer-info-column ${active ? "flex" : "hidden"} flex-col lg:flex`}
             aria-label={t(advisory ? "Rekomendacje doradcy" : "Raport optymalizacji")}
         >
-            <OptimizerReportViews archive={archive}>{report}</OptimizerReportViews>
+            <OptimizerReportViews archive={archive} reportVersion={reportVersion}>
+                {report}
+            </OptimizerReportViews>
         </aside>
     );
 };

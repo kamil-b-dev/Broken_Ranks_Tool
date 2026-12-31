@@ -2,9 +2,10 @@ import { useId, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 
 /** Keeps the current report and saved analyses in the same result area. */
-export default function OptimizerReportViews({ archive, children }) {
+export default function OptimizerReportViews({ archive, children, reportVersion }) {
     const { t } = useTranslation();
-    const [view, setView] = useState("report");
+    const [selection, setSelection] = useState({ view: "report", reportVersion });
+    const view = selection.reportVersion === reportVersion ? selection.view : "report";
     const id = useId();
 
     return (
@@ -23,7 +24,7 @@ export default function OptimizerReportViews({ archive, children }) {
                         type="button"
                         aria-pressed={view === key}
                         aria-controls={`${id}-${key}`}
-                        onClick={() => setView(key)}
+                        onClick={() => setSelection({ view: key, reportVersion })}
                     >
                         {t(label)}
                     </button>

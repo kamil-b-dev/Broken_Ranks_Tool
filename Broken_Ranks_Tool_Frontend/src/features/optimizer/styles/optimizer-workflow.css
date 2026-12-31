@@ -902,7 +902,7 @@
 @media (max-width: 1023px) {
     .optimizer-console .optimizer-flow-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "options" "rail" "goals" "result";
+        grid-template-areas: "options" "rail" "result" "goals";
     }
 }
 @media (max-width: 760px) {
@@ -1187,4 +1187,12 @@
 }
 .optimizer-lock-column button[data-lock-kind="slot"] {
     color: #d7ad66;
+}
+
+/* Keep the report directly below the run controls and use the full width. */
+@media (min-width: 1024px) {
+    .optimizer-console .optimizer-flow-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "options" "rail" "result" "goals";
+    }
 }

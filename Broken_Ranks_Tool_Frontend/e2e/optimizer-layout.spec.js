@@ -69,7 +69,7 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         JSON.stringify({ width, ...gridOverflow })
     ).toBeLessThanOrEqual(gridOverflow.clientWidth + 1);
     expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
-    if (advisory && width >= 1280) expect(reportBox.width).toBeLessThan(goalsBox.width);
+
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
     const rail = page.getByRole("complementary", { name: /Źródło i uruchomienie/ });
     const [railBox, goalZone, optionsZone, resultZone, settingsBox, locksBox] = await Promise.all([
@@ -118,29 +118,19 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         await grid.evaluate(
             (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
         )
-    ).toBe(width >= 1024 ? 2 : 1);
-    if (width >= 1024) {
-        expect(reportBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 319 : 207);
-        expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
-        expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
-        if (advisory || reorganizing) {
-            expect(Math.abs(goalZone.width / resultZone.width - 1.5)).toBeLessThan(0.08);
-        } else if (width >= 1280) {
-            expect(Math.abs(goalZone.width / resultZone.width - 2)).toBeLessThan(0.12);
-        } else {
-            expect(goalZone.width / resultZone.width).toBeGreaterThan(1.8);
-        }
-        if (!advisory && !reorganizing) {
-            const [bonuses, priorities] = await Promise.all([
-                page.locator(".optimizer-bonus-column").boundingBox(),
-                page.locator(".optimizer-priority-column").boundingBox(),
-            ]);
-            expect(Math.abs(bonuses.width / priorities.width - 1 / 3)).toBeLessThan(0.08);
-            if (width >= 1280)
-                expect(Math.abs(priorities.width / resultZone.width - 1.5)).toBeLessThan(0.18);
-        }
-    } else {
-        expect(resultZone.y).toBeGreaterThanOrEqual(goalZone.y + goalZone.height - 1);
+    ).toBe(1);
+    expect(resultZone.y).toBeGreaterThanOrEqual(railBox.y + railBox.height - 1);
+    expect(goalZone.y).toBeGreaterThanOrEqual(resultZone.y + resultZone.height - 1);
+    expect(Math.abs(resultZone.x - goalZone.x)).toBeLessThan(3);
+    expect(Math.abs(resultZone.width - goalZone.width)).toBeLessThan(3);
+    expect(reportBox.width).toBeGreaterThanOrEqual(resultZone.width - 3);
+    expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
+    if (!advisory && !reorganizing && width >= 1280) {
+        const [bonuses, priorities] = await Promise.all([
+            page.locator(".optimizer-bonus-column").boundingBox(),
+            page.locator(".optimizer-priority-column").boundingBox(),
+        ]);
+        expect(Math.abs(bonuses.width / priorities.width - 1 / 3)).toBeLessThan(0.08);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
         true
