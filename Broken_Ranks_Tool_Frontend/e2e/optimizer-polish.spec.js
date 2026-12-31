@@ -278,41 +278,29 @@ test("modifier names keep the result category colors across desktop and mobile",
     }
 });
 
-test("desktop scroll panes extend to the bottom of the full optional lock column and follow its height", async ({
+test("desktop locks scroll horizontally without resizing the goals when collapsed", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1800, height: 900 });
     await page.goto("/optimizer?ui=desktop&fullLocks=1");
     await expect(page.locator(".optimizer-lock-card")).toHaveCount(SLOTS.length);
     const goals = page.locator(".optimizer-flow-goals");
-    const options = page.locator(".optimizer-flow-options");
     const bonusList = page.locator(".optimizer-bonus-list");
     const priorityList = page.locator(".optimizer-priority-list");
-    const bottoms = async () => {
-        const [g, o, b, p] = await Promise.all(
-            [goals, options, bonusList, priorityList].map((locator) => locator.boundingBox())
-        );
-        return {
-            goals: g.y + g.height,
-            options: o.y + o.height,
-            bonus: b.y + b.height,
-            priority: p.y + p.height,
-            height: g.height,
-        };
-    };
-    await expect
-        .poll(async () => Math.abs((await bottoms()).goals - (await bottoms()).options))
-        .toBeLessThan(2);
-    const open = await bottoms();
-    expect(Math.abs(open.bonus - open.priority)).toBeLessThan(2);
-    expect(open.goals - open.bonus).toBeLessThan(20);
-    expect(await priorityList.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
+    const list = page.locator(".optimizer-flow-locks .optimizer-lock-list").first();
+    await expect(list).toHaveCSS("flex-direction", "row");
+    await expect(list).toHaveAttribute("tabindex", "0");
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    const [openGoals, bonus, priority] = await Promise.all(
+        [goals, bonusList, priorityList].map((locator) => locator.boundingBox())
+    );
+    expect(Math.abs(bonus.y + bonus.height - (priority.y + priority.height))).toBeLessThan(2);
+    expect(await priorityList.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await locks.click();
-    await expect.poll(async () => (await bottoms()).height).toBeLessThan(open.height);
+    await expect(list).toBeHidden();
     await locks.click();
-    await expect
-        .poll(async () => Math.abs((await bottoms()).goals - (await bottoms()).options))
-        .toBeLessThan(2);
-    expect(Math.abs((await bottoms()).bonus - (await bottoms()).priority)).toBeLessThan(2);
+    await expect(list).toBeVisible();
+    const closedGoals = await goals.boundingBox();
+    expect(closedGoals.height).toBeCloseTo(openGoals.height, 0);
 });

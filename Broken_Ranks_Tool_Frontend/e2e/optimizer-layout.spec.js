@@ -56,32 +56,32 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
     expect(goalsBox.width).toBeGreaterThanOrEqual(advisory || reorganizing ? 380 : 512);
     if (advisory && width >= 1280) expect(reportBox.width).toBeGreaterThan(goalsBox.width);
     expect(reportBox.x + reportBox.width).toBeLessThanOrEqual(width);
-    const rail = page.getByRole("complementary", { name: "Źródło i uruchomienie" });
-    const [railBox, goalZone, optionsZone, resultZone] = await Promise.all([
+    const rail = page.getByRole("complementary", { name: /Źródło i uruchomienie/ });
+    const [railBox, goalZone, optionsZone, resultZone, settingsBox, locksBox] = await Promise.all([
         rail.boundingBox(),
         page.locator(".optimizer-flow-goals").boundingBox(),
         page.locator(".optimizer-flow-options").boundingBox(),
         page.locator(".optimizer-flow-result").boundingBox(),
+        page.locator(".optimizer-flow-settings").boundingBox(),
+        page.locator(".optimizer-flow-locks").boundingBox(),
     ]);
-    expect(railBox).not.toBeNull();
+    expect(optionsZone.y + optionsZone.height).toBeLessThanOrEqual(railBox.y + 1);
     expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
+    if (width > 760) {
+        expect(settingsBox.x + settingsBox.width).toBeLessThanOrEqual(locksBox.x + 1);
+        expect(Math.abs(settingsBox.y - locksBox.y)).toBeLessThan(3);
+    }
     expect(
         await grid.evaluate(
             (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length
         )
-    ).toBe(width >= 1280 ? 3 : width >= 1024 ? 2 : 1);
+    ).toBe(width >= 1024 ? 2 : 1);
     if (width >= 1024) {
         expect(reportBox.width).toBeGreaterThanOrEqual(375);
         expect(resultZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
         expect(Math.abs(resultZone.y - goalZone.y)).toBeLessThan(3);
-        expect(resultZone.y).toBeLessThan(550);
-        if (width >= 1280) {
-            expect(optionsZone.x).toBeGreaterThanOrEqual(goalZone.x + goalZone.width - 1);
-            expect(resultZone.x).toBeGreaterThanOrEqual(optionsZone.x + optionsZone.width - 1);
-            expect(Math.abs(optionsZone.y - goalZone.y)).toBeLessThan(3);
-        }
     } else {
-        expect(resultZone.y).toBeGreaterThanOrEqual(optionsZone.y + optionsZone.height - 1);
+        expect(resultZone.y).toBeGreaterThanOrEqual(goalZone.y + goalZone.height - 1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
         true

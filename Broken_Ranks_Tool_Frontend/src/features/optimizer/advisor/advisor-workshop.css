@@ -2,7 +2,7 @@
    Give its plan more room; keep every setting visible beside it. */
 @media (min-width: 1280px) {
     .optimizer-console.is-advisor .optimizer-flow-grid {
-        grid-template-columns: minmax(24rem, 0.96fr) minmax(14rem, 0.58fr) minmax(29rem, 1.35fr);
+        grid-template-columns: minmax(24rem, 0.96fr) minmax(29rem, 1.35fr);
     }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {

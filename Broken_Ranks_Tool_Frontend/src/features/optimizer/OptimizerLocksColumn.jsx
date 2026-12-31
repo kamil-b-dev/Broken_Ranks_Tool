@@ -40,6 +40,7 @@ const OptimizerLocksColumn = ({
     onToggleDrif,
     exclusions,
     compactHeading = false,
+    horizontal = false,
 }) => {
     const { t } = useTranslation();
 
@@ -117,7 +118,13 @@ const OptimizerLocksColumn = ({
                     </button>
                 </div>
             )}
-            <div className="optimizer-lock-list custom-scrollbar" hidden={exclusionsActive}>
+            <div
+                className="optimizer-lock-list custom-scrollbar"
+                hidden={exclusionsActive}
+                role={horizontal ? "group" : undefined}
+                aria-label={horizontal ? t("Blokady buildu") : undefined}
+                tabIndex={horizontal ? 0 : undefined}
+            >
                 {visibleSlots.length === 0 && (
                     <p className="optimizer-lock-empty">{t("Brak wyposażenia do zablokowania.")}</p>
                 )}

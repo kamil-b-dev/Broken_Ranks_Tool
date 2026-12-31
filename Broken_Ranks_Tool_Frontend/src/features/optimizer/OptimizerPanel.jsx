@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
@@ -91,8 +91,6 @@ const OptimizerPanel = ({
     const [locksOpen, setLocksOpen] = useState(true);
     const locksId = useId();
     const goalsHeading = useRef(null);
-    const goalsColumn = useRef(null);
-    const optionsColumn = useRef(null);
     const resultHeading = useRef(null);
     const { t } = useTranslation();
     const lockCount =
@@ -104,28 +102,6 @@ const OptimizerPanel = ({
     const showLocks = locksOpen || activeMobileColumn === "slots";
     const advisory = optimizerSettings.mode === "ADVISOR";
     const workflow = optimizerWorkflow(optimizerSettings.mode);
-    // Match the independently laid-out options column, not the result report
-    // (which may be arbitrarily tall). Collapsing/expanding locks or resizing
-    // updates the scrollable goals workspace without touching result state.
-    useLayoutEffect(() => {
-        if (optimizerSettings.mode !== "BUILD_FROM_SCRATCH") return;
-        const goals = goalsColumn.current;
-        const options = optionsColumn.current;
-        if (!goals || !options) return;
-        const align = () => {
-            goals.style.setProperty(
-                "--optimizer-options-height",
-                `${options.getBoundingClientRect().height}px`
-            );
-        };
-        align();
-        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(align);
-        observer?.observe(options);
-        return () => {
-            observer?.disconnect();
-            goals.style.removeProperty("--optimizer-options-height");
-        };
-    }, [optimizerSettings.mode]);
     const jump = (heading) => {
         heading.current?.focus({ preventScroll: true });
         heading.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
@@ -166,10 +142,97 @@ const OptimizerPanel = ({
                     mode={optimizerSettings.mode}
                 />
                 <div className="optimizer-main-grid optimizer-flow-grid">
+                    <div className="optimizer-flow-configuration optimizer-flow-options">
+                        <OptimizerPhaseHeading
+                            number="01"
+                            title="Ustawienia i ograniczenia"
+                            description={workflow.options}
+                        />
+                        <div className="optimizer-flow-settings">
+                            <OptimizerSettingsPanel
+                                settings={optimizerSettings}
+                                onChange={onOptimizerSettingsChange}
+                                section="options"
+                            />
+                            {advisory && (
+                                <section
+                                    className="optimizer-flow-advisor-changes"
+                                    aria-label={t("Dozwolone zmiany")}
+                                >
+                                    <h3 className="sr-only">{t("Dozwolone zmiany")}</h3>
+                                    <AdvisorGoalsPanel
+                                        section="changes"
+                                        stats={stats || {}}
+                                        gameRules={gameRules}
+                                        settings={optimizerSettings}
+                                        onChange={onOptimizerSettingsChange}
+                                    />
+                                </section>
+                            )}
+                            {optimizerSettings.mode === "REORGANIZE" && (
+                                <ReorganizationGoalsPanel
+                                    section="constraints"
+                                    settings={optimizerSettings}
+                                    onChange={onOptimizerSettingsChange}
+                                    disabled={isOptimizing}
+                                    result={displayedStatus}
+                                />
+                            )}
+                        </div>
+                        <div className="optimizer-flow-locks">
+                            <div className="optimizer-lock-toolbar">
+                                <button
+                                    type="button"
+                                    className="optimizer-locks-disclosure"
+                                    aria-expanded={showLocks}
+                                    aria-controls={locksId}
+                                    onClick={() => {
+                                        setLocksOpen(!showLocks);
+                                        if (activeMobileColumn === "slots")
+                                            setActiveMobileColumn("priorities");
+                                    }}
+                                >
+                                    <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
+                                    {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
+                                    {lockCount})
+                                </button>
+                                <HelpHint kind="locks" label="Blokady" />
+                            </div>
+                            <div
+                                id={locksId}
+                                className="optimizer-locks-region"
+                                hidden={!showLocks}
+                            >
+                                <OptimizerLocksColumn
+                                    horizontal
+                                    compactHeading
+                                    active
+                                    slots={requestData.slots}
+                                    items={data.items}
+                                    drifs={data.drifs}
+                                    lockedSlots={lockedSlots}
+                                    lockedDrifs={lockedDrifs}
+                                    onToggleSlot={toggleSlotLock}
+                                    onToggleDrif={toggleDrifLock}
+                                    mode={optimizerSettings.mode}
+                                    exclusions={
+                                        optimizerSettings.mode === "ADVISOR" && (
+                                            <AdvisorExclusions
+                                                settings={optimizerSettings}
+                                                onChange={onOptimizerSettingsChange}
+                                                data={data}
+                                                gameRules={gameRules}
+                                            />
+                                        )
+                                    }
+                                />
+                            </div>
+                        </div>
+                    </div>
                     <aside className="optimizer-flow-rail" aria-label={t("Źródło i uruchomienie")}>
                         {overview}
                         <section className="optimizer-flow-run-card">
-                            <OptimizerPhaseHeading number="03" title="Uruchom zadanie" />
+                            <OptimizerPhaseHeading number="02" title="Uruchom zadanie" />
                             <div className="optimizer-flow-run-copy">
                                 <strong>{t(workflow.title)}</strong>
                                 <HelpButton
@@ -216,12 +279,9 @@ const OptimizerPanel = ({
                             )}
                         </section>
                     </aside>
-                    <div
-                        ref={goalsColumn}
-                        className="optimizer-flow-configuration optimizer-flow-goals"
-                    >
+                    <div className="optimizer-flow-configuration optimizer-flow-goals">
                         <OptimizerPhaseHeading
-                            number="01"
+                            number="03"
                             title={workflow.goal}
                             description={workflow.description}
                             headingRef={goalsHeading}
@@ -266,87 +326,6 @@ const OptimizerPanel = ({
                             isOptimizing={isOptimizing}
                             reorganizationStatus={displayedStatus}
                         />
-                    </div>
-                    <div
-                        ref={optionsColumn}
-                        className="optimizer-flow-configuration optimizer-flow-options"
-                    >
-                        <OptimizerPhaseHeading
-                            number="02"
-                            title="Ustawienia i ograniczenia"
-                            description={workflow.options}
-                        />
-                        <OptimizerSettingsPanel
-                            settings={optimizerSettings}
-                            onChange={onOptimizerSettingsChange}
-                            section="options"
-                        />
-                        {advisory && (
-                            <section
-                                className="optimizer-flow-advisor-changes"
-                                aria-label={t("Dozwolone zmiany")}
-                            >
-                                <h3 className="sr-only">{t("Dozwolone zmiany")}</h3>
-                                <AdvisorGoalsPanel
-                                    section="changes"
-                                    stats={stats || {}}
-                                    gameRules={gameRules}
-                                    settings={optimizerSettings}
-                                    onChange={onOptimizerSettingsChange}
-                                />
-                            </section>
-                        )}
-                        {optimizerSettings.mode === "REORGANIZE" && (
-                            <ReorganizationGoalsPanel
-                                section="constraints"
-                                settings={optimizerSettings}
-                                onChange={onOptimizerSettingsChange}
-                                disabled={isOptimizing}
-                                result={displayedStatus}
-                            />
-                        )}
-                        <div className="optimizer-lock-toolbar">
-                            <button
-                                type="button"
-                                className="optimizer-locks-disclosure"
-                                aria-expanded={showLocks}
-                                aria-controls={locksId}
-                                onClick={() => {
-                                    setLocksOpen(!showLocks);
-                                    if (activeMobileColumn === "slots")
-                                        setActiveMobileColumn("priorities");
-                                }}
-                            >
-                                <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
-                                {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} (
-                                {lockCount})
-                            </button>
-                            <HelpHint kind="locks" label="Blokady" />
-                        </div>
-                        <div id={locksId} className="optimizer-locks-region" hidden={!showLocks}>
-                            <OptimizerLocksColumn
-                                compactHeading
-                                active
-                                slots={requestData.slots}
-                                items={data.items}
-                                drifs={data.drifs}
-                                lockedSlots={lockedSlots}
-                                lockedDrifs={lockedDrifs}
-                                onToggleSlot={toggleSlotLock}
-                                onToggleDrif={toggleDrifLock}
-                                mode={optimizerSettings.mode}
-                                exclusions={
-                                    optimizerSettings.mode === "ADVISOR" && (
-                                        <AdvisorExclusions
-                                            settings={optimizerSettings}
-                                            onChange={onOptimizerSettingsChange}
-                                            data={data}
-                                            gameRules={gameRules}
-                                        />
-                                    )
-                                }
-                            />
-                        </div>
                     </div>
                     <section className="optimizer-flow-result" aria-label={t("Wynik i archiwum")}>
                         <OptimizerPhaseHeading
