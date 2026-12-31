@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
@@ -92,12 +92,6 @@ const OptimizerPanel = ({
     const locksId = useId();
     const goalsHeading = useRef(null);
     const resultHeading = useRef(null);
-    useEffect(() => {
-        if (!optimizationStatus || !window.matchMedia?.("(min-width: 1024px)").matches) return;
-        const heading = resultHeading.current;
-        heading?.focus({ preventScroll: true });
-        heading?.scrollIntoView?.({ block: "start", behavior: "instant" });
-    }, [optimizationStatus]);
     const { t } = useTranslation();
     const lockCount =
         (lockedSlots?.length ?? 0) +
@@ -283,47 +277,9 @@ const OptimizerPanel = ({
                             )}
                         </section>
                     </aside>
-                    <section className="optimizer-flow-result" aria-label={t("Wynik i archiwum")}>
-                        <OptimizerPhaseHeading
-                            number="03"
-                            title="Wynik"
-                            description={workflow.result}
-                            headingRef={resultHeading}
-                        />
-                        <OptimizerReportColumn
-                            archive={
-                                <AnalysisArchive
-                                    document={analysisDocument}
-                                    busy={isOptimizing}
-                                    data={data}
-                                    gameRules={gameRules}
-                                />
-                            }
-                            active
-                            advisory={optimizerSettings.mode === "ADVISOR"}
-                            isOptimizing={isOptimizing}
-                            elapsedSeconds={optimizationElapsedSeconds}
-                            startedAt={optimizationStartedAt}
-                            status={displayedStatus}
-                            reportVersion={optimizationStatus}
-                            lastDurationSeconds={lastOptimizationDurationSeconds}
-                            currentDetails={reportModDetails}
-                            displayedVariant={displayedVariant}
-                            maxCaps={gameRules?.drifMaxCaps}
-                            translations={gameRules?.bonusTranslations}
-                            activeVariantIndex={activeVariantIndex}
-                            onSelectVariant={(_variant, variantIndex) =>
-                                setActiveVariantIndex(variantIndex)
-                            }
-                            onApplyVariant={handleApplyVariant}
-                            canUndoReorganization={canUndoReorganization}
-                            reorganizationUndoWarning={reorganizationUndoWarning}
-                            onUndoReorganization={handleUndoReorganization}
-                        />
-                    </section>
                     <div className="optimizer-flow-configuration optimizer-flow-goals">
                         <OptimizerPhaseHeading
-                            number="04"
+                            number="03"
                             title={workflow.goal}
                             description={workflow.description}
                             headingRef={goalsHeading}
@@ -369,6 +325,43 @@ const OptimizerPanel = ({
                             reorganizationStatus={displayedStatus}
                         />
                     </div>
+                    <section className="optimizer-flow-result" aria-label={t("Wynik i archiwum")}>
+                        <OptimizerPhaseHeading
+                            number="04"
+                            title="Wynik"
+                            description={workflow.result}
+                            headingRef={resultHeading}
+                        />
+                        <OptimizerReportColumn
+                            archive={
+                                <AnalysisArchive
+                                    document={analysisDocument}
+                                    busy={isOptimizing}
+                                    data={data}
+                                    gameRules={gameRules}
+                                />
+                            }
+                            active
+                            advisory={optimizerSettings.mode === "ADVISOR"}
+                            isOptimizing={isOptimizing}
+                            elapsedSeconds={optimizationElapsedSeconds}
+                            startedAt={optimizationStartedAt}
+                            status={displayedStatus}
+                            lastDurationSeconds={lastOptimizationDurationSeconds}
+                            currentDetails={reportModDetails}
+                            displayedVariant={displayedVariant}
+                            maxCaps={gameRules?.drifMaxCaps}
+                            translations={gameRules?.bonusTranslations}
+                            activeVariantIndex={activeVariantIndex}
+                            onSelectVariant={(_variant, variantIndex) =>
+                                setActiveVariantIndex(variantIndex)
+                            }
+                            onApplyVariant={handleApplyVariant}
+                            canUndoReorganization={canUndoReorganization}
+                            reorganizationUndoWarning={reorganizationUndoWarning}
+                            onUndoReorganization={handleUndoReorganization}
+                        />
+                    </section>
                 </div>
             </div>
         </OptimizerLabelContext.Provider>

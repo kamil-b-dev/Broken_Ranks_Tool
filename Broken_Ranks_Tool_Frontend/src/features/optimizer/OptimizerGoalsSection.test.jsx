@@ -132,7 +132,7 @@ describe("OptimizerGoalsSection", () => {
         );
         expect(screen.getByText("Osiągnięte cele: 2/2")).toBeInTheDocument();
         expect(screen.getAllByText("Osiągnięty")).toHaveLength(2);
-        expect(screen.getAllByText("Cel", { exact: true })).toHaveLength(2);
+        expect(screen.getAllByTitle("Cel")).toHaveLength(2);
     });
 
     it("does not add placeholder copy without optimization results", () => {
@@ -157,7 +157,7 @@ describe("OptimizerGoalsSection", () => {
 
         expect(screen.getByText("Osiągnięty")).toBeInTheDocument();
         expect(screen.getByText("3 / 2–4")).toBeInTheDocument();
-        expect(screen.getByText("Bez kary")).toHaveClass("sr-only");
+        expect(screen.getByText("Bez kary")).toBeInTheDocument();
     });
 
     it("keeps a nonzero penalty visible, rather than describing every zero penalty", () => {
@@ -167,9 +167,19 @@ describe("OptimizerGoalsSection", () => {
                 currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 15 }]}
             />
         );
-        expect(screen.getByText("−15%")).not.toHaveClass("sr-only");
+        expect(screen.getByText("Kara −15%")).toHaveAttribute("title", "Kara za powtórzenia");
     });
 
+    it("shows the achieved value when no percentage target was set", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[{ ...goal, targetLabel: null, calculatorValue: "16.67%" }]}
+                currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 0 }]}
+            />
+        );
+        expect(screen.getByTitle("Wynik")).toHaveTextContent("16.67%");
+        expect(screen.getByText("Bez kary")).toBeInTheDocument();
+    });
     it("evaluates negative-cap goals in the inverse direction", () => {
         render(
             <OptimizerGoalsSection

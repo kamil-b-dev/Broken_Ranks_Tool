@@ -53,25 +53,22 @@ const GoalCard = ({ goal, current, result }) => {
                 </small>
             </div>
             <div className="optimizer-goal-value">
+                <span>{t(result.calculatorValue ?? "-")}</span>
                 <small>{t("Wynik")}</small>
-                <span>{t(result.calculatorValue ?? "—")}</span>
-            </div>
-            <div className="optimizer-goal-target">
-                <small>{t("Cel")}</small>
-                <span>{t(goal.targetLabel || "Maksimum")}</span>
-                <small className={current?.penaltyPercent > 0 ? undefined : "sr-only"}>
-                    {t(
-                        current?.penaltyPercent > 0
-                            ? `−${current.penaltyPercent.toFixed(0)}%`
-                            : "Bez kary"
-                    )}
-                </small>
             </div>
             <div className="optimizer-goal-count">
-                <small>{t("Liczba drifów")}</small>
                 <span>
                     {t(result.displayedCount)} / {t(goal.minimumCount)}–{t(result.maximumLabel)}
                 </span>
+                <small>{t("Liczba drifów")}</small>
+            </div>
+            <div className="optimizer-goal-target" title={t(goal.targetLabel ? "Cel" : "Wynik")}>
+                <span>{t(goal.targetLabel || result.calculatorValue || "-")}</span>
+                <small title={t("Kara za powtórzenia")}>
+                    {current?.penaltyPercent > 0
+                        ? t("Kara") + " −" + current.penaltyPercent.toFixed(0) + "%"
+                        : t("Bez kary")}
+                </small>
             </div>
             <span
                 className="optimizer-goal-status"
@@ -115,19 +112,9 @@ const OptimizerGoalsSection = ({
               )
             : [];
     return (
-        <section
-            className={
-                "optimizer-report-section optimizer-goals-section" +
-                (evaluated.length > 16 ? " is-dense" : "")
-            }
-        >
+        <section className="optimizer-report-section optimizer-goals-section">
             <div className="optimizer-goals-heading">
                 <h5>{t("Realizacja celów")}</h5>
-                {evaluated.length > 0 && (
-                    <span className="optimizer-goals-dense-legend" aria-hidden="true">
-                        {t("Wynik")} / {t("Cel")} / {t("Liczba drifów")}
-                    </span>
-                )}
                 {evaluated.length > 0 && (
                     <span
                         className={`optimizer-goal-tally ${achieved === evaluated.length ? "is-complete" : "is-partial"}`}
@@ -145,9 +132,7 @@ const OptimizerGoalsSection = ({
                 </div>
             )}
             {evaluated.length > 0 && (
-                <div
-                    className={"optimizer-goals-list" + (evaluated.length > 16 ? " is-dense" : "")}
-                >
+                <div className="optimizer-goals-list">
                     {evaluated.map(({ goal, current, result }) => (
                         <GoalCard
                             key={goal.statKey}

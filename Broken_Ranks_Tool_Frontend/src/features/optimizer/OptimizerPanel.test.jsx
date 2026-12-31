@@ -276,15 +276,10 @@ describe("OptimizerPanel", () => {
             { type: "application/json" }
         );
 
-        await user.upload(
-            container.querySelector('.optimizer-priority-toolbar input[type="file"]'),
-            configuration
-        );
+        await user.upload(container.querySelector('input[type="file"]'), configuration);
 
         expect(await screen.findByText("Szansa na krytyk")).toBeInTheDocument();
-        await user.click(
-            await screen.findByRole("button", { name: "Szansa na krytyk", expanded: true })
-        );
+        await user.click(screen.getByRole("button", { name: "Szansa na krytyk", expanded: true }));
         expect(screen.getByText(/waga 30 · 0–12 · cel: cap/i)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(
             "Wczytano konfigurację: 1 priorytetów."

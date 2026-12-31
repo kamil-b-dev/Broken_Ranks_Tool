@@ -1,3 +1,16 @@
+/* Reorganization: the chosen operation, its constraints and the executable
+   report are all present on desktop, with room for both item and socket names. */
+@media (min-width: 1280px) {
+    .optimizer-console.is-reorganization .optimizer-flow-grid {
+        grid-template-columns: minmax(27rem, 3fr) minmax(22rem, 2fr);
+    }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .optimizer-console.is-reorganization .optimizer-flow-grid {
+        grid-template-columns: minmax(26rem, 3fr) minmax(22rem, 2fr);
+    }
+}
+
 :is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-goals {
     gap: 0.65rem;
     padding: 0.65rem;

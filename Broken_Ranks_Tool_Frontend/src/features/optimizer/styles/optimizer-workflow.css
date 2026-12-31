@@ -902,7 +902,7 @@
 @media (max-width: 1023px) {
     .optimizer-console .optimizer-flow-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "options" "rail" "result" "goals";
+        grid-template-areas: "options" "rail" "goals" "result";
     }
 }
 @media (max-width: 760px) {
@@ -1189,10 +1189,65 @@
     color: #d7ad66;
 }
 
-/* Keep the report directly below the run controls and use the full width. */
+/* The report determines the shared desktop row height. The editors scroll
+   internally when their contents exceed that height. */
 @media (min-width: 1024px) {
-    .optimizer-console .optimizer-flow-grid {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "options" "rail" "result" "goals";
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        .optimizer-flow-result {
+        align-self: stretch;
+    }
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        .optimizer-flow-goals {
+        align-self: stretch;
+        height: auto !important;
+        min-height: min(20rem, 45vh);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        .optimizer-goals-column {
+        contain: size;
+        height: 100% !important;
+        min-height: 0 !important;
+    }
+
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        .optimizer-goals-workspace {
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        :is(.optimizer-bonus-column, .optimizer-priority-column) {
+        min-height: 0;
+    }
+
+    .optimizer-console
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        :is(.optimizer-bonus-list, .optimizer-priority-list) {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+    }
+
+    .optimizer-console:is(.is-advisor, .is-reorganization)
+        .optimizer-flow-grid:has(> .optimizer-flow-result .optimizer-goal-row)
+        .optimizer-goals-column
+        > :not(.sr-only) {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 1440px) {
+    .optimizer-console:not(.is-advisor, .is-reorganization) .optimizer-flow-grid {
+        grid-template-columns: minmax(0, 1fr) clamp(20rem, 31vw, 32rem);
     }
 }

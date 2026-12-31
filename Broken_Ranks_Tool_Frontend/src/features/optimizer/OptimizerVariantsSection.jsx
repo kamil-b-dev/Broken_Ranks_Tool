@@ -30,7 +30,7 @@ const OptimizerVariantsSection = ({
     const { formatText, getCategory } = useOptimizerLabelContext();
     // A recommendation with no alternatives still exposes its goal evaluation.
     // Avoid an empty proposal selector.
-    if (!variants?.length) return advisory ? review || null : null;
+    if (advisory && !variants?.length) return review || null;
     return (
         <section
             className={`optimizer-report-section optimizer-variants-section ${advisory ? "is-advisor" : ""}`}
