@@ -59,7 +59,6 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
         {
             key: "orbs",
             title: "Bonusy z orbów",
-            description: "Oddzielone od wpływu drifów",
             rows: statGroups.orbs,
         },
     ];
