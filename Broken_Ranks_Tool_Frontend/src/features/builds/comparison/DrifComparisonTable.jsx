@@ -7,7 +7,6 @@ import {
     DRIF_SIZE_LABELS,
     DRIF_SIZE_ORDER,
 } from "../../../shared/domain/equipment/drifCategories";
-import DrifLocationList from "./DrifLocationList";
 
 const DrifRow = ({ entry, builds, outside }) => {
     const { t } = useTranslation();
@@ -26,22 +25,12 @@ const DrifRow = ({ entry, builds, outside }) => {
                 </small>
             </span>
             {builds.map((build) => {
-                const locations =
-                    entry.locationsByBuild.find((source) => source.id === build.id)?.locations ||
-                    [];
+                const count =
+                    entry.locationsByBuild.find((source) => source.id === build.id)?.locations
+                        .length || 0;
                 return (
-                    <div
-                        key={build.id}
-                        className={outside && locations.length ? "is-different" : ""}
-                    >
-                        {locations.length ? (
-                            <>
-                                <strong>{`×${t(locations.length)}`}</strong>
-                                <DrifLocationList locations={locations} compact />
-                            </>
-                        ) : (
-                            <strong>–</strong>
-                        )}
+                    <div key={build.id} className={outside && count ? "is-different" : ""}>
+                        <strong>{`×${t(count)}`}</strong>
                     </div>
                 );
             })}
@@ -49,7 +38,7 @@ const DrifRow = ({ entry, builds, outside }) => {
     );
 };
 
-/** Align drif templates and their item locations across the compared builds. */
+/** Align drif counts by template across the compared builds. */
 const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, outside = false }) => {
     const { t } = useTranslation();
     if (!entries.length) return <p className="build-drif-empty">{t(emptyLabel)}</p>;

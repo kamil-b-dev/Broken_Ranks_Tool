@@ -139,10 +139,14 @@ describe("BuildComparison", () => {
         expect(screen.getAllByText("Użytkowe").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Szansa na krytyk").length).toBeGreaterThan(0);
         const common = within(screen.getByText("Część wspólna").closest("section"));
-        expect(common.getByText("Hełm ognia")).toBeInTheDocument();
-        expect(common.getByText("Hełm mroku")).toBeInTheDocument();
+        expect(common.getByText("Ling")).toBeInTheDocument();
+        expect(common.getAllByText("×1")).toHaveLength(2);
+        expect(common.queryByText(/Hełm/)).not.toBeInTheDocument();
         const unique = within(screen.getByText("Poza wspólną częścią").closest("section"));
-        expect(unique.getAllByText("Hełm mroku").length).toBeGreaterThan(0);
+        expect(unique.getByText("Teld")).toBeInTheDocument();
+        expect(unique.getByText("Alom")).toBeInTheDocument();
+        expect(unique.getAllByText("×0")).toHaveLength(2);
+        expect(unique.queryByText(/Hełm/)).not.toBeInTheDocument();
         const statRow = screen
             .getByText("Szansa na krytyk", { selector: ".build-comparison-label" })
             .closest(".build-comparison-row");

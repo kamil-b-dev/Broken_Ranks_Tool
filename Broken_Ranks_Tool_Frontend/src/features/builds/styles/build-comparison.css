@@ -452,29 +452,6 @@
     text-transform: none;
 }
 
-.build-drif-location-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ui-text-dim);
-    font-size: 0.72rem;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-.build-drif-location-list b {
-    color: var(--ui-text-muted);
-    font-weight: 600;
-}
-
-.build-drif-location-list.is-compact li {
-    display: inline;
-}
-
-.build-drif-location-list.is-compact li:not(:last-child)::after {
-    content: "; ";
-}
-
 .build-drif-empty {
     margin: 0;
     padding: 0.55rem;

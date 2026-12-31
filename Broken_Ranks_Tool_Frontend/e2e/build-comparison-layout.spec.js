@@ -129,16 +129,16 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
     await expect
         .poll(() => view.evaluate((element) => Math.round(element.getBoundingClientRect().bottom)))
         .toBe(900 - 16);
-    await expect(view.locator(".build-drif-common .build-drif-location-list li")).toHaveCount(2);
-    await expect(view.locator(".build-drif-common").getByText(/^Zbroja/)).toHaveCount(2);
-    await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
     const commonTable = view.locator(".build-drif-common .build-drif-composition-table");
     const uniqueTable = view.locator(".build-drif-unique .build-drif-composition-table");
     await expect(commonTable.locator(".build-drif-table-row")).toHaveCount(1);
-    await expect(
-        commonTable.locator(".build-drif-table-row .build-drif-location-list li")
-    ).toHaveCount(2);
+    await expect(commonTable.getByText("×1", { exact: true })).toHaveCount(2);
     await expect(uniqueTable.locator(".build-drif-table-row")).toHaveCount(30);
+    await expect(uniqueTable.getByText("×0", { exact: true })).toHaveCount(30);
+    for (const section of [commonTable, uniqueTable]) {
+        await expect(section).not.toContainText("podręcznika");
+        await expect(section).not.toContainText("poz.");
+    }
     await expect(
         uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
     ).toHaveCount(2);
