@@ -1020,12 +1020,12 @@
 }
 .optimizer-console .optimizer-flow-locks .optimizer-lock-column {
     min-width: 0;
-    border-right: 0;
+    border: 0;
 }
 .optimizer-console .optimizer-flow-locks .is-slot-table:not([hidden]) {
     display: block;
     width: 100%;
-    padding: 0.4rem;
+    padding: 0;
     overflow: visible;
 }
 .optimizer-lock-tables {

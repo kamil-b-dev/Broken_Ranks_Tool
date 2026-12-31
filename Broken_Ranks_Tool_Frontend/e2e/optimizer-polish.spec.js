@@ -314,6 +314,15 @@ test("desktop locks expand into two full-width tables and retain their state", a
         if (width >= 1280) {
             expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(1);
             expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width);
+            const toolbar = await page.locator(".optimizer-lock-toolbar").boundingBox();
+            const settings = await page.locator(".optimizer-settings-strip").first().boundingBox();
+            expect(Math.abs(boxes[0].x - toolbar.x)).toBeLessThan(1);
+            expect(Math.abs(boxes[1].x + boxes[1].width - toolbar.x - toolbar.width)).toBeLessThan(
+                1
+            );
+            expect(Math.abs(settings.x + settings.width - toolbar.x - toolbar.width)).toBeLessThan(
+                1
+            );
             const geometry = await tables.evaluateAll((elements) =>
                 elements.map((table) => {
                     const bounds = table.getBoundingClientRect();
