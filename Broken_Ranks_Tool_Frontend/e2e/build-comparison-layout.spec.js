@@ -43,7 +43,7 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
                 name: `Drif ${index + 1}`,
                 bonusType: `TEST_DRIF_${index}`,
                 category: index < 11 ? "OFFENSIVE" : index < 23 ? "DEFENSIVE" : "UTILITY",
-                size: "SUBDRIF",
+                size: ["SUBDRIF", "BIDRIF", "MAGNIDRIF", "ARCYDRIF"][index % 4],
             })),
         ],
         gameRules: {
@@ -131,16 +131,19 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         .toBe(900 - 16);
     const commonTable = view.locator(".build-drif-common .build-drif-composition-table");
     const uniqueTable = view.locator(".build-drif-unique .build-drif-composition-table");
-    await expect(commonTable.locator(".build-drif-table-row")).toHaveCount(1);
-    await expect(commonTable.getByText("×1", { exact: true })).toHaveCount(2);
-    await expect(uniqueTable.locator(".build-drif-table-row")).toHaveCount(30);
-    await expect(uniqueTable.getByText("×0", { exact: true })).toHaveCount(30);
+    const sharedSize = commonTable.locator('.build-drif-size-row[data-size="SUBDRIF"]');
+    await expect(sharedSize.getByText("×1", { exact: true })).toHaveCount(2);
+    await expect(commonTable.locator(".build-drif-size-row")).toHaveCount(1);
+    await expect(uniqueTable.locator(".build-drif-size-row")).toHaveCount(12);
+    await expect(uniqueTable.getByText("×0", { exact: true })).toHaveCount(12);
+    const offensiveSub = uniqueTable.locator('[data-category="offensive"] [data-size="SUBDRIF"]');
+    await expect(offensiveSub.getByText("×4", { exact: true })).toHaveCount(1);
     for (const section of [commonTable, uniqueTable]) {
         await expect(section).not.toContainText("podręcznika");
-        await expect(section).not.toContainText("poz.");
+        await expect(section).not.toContainText("Szansa kryt");
     }
     await expect(
-        uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
+        uniqueTable.locator(".build-drif-size-row").first().locator(":scope > div")
     ).toHaveCount(2);
     const table = view.locator(":scope > .build-comparison-table.is-compact");
     await expect(table.locator(".build-comparison-label")).toHaveCount(30);
@@ -218,7 +221,7 @@ test("drif statistics fit in compact panels with a sticky header", async ({ page
         .toBe(0);
     await checks.nth(2).check();
     await expect(
-        uniqueTable.locator(".build-drif-table-row").first().locator(":scope > div")
+        uniqueTable.locator(".build-drif-size-row").first().locator(":scope > div")
     ).toHaveCount(3);
     await page.setViewportSize({ width: 1366, height: 768 });
     await view.evaluate((element) => {

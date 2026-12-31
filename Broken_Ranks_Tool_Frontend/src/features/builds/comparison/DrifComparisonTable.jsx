@@ -4,41 +4,47 @@ import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import {
     DRIF_CATEGORY_LABELS,
     DRIF_CATEGORY_ORDER,
-    DRIF_SIZE_LABELS,
     DRIF_SIZE_ORDER,
 } from "../../../shared/domain/equipment/drifCategories";
 
-const DrifRow = ({ entry, builds, outside }) => {
+// Sum copies of every drif template of the same size, separately for each build.
+const getSizeRows = (entries, builds) => {
+    const buildIndexes = new Map(builds.map((build, index) => [build.id, index]));
+    const countsBySize = new Map();
+    entries.forEach((entry) => {
+        const size = DRIF_SIZE_ORDER.includes(entry.size) ? entry.size : "UNKNOWN";
+        const counts = countsBySize.get(size) || builds.map(() => 0);
+        entry.locationsByBuild.forEach(({ id, locations }) => {
+            const index = buildIndexes.get(id);
+            if (index != null) counts[index] += locations.length;
+        });
+        countsBySize.set(size, counts);
+    });
+    return [...DRIF_SIZE_ORDER, "UNKNOWN"]
+        .filter((size) => countsBySize.get(size)?.some(Boolean))
+        .map((size) => ({ size, counts: countsBySize.get(size) }));
+};
+
+const DrifSizeRow = ({ size, counts, builds, category, outside }) => {
     const { t } = useTranslation();
     return (
-        <div className="build-comparison-row build-drif-table-row">
+        <div className="build-comparison-row build-drif-size-row" data-size={size}>
             <span
-                className="build-comparison-label build-drif-table-label"
-                {...modifierCategoryAttrs(entry.category)}
+                className="build-comparison-label build-drif-size-label"
+                {...modifierCategoryAttrs(category)}
             >
-                <span>{entry.name}</span>
-                <small>
-                    {entry.bonusLabel && entry.bonusLabel !== entry.name ? t(entry.bonusLabel) : ""}
-                    {entry.size && (
-                        <i title={t(entry.size)}>{t(DRIF_SIZE_LABELS[entry.size] || "?")}</i>
-                    )}
-                </small>
+                {size === "UNKNOWN" ? t("Nieznany rozmiar") : t(size.toLowerCase())}
             </span>
-            {builds.map((build) => {
-                const count =
-                    entry.locationsByBuild.find((source) => source.id === build.id)?.locations
-                        .length || 0;
-                return (
-                    <div key={build.id} className={outside && count ? "is-different" : ""}>
-                        <strong>{`×${t(count)}`}</strong>
-                    </div>
-                );
-            })}
+            {builds.map((build, index) => (
+                <div key={build.id} className={outside && counts[index] ? "is-different" : ""}>
+                    <strong>{`×${t(counts[index])}`}</strong>
+                </div>
+            ))}
         </div>
     );
 };
 
-/** Align drif counts by template across the compared builds. */
+/** Compare only size counts, grouped by drif category. */
 const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, outside = false }) => {
     const { t } = useTranslation();
     if (!entries.length) return <p className="build-drif-empty">{t(emptyLabel)}</p>;
@@ -54,19 +60,12 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
         >
             <div className="build-comparison-compact-panels">
                 {categories.map((category) => {
-                    const rows = entries
-                        .filter(
-                            (entry) =>
-                                (DRIF_CATEGORY_ORDER.includes(entry.category)
-                                    ? entry.category
-                                    : "") === category
-                        )
-                        .sort(
-                            (left, right) =>
-                                DRIF_SIZE_ORDER.indexOf(left.size) -
-                                    DRIF_SIZE_ORDER.indexOf(right.size) ||
-                                left.name.localeCompare(right.name, "pl")
-                        );
+                    const categoryEntries = entries.filter(
+                        (entry) =>
+                            (DRIF_CATEGORY_ORDER.includes(entry.category) ? entry.category : "") ===
+                            category
+                    );
+                    const rows = getSizeRows(categoryEntries, builds);
                     return (
                         <section
                             className="build-comparison-compact-panel build-comparison-stat-section"
@@ -80,10 +79,9 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                                         {t(category ? DRIF_CATEGORY_LABELS[category] : "Pozostałe")}
                                     </strong>
                                 </span>
-                                <em>{t(rows.length)}</em>
                             </header>
                             <div className="build-comparison-row build-comparison-header">
-                                <span>{t("Drif")}</span>
+                                <span>{t("Rozmiar")}</span>
                                 {builds.map((build) => (
                                     <strong key={build.id} title={build.name}>
                                         {build.name}
@@ -91,11 +89,12 @@ const DrifComparisonTable = ({ builds, entries, comparisonStyle, emptyLabel, out
                                 ))}
                             </div>
                             {rows.length ? (
-                                rows.map((entry) => (
-                                    <DrifRow
-                                        key={entry.id}
-                                        entry={entry}
+                                rows.map((row) => (
+                                    <DrifSizeRow
+                                        key={row.size}
+                                        {...row}
                                         builds={builds}
+                                        category={category}
                                         outside={outside}
                                     />
                                 ))

@@ -393,8 +393,7 @@
     gap: 0.15rem;
 }
 
-.build-drif-profile-row > div i,
-.build-drif-table-label i {
+.build-drif-profile-row > div i {
     padding: 0.02rem 0.18rem;
     border: 1px solid rgba(88, 73, 60, 0.64);
     color: var(--ui-text-dim);
@@ -419,37 +418,12 @@
     letter-spacing: 0.05em;
 }
 
-.build-drif-common > .build-drif-analysis-heading em {
-    min-width: 1.25rem;
-    height: 1.25rem;
-    font-size: 0.68rem;
-}
-
 .build-drif-composition-table .build-comparison-compact-panels {
     gap: 0.35rem;
 }
 
-.build-drif-table-label {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.1rem;
-}
-
-.build-drif-table-label > span {
-    font-size: 0.78rem;
-    line-height: 1.15;
-}
-
-.build-drif-table-label small {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem;
-    margin: 0;
-    color: var(--ui-text-dim);
-    font-size: 0.65rem;
-    font-weight: 400;
-    text-transform: none;
+.build-comparison-table.is-compact .build-drif-size-label {
+    text-transform: capitalize;
 }
 
 .build-drif-empty {

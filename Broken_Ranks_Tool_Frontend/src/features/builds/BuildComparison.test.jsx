@@ -139,12 +139,18 @@ describe("BuildComparison", () => {
         expect(screen.getAllByText("Użytkowe").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Szansa na krytyk").length).toBeGreaterThan(0);
         const common = within(screen.getByText("Część wspólna").closest("section"));
-        expect(common.getByText("Ling")).toBeInTheDocument();
-        expect(common.getAllByText("×1")).toHaveLength(2);
-        expect(common.queryByText(/Hełm/)).not.toBeInTheDocument();
+        const sharedSize = common
+            .getByText("subdrif", { selector: ".build-drif-size-label" })
+            .closest(".build-drif-size-row");
+        expect(within(sharedSize).getAllByText("×1")).toHaveLength(2);
+        expect(common.queryByText("Ling")).not.toBeInTheDocument();
         const unique = within(screen.getByText("Poza wspólną częścią").closest("section"));
-        expect(unique.getByText("Teld")).toBeInTheDocument();
-        expect(unique.getByText("Alom")).toBeInTheDocument();
+        expect(
+            unique.getByText("bidrif", { selector: ".build-drif-size-label" })
+        ).toBeInTheDocument();
+        expect(
+            unique.getByText("magnidrif", { selector: ".build-drif-size-label" })
+        ).toBeInTheDocument();
         expect(unique.getAllByText("×0")).toHaveLength(2);
         expect(unique.queryByText(/Hełm/)).not.toBeInTheDocument();
         const statRow = screen
