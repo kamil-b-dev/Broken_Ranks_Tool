@@ -98,9 +98,9 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
         if (advisory || reorganizing) {
             expect(Math.abs(goalZone.width / resultZone.width - 1.5)).toBeLessThan(0.08);
         } else if (width >= 1280) {
-            expect(Math.abs(goalZone.width / resultZone.width - 4)).toBeLessThan(0.12);
+            expect(Math.abs(goalZone.width / resultZone.width - 2)).toBeLessThan(0.12);
         } else {
-            expect(goalZone.width / resultZone.width).toBeGreaterThan(3);
+            expect(goalZone.width / resultZone.width).toBeGreaterThan(1.8);
         }
         if (!advisory && !reorganizing) {
             const [bonuses, priorities] = await Promise.all([
@@ -109,7 +109,7 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
             ]);
             expect(Math.abs(bonuses.width / priorities.width - 1 / 3)).toBeLessThan(0.08);
             if (width >= 1280)
-                expect(Math.abs(priorities.width / resultZone.width - 3)).toBeLessThan(0.18);
+                expect(Math.abs(priorities.width / resultZone.width - 1.5)).toBeLessThan(0.18);
         }
     } else {
         expect(resultZone.y).toBeGreaterThanOrEqual(goalZone.y + goalZone.height - 1);

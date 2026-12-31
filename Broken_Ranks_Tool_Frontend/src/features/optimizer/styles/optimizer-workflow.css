@@ -630,7 +630,7 @@
     line-height: 1.25;
 }
 .optimizer-console .optimizer-flow-grid {
-    grid-template-columns: minmax(0, 4fr) minmax(13rem, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
     grid-template-areas:
         "options options"
         "rail rail"
@@ -863,7 +863,7 @@
    editing surfaces, not navigation cards. Keep the goals and result readable. */
 @media (min-width: 1280px) {
     .optimizer-console .optimizer-flow-grid {
-        grid-template-columns: minmax(0, 4fr) minmax(13rem, 1fr);
+        grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
         grid-template-areas:
             "options options"
             "rail rail"
