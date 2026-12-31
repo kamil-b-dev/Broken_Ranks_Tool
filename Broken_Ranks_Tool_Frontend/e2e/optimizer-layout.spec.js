@@ -91,6 +91,25 @@ const assertLayout = async (page, width, advisory = false, reorganizing = false)
             )
         );
     expect(settingsAreStacked).toBe(true);
+    const settingsFillWidth = await page
+        .locator(".optimizer-flow-settings .optimizer-settings-options")
+        .evaluateAll((groups) =>
+            groups.every((group) =>
+                [...group.querySelectorAll(":scope > label")].every(
+                    (label) =>
+                        Math.abs(
+                            label.getBoundingClientRect().width -
+                                group.getBoundingClientRect().width
+                        ) < 2
+                )
+            )
+        );
+    expect(settingsFillWidth).toBe(true);
+    const settingsStrip = page.locator(".optimizer-flow-settings .optimizer-settings-strip");
+    if (await settingsStrip.count()) {
+        const stripBox = await settingsStrip.boundingBox();
+        expect(Math.abs(stripBox.width - settingsBox.width)).toBeLessThan(3);
+    }
     expect(optionsZone.y + optionsZone.height).toBeLessThanOrEqual(railBox.y + 1);
     expect(railBox.y + railBox.height).toBeLessThanOrEqual(goalZone.y + 1);
     expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(locksBox.y + 1);

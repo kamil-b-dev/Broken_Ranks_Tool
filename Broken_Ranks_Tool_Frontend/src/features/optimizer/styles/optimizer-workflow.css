@@ -991,18 +991,19 @@
     display: none;
 }
 .optimizer-console .optimizer-flow-settings > .optimizer-settings-strip {
-    width: fit-content;
-    max-width: 100%;
-    justify-self: start;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
 }
 .optimizer-console .optimizer-flow-settings .optimizer-settings-options {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+    justify-items: stretch;
     align-items: start;
     gap: 0.4rem;
 }
 .optimizer-console .optimizer-flow-settings .optimizer-settings-options > label {
+    width: 100%;
     min-width: 0;
     max-width: 100%;
 }
