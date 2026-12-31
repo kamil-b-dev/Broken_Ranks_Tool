@@ -40,6 +40,10 @@
     height: auto;
     grid-template-columns: minmax(0, 1fr);
 }
+.mobile-app .build-library-theme .build-comparison-panel {
+    height: auto;
+    min-height: calc(100dvh - 5rem);
+}
 .mobile-app .build-library-theme .build-library-list {
     overflow: visible;
     padding-right: 0;

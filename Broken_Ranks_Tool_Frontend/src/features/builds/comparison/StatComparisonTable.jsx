@@ -2,8 +2,9 @@ import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import { formatComparisonValue } from "./comparisonValues";
+import DrifLocationList from "./DrifLocationList";
 
-const StatRows = ({ builds, rows, category }) => {
+const StatRows = ({ builds, rows, category, drifBuilds }) => {
     const { t, locale } = useTranslation();
     return rows.map((row) => (
         <div className="build-comparison-row" key={row.key}>
@@ -16,6 +17,16 @@ const StatRows = ({ builds, rows, category }) => {
                     className={`${row.differs ? "is-different" : ""} ${row.differs && row.highestIndexes.includes(index) ? "is-highest" : ""}`.trim()}
                 >
                     <strong>{formatComparisonValue(value, locale)}</strong>
+                    {drifBuilds?.[index]?.locationsByBonus.get(row.key)?.length ? (
+                        <div className="build-comparison-drif-sources">
+                            {drifBuilds[index].locationsByBonus.get(row.key).map((entry) => (
+                                <div key={entry.id}>
+                                    <small>{entry.name}</small>
+                                    <DrifLocationList locations={entry.locations} />
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
                 </div>
             ))}
         </div>
@@ -23,7 +34,13 @@ const StatRows = ({ builds, rows, category }) => {
 };
 
 /** Cross-build table for character, orb, and drif statistics. */
-const StatComparisonTable = ({ builds, sections, onlyDifferences, comparisonStyle }) => {
+const StatComparisonTable = ({
+    builds,
+    sections,
+    onlyDifferences,
+    comparisonStyle,
+    drifBuilds,
+}) => {
     const { t } = useTranslation();
 
     const visibleSections = sections
@@ -64,7 +81,12 @@ const StatComparisonTable = ({ builds, sections, onlyDifferences, comparisonStyl
                             </span>
                             <em>{t(section.rows.length)}</em>
                         </header>
-                        <StatRows builds={builds} rows={section.rows} category={section.category} />
+                        <StatRows
+                            builds={builds}
+                            rows={section.rows}
+                            category={section.category}
+                            drifBuilds={drifBuilds}
+                        />
                     </section>
                 ))
             ) : (

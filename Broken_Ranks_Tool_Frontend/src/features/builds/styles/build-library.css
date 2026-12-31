@@ -101,7 +101,8 @@
 
 .build-library-layout {
     display: grid;
-    height: clamp(42rem, calc(100vh - 15rem), 64rem);
+    height: calc(100vh - 2rem);
+    height: calc(100dvh - 2rem);
     min-height: 0;
     grid-template-columns: minmax(19rem, 0.72fr) minmax(34rem, 1.7fr);
     gap: 1rem;

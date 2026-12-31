@@ -81,7 +81,9 @@
     }
 
     .build-comparison-panel {
-        min-height: 42rem;
+        height: calc(100vh - 2rem);
+        height: calc(100dvh - 2rem);
+        min-height: 0;
     }
 }
 

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import BuildComparison from "./BuildComparison";
@@ -138,5 +138,15 @@ describe("BuildComparison", () => {
         expect(screen.getAllByText("Defensywne").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Użytkowe").length).toBeGreaterThan(0);
         expect(screen.getAllByText("Szansa na krytyk").length).toBeGreaterThan(0);
+        const common = within(screen.getByText("Część wspólna").closest("section"));
+        expect(common.getByText("Hełm ognia")).toBeInTheDocument();
+        expect(common.getByText("Hełm mroku")).toBeInTheDocument();
+        const unique = within(screen.getByText("Poza wspólną częścią").closest("section"));
+        expect(unique.getAllByText("Hełm mroku").length).toBeGreaterThan(0);
+        const statRow = screen
+            .getByText("Szansa na krytyk", { selector: ".build-comparison-label" })
+            .closest(".build-comparison-row");
+        expect(within(statRow).getByText("Hełm ognia")).toBeInTheDocument();
+        expect(within(statRow).getByText("Hełm mroku")).toBeInTheDocument();
     });
 });

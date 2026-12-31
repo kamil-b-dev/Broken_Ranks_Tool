@@ -83,4 +83,48 @@ describe("drif comparison", () => {
         expect(analysis.outsideCommon[0].entries).toMatchObject([{ id: "9", count: 2 }]);
         expect(analysis.outsideCommon[1].entries).toMatchObject([{ id: "10", count: 1 }]);
     });
+
+    it("tracks shared and extra copies in their actual items for every build", () => {
+        const first = build("first", 1);
+        first.payload.build.requestData.slots.helmet.drifIds = [8];
+        first.payload.build.requestData.slots.helmet.drifLevels = { 0: 21 };
+        first.payload.build.requestData.slots.armor = {
+            itemId: 2,
+            drifIds: [8],
+            drifLevels: { 0: 16 },
+        };
+        const second = build("second", 3);
+        second.payload.build.requestData.slots = {
+            armor: { itemId: 2, drifIds: [8], drifLevels: { 0: 11 } },
+        };
+        const third = build("third", 4);
+        third.payload.build.requestData.slots = {
+            armor: { itemId: 2, drifIds: [8], drifLevels: { 0: 6 } },
+        };
+        const analysis = createDrifComposition(
+            [first, second, third],
+            [{ id: 8, name: "Ling", category: "OFFENSIVE", size: "SUBDRIF" }],
+            {},
+            [
+                { id: 1, name: "Helm" },
+                { id: 2, name: "Zbroja" },
+            ]
+        );
+        expect(analysis.common[0]).toMatchObject({
+            id: "8",
+            count: 1,
+            minimumLevel: 6,
+            maximumLevel: 16,
+            locationsByBuild: [
+                { id: "first", locations: [{ slotKey: "armor", itemName: "Zbroja", level: 16 }] },
+                { id: "second", locations: [{ slotKey: "armor", itemName: "Zbroja", level: 11 }] },
+                { id: "third", locations: [{ slotKey: "armor", itemName: "Zbroja", level: 6 }] },
+            ],
+        });
+        expect(analysis.outsideCommon[0].entries).toMatchObject([
+            { id: "8", count: 1, locations: [{ slotKey: "helmet", itemName: "Helm", level: 21 }] },
+        ]);
+        expect(analysis.outsideCommon[1].entries).toEqual([]);
+        expect(analysis.outsideCommon[2].entries).toEqual([]);
+    });
 });

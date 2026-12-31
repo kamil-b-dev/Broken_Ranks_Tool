@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog";
 
-test("drif comparison keeps its header flush with the scroll viewport", async ({ page }) => {
+test("drif comparison shows locations in a full-height panel with a sticky header", async ({
+    page,
+}) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.route("**/api/initial-data", (route) => route.fulfill({ json: builderCatalog }));
     await page.goto("/builder?ui=desktop");
@@ -13,6 +15,10 @@ test("drif comparison keeps its header flush with the scroll viewport", async ({
         const library = JSON.parse(localStorage.getItem(key));
         const first = library.builds[0];
         const categories = ["OFFENSIVE", "DEFENSIVE", "UTILITY"];
+        first.payload.build.requestData.slots = {
+            helmet: { itemId: 1, drifIds: [60], drifLevels: { 0: 1 } },
+            armor: { itemId: 2, drifIds: [60], drifLevels: { 0: 1 } },
+        };
         first.stats = {};
         first.statSources = { drifCategories: {} };
         for (let index = 0; index < 24; index++) {
@@ -20,9 +26,12 @@ test("drif comparison keeps its header flush with the scroll viewport", async ({
             first.stats[key] = index + 1;
             first.statSources.drifCategories[key] = categories[Math.floor(index / 8)];
         }
+        first.stats.CRITICAL_CHANCE = 1;
+        first.statSources.drifCategories.CRITICAL_CHANCE = "OFFENSIVE";
         const second = structuredClone(first);
         second.id = "comparison-second";
         second.name = "Build 2";
+        delete second.payload.build.requestData.slots.helmet;
         for (const key of Object.keys(second.stats)) second.stats[key] += 1;
         library.builds.push(second);
         localStorage.setItem(key, JSON.stringify(library));
@@ -33,7 +42,23 @@ test("drif comparison keeps its header flush with the scroll viewport", async ({
     await checks.nth(1).check();
     await page.getByRole("tab", { name: "Drify", exact: true }).click();
 
+    const panel = page.locator(".build-comparison-panel");
+    await expect
+        .poll(() =>
+            panel.evaluate((element) =>
+                Math.round(element.getBoundingClientRect().height + 32 - window.innerHeight)
+            )
+        )
+        .toBe(0);
     const view = page.locator(".build-comparison-drif-view");
+    await expect(view.locator(".build-drif-common .build-drif-location-list li")).toHaveCount(2);
+    await expect(view.locator(".build-drif-common").getByText(/^Zbroja/)).toHaveCount(2);
+    await expect(view.locator(".build-drif-unique").getByText(/^He/)).toHaveCount(1);
+    const statRow = view.locator(".build-comparison-row").filter({
+        has: page.getByText("Szansa na krytyk", { selector: ".build-comparison-label" }),
+    });
+    await expect(statRow.locator(".build-comparison-drif-sources")).toHaveCount(2);
+    await expect(statRow.getByText(/^Zbroja/)).toHaveCount(2);
     const header = view.locator(".build-comparison-header");
     await expect(header).toBeAttached();
     await view.evaluate((element) => {

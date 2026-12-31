@@ -6,7 +6,23 @@ import {
     DRIF_CATEGORY_ORDER,
 } from "../../../shared/domain/equipment/drifCategories";
 import { DRIF_SIZE_LABELS, DRIF_SIZE_ORDER } from "../../../shared/domain/equipment/drifCategories";
+import DrifLocationList from "./DrifLocationList";
 import { CATEGORY_DESCRIPTIONS, formatAverage } from "./comparisonPresentation";
+
+const DrifLocations = ({ entry }) => (
+    <div className="build-drif-locations">
+        {entry.locationsByBuild ? (
+            entry.locationsByBuild.map((build) => (
+                <div className="build-drif-location-build" key={build.id}>
+                    <strong>{build.name}</strong>
+                    <DrifLocationList locations={build.locations} />
+                </div>
+            ))
+        ) : (
+            <DrifLocationList locations={entry.locations || []} />
+        )}
+    </div>
+);
 
 const DrifToken = ({ entry }) => {
     const { t } = useTranslation();
@@ -36,6 +52,7 @@ const DrifToken = ({ entry }) => {
                 ×{t(entry.count)}
                 {t(levelLabel ? ` · ${levelLabel}` : "")}
             </em>
+            <DrifLocations entry={entry} />
         </div>
     );
 };
