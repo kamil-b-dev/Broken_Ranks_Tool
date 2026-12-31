@@ -111,3 +111,83 @@
 .item-database-theme [aria-pressed="false"] span {
     color: #9b815d;
 }
+
+/* Match the local library's type hierarchy without changing modifier or rarity colours. */
+.builder-theme {
+    font-family: var(--ui-font);
+}
+
+.builder-theme .workbench-heading h2 {
+    font-family: var(--display-font);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.builder-theme
+    :is(
+        .selected-slot-editor-heading h3,
+        .builder-stats-panel > div:first-child h3,
+        .database-category-heading,
+        .stat-summary-column > div > h4
+    ) {
+    font-family: var(--display-font);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.builder-theme .database-tabs button {
+    font-family: var(--ui-font);
+    font-size: 0.87rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.builder-theme :is(.item-database-theme, .gear-slot-editor-expanded) :is(input, select) {
+    font-family: var(--ui-font);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.builder-theme .item-database-theme input,
+.builder-theme .gear-slot-item-section > select {
+    font-size: 1rem;
+}
+
+.builder-theme :is(.section-kicker, .gear-item-preview > div > span, .database-item-copy small) {
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.builder-theme :is(.database-item-copy button > span:first-child, .gear-item-preview strong) {
+    font-family: var(--ui-font);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Compact slot labels use the same readable, unspaced text as library cards. */
+.builder-theme
+    .builder-workspace-grid
+    .equipment-slot-overview-ring
+    .equipment-slot-overview-label {
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.builder-theme .builder-workspace-grid .equipment-slot-overview-ring .equipment-slot-overview-item {
+    font-size: 0.875rem;
+    font-weight: 600;
+}

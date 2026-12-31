@@ -490,3 +490,27 @@
 .mobile-app .mobile-slot-navigation strong {
     color: var(--mobile-gold);
 }
+
+/* Use the same mobile title and section hierarchy as the local library. */
+.mobile-app .mobile-builder .mobile-page-title h1 {
+    font-family: var(--display-font);
+    font-size: 1.4rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
+
+.mobile-app .mobile-builder .mobile-card h2 {
+    font-family: var(--display-font);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
+
+.mobile-app .mobile-builder .mobile-field {
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+}
