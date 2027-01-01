@@ -12,7 +12,7 @@
 
     <groupId>pl.brokenranks.tool</groupId>
     <artifactId>Broken_Ranks_Tool_Backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.1.0</version>
     <name>Broken_Ranks_Tool_Backend</name>
     <description>Broken_Ranks_Tool</description>
 

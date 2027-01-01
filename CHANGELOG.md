@@ -1,11 +1,14 @@
 # Changelog
 
-Zmiany w Broken Ranks Tool. Wersją bazową 1.0.0 jest aktualny stan gałęzi `master` (`e401b4b`).
-Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu i akceptacji.
+Zmiany w Broken Ranks Tool, w podziale na wersje.
 
-## [1.1.0] — niewydana
+## [1.1.0] - 2027-01-01
 
 ### Interfejs i wygoda obsługi
+
+- Ujednolicono typografię Kreatora ekwipunku, Ścieżki rozwoju i Buildów lokalnych. Uproszczono stronę główną i karty zapisanych buildów.
+- Porównywarka pokazuje wszystkie statystyki, wyróżnia najlepsze i najsłabsze wartości oraz grupuje drify ofensywne, defensywne i użytkowe. Część wspólna i pozostałe drify pokazują liczby według rozmiaru, bez nazw przedmiotów.
+- Przełącznik nazw modów i drifów działa w całej aplikacji. Usunięto zbędne opisy i przyciski nawigacyjne; stopka pokazuje wersję aplikacji.
 
 - Przebudowano stronę startową oraz nawigację na komputerze i telefonie. Najważniejsze zadania są łatwiejsze do odnalezienia.
 - Uporządkowano kreator ekwipunku: wyszukiwanie i filtrowanie w katalogu, szybszy dostęp do aktywnego slotu i podsumowania buildu. Usunięto dodatkowy przycisk wyszukiwania i porównania w edytorze desktopowym; usunięto również oddzielny podgląd wymiany na komputerze i telefonie. Zwykły wybór przedmiotu i katalog pozostają dostępne.
@@ -14,7 +17,7 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Przebudowano warsztat drifów wokół trzech zadań: **Od zera**, **Doradca** i **Reorganizacja**. Na komputerze cele, ustawienia i wynik można porównywać obok siebie; na telefonie konfiguracja i raport mają czytelne osobne widoki.
 - Nazwy modyfikatorów mają wspólne kolory na komputerze i telefonie: ofensywne czerwone, defensywne niebieskie, użytkowe zielone.
 - Wyróżniono priorytety, wartości docelowe i osiągnięte wyniki, ograniczono powtarzające się opisy i mało istotne informacje. Blokady i zaawansowane ustawienia pozostają dostępne.
-- Lista priorytetów i limitów przewija się we własnym obszarze, gdy jest długa; pasek narzędzi pozostaje poza przewijaniem. Działa również z klawiaturą i na telefonie. Na szerokim desktopie obie listy (bonusy i priorytety) dopasowują się do wysokości kolumny ustawień i blokad.
+- Na desktopie ustawienia, blokady i wyniki reorganizacji są zestawione obok siebie. W Doradcy i Reorganizacji usunięto wewnętrzne przewijanie ustawień.
 - Dodano trzy lekkie, autorskie ikony wektorowe warsztatu drifów i ujednolicono typografię wszystkich obszarów z krojem oraz domyślnym złotym kolorem tekstu używanym w ekwipunku. Zachowano kolory kategorii, ostrzeżeń i błędów.
 - Uporządkowano raport Doradcy: widoczna propozycja, plan działań, porównanie statystyk, ochrona parametrów i jawne zastosowanie rekomendacji.
 - Rozróżniono operacje reorganizacji (ulepszanie, wstawianie, zwalnianie miejsca), wykorzystując istniejące tekstury. Instrukcje zmian wyraźniej pokazują źródło, cel, zużycie pojemności i efekt przed/po.
@@ -23,6 +26,8 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Zachowano oryginalną stylistykę ciemnych materiałów, ostrych krawędzi i złotych akcentów oraz dotychczasowe zasady stosowania wyników optymalizacji.
 
 ### Optymalizacja drifów
+
+- Doradca używa stałego budżetu analizy 4 sekund. Uproszczono formularze reorganizacji i ustawiono domyślnie rozwinięte blokady opcjonalne.
 
 - W tworzeniu układu z katalogu pomijane są mniejsze rozmiary drifów, jeśli większy rozmiar mieści się w przedmiocie i daje co najmniej tak dobry bonus na każdym wspólnym poziomie. Jawne ograniczenia rozmiaru oraz tryby korzystające z posiadanych kamieni są zachowane.
 - Maksymalizacja rozważa więcej dopuszczalnych kombinacji poziomu i rozmiaru kamieni.
@@ -47,6 +52,9 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 
 ### Poprawki i utrzymanie
 
+- Zaktualizowano Spring Boot, Jackson, Maven Wrapper, Spotless, zależności npm i przypięte akcje GitHub. Audyt npm nie zgłasza podatności.
+- Usunięto nieużywane style dawnych widoków i zbędne metadane porównania; dodano testy regresji dla porównania trzech buildów i typografii.
+
 - Uporządkowano odpowiedzialności formularzy reorganizacji, planera, konfiguracji optymalizatora, walidacji importu buildów oraz wyszukiwania po posiadanych drifach. Bez zmiany kontraktów API, formatów zapisów ani algorytmów.
 
 - Poprawiono obsługę zarezerwowanych slotów i aktualnego wyposażenia jako punktu startowego planera.
@@ -54,12 +62,6 @@ Wersja 1.1.0 jest rozwijana na `dev2` i pozostaje niewydana do czasu przeglądu 
 - Zaktualizowano zależności bezpieczeństwa, w tym Spring Boot, Tomcat, biblioteki npm i pakiety obrazu systemowego.
 - Usprawniono obsługę chwilowych błędów API GitHub w monitoringu produkcji.
 - Rozszerzono kontrolę kontenera przed promocją zmian na `master`; dodano testy regresji optymalizatora, zapisów, planera i interfejsu.
-
-### Status przed wydaniem
-
-- Wersja integracyjna (`cd7700d`) przeszła lokalnie 919 testów backendu, 1106 testów frontendu, kontrakty API oraz sześć scenariuszy przeglądarkowych.
-- Nowy interfejs wymaga przeglądu właściciela. W eksperymencie Łucznika 12/12 algorytm znalazł układ z większą wartością obronną, kosztem części ofensywy względem 1.0; ten kompromis wymaga oceny przed wydaniem.
-- Presety profesji zastępujące dawny tryb prosty oraz przyrostowe przeliczanie statystyk to osobne, przyszłe prace.
 
 Szczegóły: [redesign UX](docs/ux-redesign.md), [warsztat drifów](docs/optimizer-redesign.md), [eksperyment optymalizatora](docs/eksperyment-optymalizator-2026-12-23.md), [wydajność kalkulatora i katalogu](docs/wydajnosc-kalkulatora-i-katalogu.md).
 
@@ -71,5 +73,5 @@ Szczegóły: [redesign UX](docs/ux-redesign.md), [warsztat drifów](docs/optimiz
 - Biblioteka buildów, porównania, wersje, notatki, kopie zapasowe, import i eksport oraz archiwum analiz.
 - Obsługa komputerów i urządzeń mobilnych, polska i angielska wersja interfejsu.
 
-[1.1.0]: https://github.com/kamil-b-dev/Broken_Ranks_Tool/compare/e401b4b...dev2
+[1.1.0]: https://github.com/kamil-b-dev/Broken_Ranks_Tool/compare/e401b4b...master
 [1.0.0]: https://github.com/kamil-b-dev/Broken_Ranks_Tool/tree/e401b4b7b482caa673b4ace0a153302b77ed9cae

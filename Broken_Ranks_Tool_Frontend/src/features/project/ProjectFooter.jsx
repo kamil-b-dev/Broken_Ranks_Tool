@@ -1,3 +1,4 @@
+import { version } from "../../../package.json";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import "./project-footer.css";
 
@@ -118,6 +119,9 @@ export default function ProjectFooter() {
                     </div>
                 </div>
             </details>
+            <span className="project-footer-version">
+                {t("Wersja")} {version.endsWith(".0") ? version.slice(0, -2) : version}
+            </span>
         </footer>
     );
 }

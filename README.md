@@ -74,7 +74,7 @@ cd Broken_Ranks_Tool_Backend
 ./mvnw.cmd --batch-mode -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw "Budowanie backendu nie powiodło się." }
 $catalogPath = (Resolve-Path database/catalog/broken_ranks.db).Path.Replace('\', '/')
-java -Xmx2g -jar target/Broken_Ranks_Tool_Backend-0.0.1-SNAPSHOT.jar `
+java -Xmx2g -jar target/Broken_Ranks_Tool_Backend-1.1.0.jar `
     --server.address=127.0.0.1 --server.port=8082 --spring.profiles.active=prod `
     "--spring.datasource.url=jdbc:sqlite:file:${catalogPath}?mode=ro" `
     --abuse-protection.optimizer.client-requests-per-minute=300 `
