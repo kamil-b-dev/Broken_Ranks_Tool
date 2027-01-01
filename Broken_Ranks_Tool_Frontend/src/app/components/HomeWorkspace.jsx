@@ -13,7 +13,7 @@ function HomeAction({ label, description, icon, onClick, disabled, primary = fal
         <div className={`home-task ${primary ? "home-task-primary" : ""}`}>
             <span className="home-task-icon" aria-hidden="true">
                 {icon ? (
-                    <img src={icon} alt="" />
+                    <img src={icon} alt="" loading="lazy" decoding="async" />
                 ) : (
                     <svg
                         viewBox="0 0 24 24"
@@ -123,7 +123,7 @@ const HomeWorkspace = ({
                     <section className="home-recent" aria-labelledby="home-recent-title">
                         <div className="home-recent-heading">
                             <span className="home-library-icon" aria-hidden="true">
-                                <img src={libraryIcon} alt="" />
+                                <img src={libraryIcon} alt="" loading="lazy" decoding="async" />
                             </span>
                             <div>
                                 <h3 id="home-recent-title">{t("Ostatnio zapisane buildy")}</h3>

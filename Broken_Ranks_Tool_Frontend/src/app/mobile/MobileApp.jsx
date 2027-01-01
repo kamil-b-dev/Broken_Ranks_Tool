@@ -19,7 +19,6 @@ const MobileBuilderWorkspace = lazy(
 );
 import AppNotice from "../../shared/ui/AppNotice";
 import WorkspaceState from "../components/WorkspaceState";
-import crest from "../../assets/mobile/broken-ranks-crest.webp";
 import homeIcon from "../../assets/mobile/home.webp?no-inline";
 import equipmentBuilderIcon from "../../assets/mobile/equipment-builder.webp?no-inline";
 import drifOptimizerIcon from "../../assets/mobile/drif-optimizer.webp?no-inline";
@@ -94,7 +93,7 @@ export default function MobileApp() {
                         goTo("home");
                     }}
                 >
-                    <img src={crest} alt="" />
+                    <span className="mobile-brand-crest" aria-hidden="true" />
                     <span>
                         {t("Broken Ranks ")}
                         <strong>{t("Tool")}</strong>
@@ -227,7 +226,13 @@ export default function MobileApp() {
                         }}
                     >
                         <span aria-hidden="true">
-                            <img src={icon} alt="" draggable="false" />
+                            <img
+                                src={icon}
+                                alt=""
+                                draggable="false"
+                                loading="lazy"
+                                decoding="async"
+                            />
                         </span>
                         {t(label)}
                     </a>
