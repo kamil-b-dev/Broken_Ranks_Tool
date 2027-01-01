@@ -168,14 +168,10 @@
     margin: 0;
     padding: 0.6rem;
 }
-.optimizer-flow-configuration .optimizer-settings-options,
-.optimizer-flow-configuration .optimizer-settings-mode {
+.optimizer-flow-configuration .optimizer-settings-options {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-}
-.optimizer-flow-configuration .optimizer-settings-mode-choice {
-    flex: 1 1 11rem;
 }
 .optimizer-flow-configuration .optimizer-locks-disclosure,
 .optimizer-flow-disclosure {
@@ -276,11 +272,6 @@
 .optimizer-flow-run-card .optimizer-run-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-}
-.optimizer-flow-run-card .optimizer-run-meta {
-    display: flex;
-    flex-wrap: wrap;
-    order: 0;
 }
 .optimizer-flow-run-card .optimizer-run-panel {
     padding: 0.4rem 0;
@@ -418,21 +409,6 @@
     padding: 0.5rem;
     margin: 0;
 }
-.mobile-app .mobile-optimizer .optimizer-settings-mode {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 0.3rem;
-}
-.mobile-app .mobile-optimizer .optimizer-settings-mode-choice {
-    min-width: 0;
-    padding: 0.35rem;
-    border: 1px solid #634a30;
-}
-.mobile-app .mobile-optimizer .optimizer-settings-mode-choice small {
-    font-size: 0.75rem;
-    line-height: 1.35;
-}
 .mobile-app .mobile-optimizer .optimizer-phase-heading {
     padding: 0.6rem;
     gap: 0.5rem;
@@ -463,10 +439,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.55rem;
 }
-.optimizer-flow-rail .optimizer-flow-run-card .optimizer-run-meta {
-    justify-content: flex-start;
-    font-size: 0.75rem;
-}
 .optimizer-flow-rail .optimizer-flow-run-card .optimizer-run-action {
     width: 100%;
     min-width: 0;
@@ -478,8 +450,7 @@
 .optimizer-flow-configuration .advisor-goal-card {
     font-size: 0.86rem;
 }
-.optimizer-flow-configuration .advisor-goal-card select,
-.optimizer-flow-configuration .simple-profile-panel select {
+.optimizer-flow-configuration .advisor-goal-card select {
     min-height: 40px;
     font-size: 0.85rem;
 }
@@ -765,13 +736,6 @@
 .optimizer-console .optimizer-flow-configuration .optimizer-settings-strip {
     padding: 0.35rem;
 }
-.optimizer-console .optimizer-flow-goals .optimizer-settings-mode {
-    width: 100%;
-}
-.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice {
-    flex: 1 1 8rem;
-    padding: 0.3rem 0.5rem;
-}
 .optimizer-console .optimizer-flow-configuration .optimizer-goals-workspace {
     grid-template-columns: minmax(10.5rem, 1fr) minmax(0, 3fr);
     min-height: 20rem;
@@ -823,13 +787,6 @@
 }
 .optimizer-console .optimizer-flow-goals .optimizer-settings-options > div {
     width: 100%;
-}
-.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice {
-    min-height: 38px;
-    align-content: center;
-}
-.optimizer-console .optimizer-flow-goals .optimizer-settings-mode-choice small {
-    display: none;
 }
 .optimizer-console .optimizer-flow-result .optimizer-report-view-switch {
     margin: 0.35rem 0.5rem 0;

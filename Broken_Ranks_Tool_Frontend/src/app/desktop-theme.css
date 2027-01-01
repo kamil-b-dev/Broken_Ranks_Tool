@@ -54,16 +54,3 @@
         flex: 1;
     }
 }
-
-@media (max-width: 700px) {
-    .brand-subtitle {
-        max-width: 23rem;
-    }
-}
-
-@media (max-width: 700px) {
-    .workbench-help {
-        max-width: none;
-        text-align: left;
-    }
-}

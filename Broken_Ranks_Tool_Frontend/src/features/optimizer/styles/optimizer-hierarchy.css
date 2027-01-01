@@ -43,7 +43,6 @@
 /* Do not duplicate the run title or the previous duration already in the
    report. Keep the action's safety message and cancellation visible. */
 .optimizer-console .optimizer-flow-run-card .optimizer-phase-heading,
-.optimizer-console .optimizer-flow-run-card .optimizer-run-last-duration,
 .optimizer-console .optimizer-phase-description,
 .optimizer-console .optimizer-phase-number {
     position: absolute;
@@ -61,10 +60,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-}
-.optimizer-console .optimizer-flow-run-card .optimizer-run-meta {
-    color: #e9c88d;
-    font-weight: 700;
 }
 .optimizer-console .optimizer-flow-run-card .optimizer-run-action {
     flex: 1 1 12rem;

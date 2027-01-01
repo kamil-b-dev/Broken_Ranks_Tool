@@ -134,11 +134,6 @@
     min-width: min(16rem, 100%);
 }
 
-.optimizer-run-bar .optimizer-run-meta {
-    order: 1;
-    justify-content: center;
-}
-
 .optimizer-workspace-column {
     height: clamp(44rem, calc(100vh - 13.5rem), 58rem);
     min-height: 44rem;

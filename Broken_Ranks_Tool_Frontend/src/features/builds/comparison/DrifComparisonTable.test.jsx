@@ -95,4 +95,32 @@ describe("DrifComparisonTable", () => {
         expect(screen.queryByText("Szansa na krytyk")).not.toBeInTheDocument();
         expect(screen.getAllByText("Drif")).toHaveLength(3);
     });
+
+    it("keeps unknown categories and sizes visible without highlighting empty builds", () => {
+        render(
+            <DrifComparisonTable
+                nameMode="DRIFS"
+                outside
+                builds={[
+                    { id: "a", name: "Build 1" },
+                    { id: "b", name: "Build 2" },
+                    { id: "c", name: "Build 3" },
+                ]}
+                entries={[
+                    {
+                        id: "unknown",
+                        bonusLabel: "Nieznany bonus",
+                        category: "UNRECOGNIZED",
+                        size: "UNKNOWN_SIZE",
+                        locationsByBuild: [{ id: "b", locations: [{}] }],
+                    },
+                ]}
+                emptyLabel="Brak"
+            />
+        );
+        const row = screen.getByText("Nieznany bonus").closest(".build-drif-modifier-row");
+        expect(within(row).getByText("? ×1")).toBeInTheDocument();
+        expect(within(row).getAllByText("×0")).toHaveLength(2);
+        expect(row.querySelectorAll(".is-different")).toHaveLength(1);
+    });
 });

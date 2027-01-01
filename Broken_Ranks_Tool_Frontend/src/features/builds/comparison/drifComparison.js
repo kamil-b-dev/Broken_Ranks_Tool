@@ -13,7 +13,7 @@ const drifSort = (left, right) =>
     DRIF_SIZE_ORDER.indexOf(left.size) - DRIF_SIZE_ORDER.indexOf(right.size) ||
     left.name.localeCompare(right.name, "pl");
 
-const readBuildDrifs = (build, drifById, itemById, gameRules) => {
+const readBuildDrifs = (build, drifById, gameRules) => {
     const entriesById = new Map();
     Object.entries(getBuildSlots(build)).forEach(([slotKey, slot]) => {
         (slot?.drifIds || []).forEach((id, index) => {
@@ -48,12 +48,7 @@ const readBuildDrifs = (build, drifById, itemById, gameRules) => {
             const itemId = slot?.itemId ?? null;
             existing.locations.push({
                 slotKey,
-                index,
                 itemId,
-                itemName:
-                    (itemId == null ? null : itemById.get(String(itemId))?.name) ||
-                    slot?.synergetic?.name ||
-                    null,
                 level,
             });
             entriesById.set(key, existing);
@@ -145,12 +140,9 @@ const splitSharedLocations = (matches, count) => {
 };
 
 /** Compares the concrete drif templates, sizes, categories, counts, and levels in builds. */
-export const createDrifComposition = (builds, drifs = [], gameRules = {}, items = []) => {
+export const createDrifComposition = (builds, drifs = [], gameRules = {}) => {
     const drifById = new Map(drifs.map((drif) => [String(drif.id), drif]));
-    const itemById = new Map(items.map((item) => [String(item.id), item]));
-    const entriesByBuild = builds.map((build) =>
-        readBuildDrifs(build, drifById, itemById, gameRules)
-    );
+    const entriesByBuild = builds.map((build) => readBuildDrifs(build, drifById, gameRules));
     const allIds = new Set(entriesByBuild.flatMap((entries) => [...entries.keys()]));
     const common = [];
     const remainingById = new Map();
@@ -160,21 +152,20 @@ export const createDrifComposition = (builds, drifs = [], gameRules = {}, items 
         if (matches.length !== builds.length) return;
         const sharedCount = Math.min(...matches.map((entry) => entry.count));
         const { shared, remaining } = splitSharedLocations(matches, sharedCount);
-        const levels = shared.flatMap((locations) =>
-            locations.map((location) => location.level).filter((level) => level != null)
-        );
         remainingById.set(id, remaining);
+        const { name, bonusType, bonusLabel, category, size } = matches[0];
         common.push({
-            ...matches[0],
+            id,
+            name,
+            bonusType,
+            bonusLabel,
+            category,
+            size,
             count: sharedCount,
-            locations: shared[0],
             locationsByBuild: builds.map((build, index) => ({
                 id: build.id,
-                name: build.name,
                 locations: shared[index],
             })),
-            minimumLevel: levels.length ? Math.min(...levels) : null,
-            maximumLevel: levels.length ? Math.max(...levels) : null,
         });
     });
     common.sort(drifSort);

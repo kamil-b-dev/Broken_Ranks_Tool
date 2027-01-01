@@ -254,9 +254,6 @@
     font-size: 13px;
     overflow-wrap: anywhere;
 }
-.progression-workspace .progression-run-hint {
-    margin: 0 0 8px;
-}
 
 .progression-res {
     display: flex;

@@ -3,15 +3,6 @@
 .home-welcome {
     font-family: var(--ui-font);
 }
-.home-welcome .home-kicker {
-    display: block;
-    margin-bottom: 0.6rem;
-    color: #e6bc79;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
 .home-dashboard {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

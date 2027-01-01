@@ -194,12 +194,6 @@
     min-width: 0;
 }
 
-.brand-subtitle {
-    margin: 0.35rem 0 0;
-    color: var(--ui-text-dim);
-    font-size: 0.78rem;
-}
-
 .header-actions {
     display: flex;
     flex: 0 0 auto;

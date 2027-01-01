@@ -42,8 +42,8 @@ const BuildComparison = ({ builds, items = [], drifs = [], gameRules = {} }) => 
         [builds, gameRules]
     );
     const drifAnalysis = useMemo(
-        () => createDrifComposition(builds, drifs, gameRules, items),
-        [builds, drifs, gameRules, items]
+        () => createDrifComposition(builds, drifs, gameRules),
+        [builds, drifs, gameRules]
     );
     const comparisonStyle = { "--comparison-columns": builds.length };
 

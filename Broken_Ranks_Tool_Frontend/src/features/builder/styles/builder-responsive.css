@@ -90,10 +90,6 @@
         gap: 0.7rem;
     }
 
-    .brand-subtitle {
-        display: none;
-    }
-
     .main-switch {
         width: 100%;
     }
@@ -161,11 +157,6 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 0.65rem;
-    }
-
-    .workbench-help {
-        max-width: none;
-        text-align: left;
     }
 
     .equipment-figure-layout {

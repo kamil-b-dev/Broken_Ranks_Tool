@@ -68,20 +68,6 @@
     border: 1px solid rgba(142, 57, 52, 0.66);
 }
 
-.optimizer-status-empty,
-.optimizer-report-empty {
-    border: 1px solid rgba(70, 63, 57, 0.48);
-    background:
-        radial-gradient(circle at center, rgba(25, 20, 17, 0.68), rgba(3, 4, 5, 0.94) 74%),
-        url("../../../assets/ui/dark-basalt-texture.webp") center / 24rem;
-    background-blend-mode: normal, soft-light;
-}
-
-.optimizer-report-empty {
-    display: block;
-    padding: 0.65rem;
-}
-
 .optimizer-column-heading,
 .optimizer-subcolumn-heading,
 .optimizer-priority-toolbar,
@@ -330,10 +316,6 @@
         min-height: 0;
         max-height: none;
         border-top: 1px solid rgba(124, 83, 39, 0.72);
-    }
-
-    .optimizer-run-meta {
-        display: none;
     }
 
     .optimizer-run-inner {

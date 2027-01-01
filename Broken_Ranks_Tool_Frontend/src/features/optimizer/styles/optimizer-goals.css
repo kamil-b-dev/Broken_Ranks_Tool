@@ -22,29 +22,6 @@
     padding: 0.8rem;
 }
 
-.simple-profile-panel {
-    background:
-        linear-gradient(150deg, rgba(13, 13, 14, 0.72), rgba(2, 3, 3, 0.9)),
-        url("../../../assets/ui/hammered-black-iron-texture.webp") center / 30rem;
-    background-blend-mode: normal, soft-light;
-}
-
-.simple-profile-header {
-    background:
-        linear-gradient(100deg, rgba(34, 23, 16, 0.82), rgba(4, 4, 5, 0.9)),
-        url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 22rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow: inset 0 1px rgba(255, 224, 169, 0.045);
-}
-
-.simple-profile-field,
-.simple-profile-toggle {
-    background:
-        linear-gradient(105deg, rgba(22, 16, 13, 0.72), rgba(3, 4, 4, 0.9)),
-        url("../../../assets/ui/dark-basalt-texture.webp") center / 20rem;
-    background-blend-mode: normal, soft-light;
-}
-
 .advisor-goal-card {
     margin-bottom: 0.65rem;
     padding: 0.75rem;
@@ -787,7 +764,6 @@
     gap: 0.8rem;
 }
 
-.optimizer-settings-mode,
 .optimizer-settings-choice,
 .optimizer-settings-loss {
     min-height: 2.3rem;
@@ -802,15 +778,6 @@
 .optimizer-settings-choice,
 .optimizer-settings-loss {
     padding: 0.5rem 0.75rem;
-}
-
-.optimizer-settings-mode {
-    padding: 0.2rem;
-}
-
-.optimizer-settings-mode button {
-    padding: 0.42rem 0.9rem;
-    font-size: 0.65rem;
 }
 
 .optimizer-settings-choice:hover {
@@ -856,12 +823,6 @@
     margin-left: 0;
 }
 
-.optimizer-settings-explanation p {
-    color: var(--ui-text-dim);
-    font-size: 0.56rem;
-    line-height: 1.55;
-}
-
 .optimizer-theme input[type="number"],
 .optimizer-theme div:has(> input[type="number"]) {
     border-color: rgba(160, 111, 52, 0.9);
@@ -883,16 +844,6 @@
     grid-template-columns: minmax(8rem, 0.5fr) minmax(16rem, 1.5fr);
     align-items: center;
     gap: 0.7rem;
-}
-
-.optimizer-run-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    color: var(--ui-text-dim);
-    font-size: 0.52rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .optimizer-run-action {
