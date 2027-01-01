@@ -1,8 +1,8 @@
 .mobile-app:has(.mobile-builder) {
     --mobile-border: rgba(166, 116, 55, 0.78);
-    --mobile-muted: #a59e95;
+    --mobile-muted: var(--ui-text-muted);
     --mobile-surface: #090909;
-    --mobile-gold: #e4ba70;
+    --mobile-gold: var(--ui-gold-bright);
     background:
         linear-gradient(rgba(7, 7, 7, 0.48), rgba(4, 5, 5, 0.7)),
         url("../../../assets/mobile/builder-page-backdrop-texture.webp") center top / 68rem 68rem
@@ -113,7 +113,7 @@
 }
 .mobile-app .mobile-slot-copy strong {
     font-size: 1rem;
-    color: #f0e9df;
+    color: var(--ui-text);
 }
 .mobile-app .mobile-slot-copy > span {
     font-size: 0.875rem;
@@ -194,7 +194,7 @@
     min-width: 0;
     max-width: 100%;
     font-size: 1rem;
-    color: #e5daca;
+    color: var(--ui-text);
     padding: 0.5rem 0.15rem;
     border: 1px solid rgba(124, 88, 47, 0.78);
     border-radius: 0.2rem;
@@ -307,7 +307,7 @@
         linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
         url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 34rem;
     background-blend-mode: normal, soft-light;
-    color: #f0e9df;
+    color: var(--ui-text);
     border: 1px solid rgba(166, 116, 55, 0.78);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -375,4 +375,142 @@
     .mobile-app .mobile-slot-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* Four peer tabs, no orphan tab; equipment list is the primary interaction. */
+.mobile-app .mobile-builder .mobile-page-title {
+    margin-bottom: 0.65rem;
+}
+.mobile-app .mobile-builder .mobile-page-title h1 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    color: var(--ui-text);
+}
+.mobile-app .mobile-sections {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.1rem;
+    padding: 0.2rem;
+    border-radius: 0;
+    border-color: #514133;
+    background: #100e0d;
+    margin-bottom: 0.8rem;
+}
+.mobile-app .mobile-sections button {
+    font-size: clamp(0.71rem, 3vw, 0.9rem);
+    overflow-wrap: anywhere;
+    border-radius: 0;
+}
+.mobile-app .mobile-sections button[aria-current] {
+    background: linear-gradient(#4a2a14, #20130e);
+    border: 1px solid #b78a51;
+    box-shadow: none;
+    color: #ffdfaa;
+}
+.mobile-builder-guidance {
+    color: var(--ui-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0.6rem 0 0.75rem;
+}
+.mobile-app .mobile-slot-card {
+    border-radius: 0;
+    border-color: #514236;
+    background:
+        linear-gradient(110deg, #261b14e0, #080a0af5 75%),
+        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow: inset 0 1px #edc58e0d;
+}
+.mobile-app .mobile-slot-card.is-equipped {
+    border-color: #bd965f;
+    border-left-width: 3px;
+}
+.mobile-app .mobile-slot-card:hover {
+    border-color: #ae884d;
+}
+.mobile-app .mobile-slot-copy > span {
+    color: var(--ui-text-muted);
+}
+@media (min-width: 360px) and (max-width: 600px) {
+    .mobile-app .mobile-builder .mobile-slot-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+    }
+    .mobile-app .mobile-slot-card {
+        grid-template-columns: 1.9rem minmax(0, 1fr);
+        gap: 0.45rem;
+        padding: 0.55rem;
+        min-height: 4.8rem;
+    }
+    .mobile-app .mobile-slot-card > .equipment-slot-icon {
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+    .mobile-app .mobile-slot-card > span:last-child {
+        display: none;
+    }
+    .mobile-app .mobile-slot-copy strong {
+        font-size: 0.92rem;
+    }
+    .mobile-app .mobile-slot-copy > span {
+        font-size: 0.78rem;
+    }
+}
+@media (max-width: 350px) {
+    .mobile-app .mobile-sections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* The heading is a programmatic focus target, not an interactive control. */
+.mobile-app .mobile-builder h1[tabindex="-1"]:focus {
+    outline: none;
+}
+
+.mobile-app .mobile-slot-navigation {
+    display: flex;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+}
+.mobile-app .mobile-slot-navigation button {
+    display: grid;
+    flex: 1;
+    gap: 0.15rem;
+    min-height: 44px;
+    min-width: 0;
+    border: 1px solid var(--mobile-border);
+    border-radius: 0;
+    padding: 0.5rem;
+    text-align: left;
+    background: #0b0b0a;
+    overflow-wrap: anywhere;
+}
+.mobile-app .mobile-slot-navigation small {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-slot-navigation strong {
+    color: var(--mobile-gold);
+}
+
+/* Use the same mobile title and section hierarchy as the local library. */
+.mobile-app .mobile-builder .mobile-page-title h1 {
+    font-family: var(--display-font);
+    font-size: 1.4rem;
+    font-weight: 650;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
+
+.mobile-app .mobile-builder .mobile-card h2 {
+    font-family: var(--display-font);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.5;
+    text-transform: none;
+}
+
+.mobile-app .mobile-builder .mobile-field {
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
 }

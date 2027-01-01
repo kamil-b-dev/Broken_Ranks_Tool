@@ -1,29 +1,12 @@
-import { useTranslation } from "../../shared/i18n/useTranslation";
 import { useMemo, useState } from "react";
+import { useTranslation } from "../../shared/i18n/useTranslation";
 import { SLOTS } from "../../shared/domain/equipment/equipmentSlots";
-import CategoryIcon from "../../shared/ui/CategoryIcon";
 import HelpHint from "../help/HelpHint";
+import OptimizerLockButton from "./OptimizerLockButton";
+import OptimizerLockDrif from "./OptimizerLockDrif";
+import OptimizerLockTables from "./OptimizerLockTables";
 
-const LockIcon = ({ locked, small = false }) => (
-    <svg
-        className={small ? "h-3 w-3" : "h-3.5 w-3.5"}
-        fill={locked ? "currentColor" : "none"}
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-    >
-        <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d={
-                locked
-                    ? "M7 10V7a5 5 0 0110 0v3m-11 0h12a2 2 0 012 2v7H4v-7a2 2 0 012-2z"
-                    : "M8 10V7a4 4 0 118 0m-10 3h12a2 2 0 012 2v7H4v-7a2 2 0 012-2z"
-            }
-        />
-    </svg>
-);
+const hasIdentifier = (id) => id !== undefined && id !== null && id !== "";
 
 /** Presents equipment and drif locks used as immutable optimizer input. */
 const OptimizerLocksColumn = ({
@@ -36,9 +19,11 @@ const OptimizerLocksColumn = ({
     onToggleSlot,
     onToggleDrif,
     exclusions,
+    compactHeading = false,
+    layout = "expandable",
 }) => {
     const { t } = useTranslation();
-
+    const tableLayout = layout === "table";
     const equippedSlots = useMemo(
         () =>
             SLOTS.map((slot) => {
@@ -50,26 +35,50 @@ const OptimizerLocksColumn = ({
             }),
         [items, slots]
     );
+
     const [showExclusions, setShowExclusions] = useState(false);
     const exclusionsActive = Boolean(exclusions) && showExclusions;
+    // Keep saved locks and unknown item IDs visible even if the catalog is incomplete.
+    const visibleSlots = equippedSlots.filter(({ slot, slotData, item }) =>
+        Boolean(
+            item ||
+            hasIdentifier(slotData?.itemId) ||
+            slotData?.drifIds?.some(hasIdentifier) ||
+            lockedSlots?.includes(slot.key) ||
+            lockedDrifs?.[slot.key]?.length
+        )
+    );
     const [expandedSlot, setExpandedSlot] = useState(
-        () => equippedSlots.find(({ item }) => item)?.slot.key || null
+        () =>
+            visibleSlots.find(
+                ({ item, slotData }) => item && slotData?.drifIds?.some(hasIdentifier)
+            )?.slot.key || null
     );
 
     return (
         <section
-            className={`optimizer-workspace-column optimizer-lock-column ${active ? "flex" : "hidden"} flex-col lg:flex`}
+            className={
+                "optimizer-workspace-column optimizer-lock-column " +
+                (active ? "flex" : "hidden") +
+                " flex-col lg:flex"
+            }
             aria-labelledby="optimizer-locks-heading"
         >
-            <header className="optimizer-column-heading">
-                <div>
-                    <span className="optimizer-heading-icon" aria-hidden="true">
-                        ◈
-                    </span>
-                    <h3 id="optimizer-locks-heading">{t("Blokady buildu")}</h3>
-                    <HelpHint kind="locks" label="Blokady" />
-                </div>
-            </header>
+            {compactHeading ? (
+                <h3 id="optimizer-locks-heading" className="sr-only">
+                    {t("Blokady buildu")}
+                </h3>
+            ) : (
+                <header className="optimizer-column-heading">
+                    <div>
+                        <span className="optimizer-heading-icon" aria-hidden="true">
+                            ◈
+                        </span>
+                        <h3 id="optimizer-locks-heading">{t("Blokady buildu")}</h3>
+                        <HelpHint kind="locks" label="Blokady" />
+                    </div>
+                </header>
+            )}
             {exclusions && (
                 <div
                     className="optimizer-lock-filters"
@@ -93,107 +102,121 @@ const OptimizerLocksColumn = ({
                     </button>
                 </div>
             )}
-            <div className="optimizer-lock-list custom-scrollbar" hidden={exclusionsActive}>
-                {equippedSlots.map(({ slot, slotData, item }) => {
-                    const slotLocked = lockedSlots?.includes(slot.key);
-                    const expanded = expandedSlot === slot.key;
-                    return (
-                        <article
-                            key={slot.key}
-                            className={`optimizer-lock-card ${slotLocked ? "optimizer-lock-card-locked" : ""}`}
-                        >
-                            <div className="optimizer-lock-card-main">
-                                <button
-                                    type="button"
-                                    className="optimizer-lock-card-toggle"
-                                    onClick={() => setExpandedSlot(expanded ? null : slot.key)}
-                                    aria-expanded={expanded}
-                                >
-                                    <span
-                                        className={`equipment-slot-icon equipment-slot-icon-${slot.key}`}
-                                        aria-hidden="true"
-                                    />
-                                    <span className="optimizer-lock-copy">
-                                        <span className="optimizer-lock-label">
-                                            {t(slot.label)}
-                                        </span>
-                                        <strong>{item?.name || "Brak przedmiotu"}</strong>
-                                    </span>
-                                    {item?.tier && (
-                                        <small>
-                                            {t("Tier ")}
-                                            {t(item.tier)}
-                                        </small>
-                                    )}
-                                </button>
-                                {item && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onToggleSlot(slot.key)}
-                                        title={t(
-                                            slotLocked ? "Odblokuj slot" : "Zablokuj cały slot"
-                                        )}
-                                        className="optimizer-lock-button"
+            <div
+                className={
+                    "optimizer-lock-list custom-scrollbar" + (tableLayout ? " is-slot-table" : "")
+                }
+                hidden={exclusionsActive}
+                role={tableLayout ? "group" : undefined}
+                aria-label={tableLayout ? t("Blokady buildu") : undefined}
+            >
+                {visibleSlots.length === 0 && (
+                    <p className="optimizer-lock-empty">{t("Brak wyposażenia do zablokowania.")}</p>
+                )}
+                {tableLayout && visibleSlots.length > 0 && (
+                    <OptimizerLockTables
+                        slots={equippedSlots}
+                        drifs={drifs}
+                        lockedSlots={lockedSlots}
+                        lockedDrifs={lockedDrifs}
+                        onToggleSlot={onToggleSlot}
+                        onToggleDrif={onToggleDrif}
+                    />
+                )}
+                {!tableLayout &&
+                    visibleSlots.map(({ slot, slotData, item }) => {
+                        // Preserve the original socket index when omitting empty sockets.
+                        const occupiedDrifs = (slotData?.drifIds || [])
+                            .map((drifId, index) => ({ drifId, index }))
+                            .filter(
+                                ({ drifId, index }) =>
+                                    hasIdentifier(drifId) ||
+                                    lockedDrifs?.[slot.key]?.includes(index)
+                            );
+                        const slotLocked = Boolean(lockedSlots?.includes(slot.key));
+                        const canExpand = Boolean(item && occupiedDrifs.length);
+                        const expanded = canExpand && expandedSlot === slot.key;
+                        const SlotLabel = canExpand ? "button" : "div";
+                        return (
+                            <article
+                                key={slot.key}
+                                className={
+                                    "optimizer-lock-card" +
+                                    (slotLocked ? " optimizer-lock-card-locked" : "")
+                                }
+                            >
+                                <div className="optimizer-lock-card-main">
+                                    <SlotLabel
+                                        className={
+                                            "optimizer-lock-card-toggle " +
+                                            (canExpand ? "" : "is-static")
+                                        }
+                                        {...(canExpand
+                                            ? {
+                                                  type: "button",
+                                                  onClick: () =>
+                                                      setExpandedSlot(expanded ? null : slot.key),
+                                                  "aria-expanded": expanded,
+                                              }
+                                            : {})}
                                     >
-                                        <LockIcon locked={slotLocked} />
-                                    </button>
-                                )}
-                            </div>
-                            {expanded && item && (
-                                <div className="optimizer-lock-drifs">
-                                    {(slotData?.drifIds || []).map((drifId, index) => {
-                                        const drif = drifs.find(
-                                            (candidate) => String(candidate.id) === String(drifId)
-                                        );
-                                        const drifLocked =
-                                            lockedDrifs?.[slot.key]?.includes(index) || slotLocked;
-                                        return (
-                                            <div
-                                                key={`${slot.key}-${index}`}
-                                                className={`optimizer-lock-drif ${drifLocked ? "optimizer-lock-drif-locked" : ""}`}
-                                                data-category={drif?.category?.toLowerCase()}
-                                            >
-                                                <span className="optimizer-lock-drif-copy">
-                                                    <CategoryIcon
-                                                        kind="drif"
-                                                        category={drif?.category}
-                                                        className="optimizer-lock-drif-category-icon"
-                                                    />
-                                                    <span>
-                                                        {drif
-                                                            ? `${drif.name} (${drif.size})`
-                                                            : "Pusty drif"}
-                                                    </span>
-                                                </span>
-                                                {drif && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            onToggleDrif(slot.key, index)
-                                                        }
-                                                        disabled={slotLocked}
-                                                        title={t(
-                                                            drifLocked
-                                                                ? "Odblokuj drif"
-                                                                : "Zablokuj drif"
-                                                        )}
-                                                    >
-                                                        <LockIcon locked={drifLocked} small />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                    {!slotData?.drifIds?.length && (
-                                        <span className="optimizer-lock-empty">
-                                            {t("Brak drifów")}
+                                        <span
+                                            className={
+                                                "equipment-slot-icon equipment-slot-icon-" +
+                                                slot.key
+                                            }
+                                            aria-hidden="true"
+                                        />
+                                        <span className="optimizer-lock-copy">
+                                            <span className="optimizer-lock-label">
+                                                {t(slot.label)}
+                                            </span>
+                                            <strong title={item?.name}>
+                                                {item?.name || t("Brak przedmiotu")}
+                                            </strong>
                                         </span>
+                                        {item?.tier && (
+                                            <small>
+                                                {t("Tier ")}
+                                                {t(item.tier)}
+                                            </small>
+                                        )}
+                                    </SlotLabel>
+                                    {item && (
+                                        <OptimizerLockButton
+                                            kind="slot"
+                                            locked={slotLocked}
+                                            title={t(
+                                                slotLocked ? "Odblokuj slot" : "Zablokuj cały slot"
+                                            )}
+                                            className="optimizer-lock-button"
+                                            onClick={() => onToggleSlot(slot.key)}
+                                        />
                                     )}
                                 </div>
-                            )}
-                        </article>
-                    );
-                })}
+                                {expanded && item && (
+                                    <div className="optimizer-lock-drifs">
+                                        {occupiedDrifs.map(({ drifId, index }) => (
+                                            <OptimizerLockDrif
+                                                key={index}
+                                                drif={drifs.find(
+                                                    (entry) => String(entry.id) === String(drifId)
+                                                )}
+                                                index={index}
+                                                slotKey={slot.key}
+                                                locked={Boolean(
+                                                    lockedDrifs?.[slot.key]?.includes(index)
+                                                )}
+                                                slotLocked={slotLocked}
+                                                onToggle={onToggleDrif}
+                                                t={t}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </article>
+                        );
+                    })}
             </div>
             {exclusions && (
                 <div className="optimizer-lock-list custom-scrollbar" hidden={!exclusionsActive}>

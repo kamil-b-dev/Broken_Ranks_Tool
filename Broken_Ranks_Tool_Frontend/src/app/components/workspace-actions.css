@@ -2,7 +2,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 
 .storage-warning-actions button {
@@ -11,7 +11,7 @@
     border: 1px solid #70634e;
     border-radius: 0.4rem;
     background: #211e19;
-    color: #f5eee1;
+    color: var(--ui-text);
     font: inherit;
     font-size: 0.875rem;
     cursor: pointer;
@@ -24,7 +24,7 @@
 
 .storage-warning {
     flex-wrap: wrap;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 
 .storage-warning p {

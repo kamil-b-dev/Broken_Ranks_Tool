@@ -11,6 +11,8 @@ Pakiety najwyższego poziomu odpowiadają funkcjom i kierunkowi zależności:
   z planem przedmiotów oraz przeniesień i ulepszeń konkretnych sztuk kamieni,
 - `core` — konfiguracja i współdzielona infrastruktura HTTP.
 
+W silniku reorganizacji `OwnedDrifSearch` odpowiada za przeszukiwanie, kolejność i wybór kandydatów, natomiast `OwnedDrifConstraints` za kontrolę zasobów, pojemności, blokad, ochrony modyfikatorów i poprawności wyniku. Oba korzystają z tych samych reguł domeny sprzętu oraz kalkulatora. `ProgressionTargetPlanningService` koordynuje walidację, projekcję etapów wstecz i odtworzenie operacji do przodu w jednej sesji katalogu.
+
 `POST /api/progression-path/plan` przyjmuje profesję, poziom i wyposażenie docelowe
 oraz opcjonalne sloty biżuterii zarezerwowane jako „res”. Planner generuje etapy
 przedmiotów i wcześniejsze konfiguracje drifów oraz orbów. Przejście epik → legenda

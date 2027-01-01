@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ProfessionProvider from "./ProfessionProvider";
 import EquipmentRequirements from "../features/builder/preview/EquipmentRequirements";
-import SimpleProfileGoalsPanel from "../features/optimizer/simple-profile/SimpleProfileGoalsPanel";
+import OptimizerSettingsPanel from "../features/optimizer/OptimizerSettingsPanel";
 import { useProfessionOptimizerSettings } from "../features/optimizer/useProfessionOptimizerSettings";
 import { DEFAULT_OPTIMIZER_SETTINGS } from "../features/optimizer/optimizerDefaults";
 import { buildOptimizationConfig } from "../features/optimizer/optimizerConfiguration";
@@ -28,7 +28,10 @@ function Controls() {
             <section aria-label="builder">
                 <EquipmentRequirements requestData={requestData} items={[]} />
             </section>
-            <SimpleProfileGoalsPanel settings={settings} onChange={setSettings} />
+            <OptimizerSettingsPanel
+                settings={{ ...settings, mode: "ADVISOR" }}
+                onChange={setSettings}
+            />
             <output data-testid="request">
                 {JSON.stringify(buildOptimizationConfig([], settings))}
             </output>
@@ -46,24 +49,23 @@ const builderProfession = () =>
     within(screen.getByRole("region", { name: "builder" })).getByLabelText("Profesja");
 const plannerProfession = () =>
     within(screen.getByRole("region", { name: "planner" })).getByLabelText("Profesja");
-const optimizerProfession = () => screen.getByLabelText("Profil prostego optymalizatora");
+const optimizerProfession = () => screen.getByLabelText("Profil buildu");
 
-it("shares manual choices in both directions, sends the matching optimizer profile and persists on remount", () => {
+it("shares builder and planner choices with advisor and keeps scratch configuration advanced", () => {
     const view = render(
         <ProfessionProvider>
             <Controls />
         </ProfessionProvider>
     );
     fireEvent.change(builderProfession(), { target: { value: "FIRE_MAGE" } });
-    expect(optimizerProfession()).toHaveValue("FIRE_MAGE");
+    expect(optimizerProfession()).toHaveValue("MAGICAL");
     expect(plannerProfession()).toHaveValue("FIRE_MAGE");
-    expect(JSON.parse(screen.getByTestId("request").textContent).simpleProfile).toBe("FIRE_MAGE");
-    fireEvent.change(optimizerProfession(), { target: { value: "KNIGHT" } });
-    expect(builderProfession()).toHaveValue("KNIGHT");
-    expect(plannerProfession()).toHaveValue("KNIGHT");
+    expect(JSON.parse(screen.getByTestId("request").textContent)).toMatchObject({
+        configurationMode: "ADVANCED",
+    });
     fireEvent.change(plannerProfession(), { target: { value: "DRUID" } });
     expect(builderProfession()).toHaveValue("DRUID");
-    expect(optimizerProfession()).toHaveValue("DRUID");
+    expect(optimizerProfession()).toHaveValue("MAGICAL");
     view.unmount();
     render(
         <ProfessionProvider>
@@ -71,7 +73,7 @@ it("shares manual choices in both directions, sends the matching optimizer profi
         </ProfessionProvider>
     );
     expect(builderProfession()).toHaveValue("DRUID");
-    expect(optimizerProfession()).toHaveValue("DRUID");
+    expect(optimizerProfession()).toHaveValue("MAGICAL");
     expect(plannerProfession()).toHaveValue("DRUID");
 });
 
@@ -85,7 +87,7 @@ it("infers the shared profession from the equipped weapon, but keeps a manual ch
             <Controls />
         </ProfessionProvider>
     );
-    expect(optimizerProfession()).toHaveValue("FIRE_MAGE");
+    expect(optimizerProfession()).toHaveValue("MAGICAL");
     expect(plannerProfession()).toHaveValue("FIRE_MAGE");
     fireEvent.change(builderProfession(), { target: { value: "DRUID" } });
     view.rerender(
@@ -93,9 +95,9 @@ it("infers the shared profession from the equipped weapon, but keeps a manual ch
             <Controls />
         </ProfessionProvider>
     );
-    expect(optimizerProfession()).toHaveValue("DRUID");
+    expect(optimizerProfession()).toHaveValue("MAGICAL");
     fireEvent.change(builderProfession(), { target: { value: "AUTO" } });
-    expect(optimizerProfession()).toHaveValue("ARCHER");
+    expect(optimizerProfession()).toHaveValue("PHYSICAL");
     expect(plannerProfession()).toHaveValue("ARCHER");
 });
 

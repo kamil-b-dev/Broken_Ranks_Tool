@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import "../stats-panel/stats-panel.css";
 import { memo, useMemo, useState } from "react";
 import {
@@ -13,6 +14,7 @@ import StatRows from "../stats-panel/StatRows";
 
 function MobileStatsPanel({ requestData }) {
     const { t, locale } = useTranslation();
+    const names = useModifierNames();
 
     const equipment = { ...useEquipmentCalculation(), ...useEquipmentCatalogState() };
     const { stats, gameRules, statSources } = equipment;
@@ -27,8 +29,9 @@ function MobileStatsPanel({ requestData }) {
                 locale,
                 requestData,
                 catalog: equipment.data,
+                drifName: names?.getName,
             }),
-        [stats, gameRules, statSources, t, locale, requestData, equipment.data]
+        [stats, gameRules, statSources, t, locale, requestData, equipment.data, names]
     );
     const [activeView, setActiveView] = useState("all");
     const visibleColumns = columns.filter((column) => {

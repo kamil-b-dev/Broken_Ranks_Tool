@@ -3,6 +3,7 @@ package pl.brokenranks.tool.broken_ranks_tool.equipment.service.validator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,8 @@ import pl.brokenranks.tool.broken_ranks_tool.equipment.entity.templates.ItemTemp
 @Slf4j
 @RequiredArgsConstructor
 public class DrifSecurityValidator {
+    private static final Pattern TIER_SUFFIX = Pattern.compile("\\s+[IVX]+$");
+
     private final EquipmentPlacementRules placementRules;
     private final UpgradeLevelPolicy levels;
 
@@ -34,14 +37,13 @@ public class DrifSecurityValidator {
         int usedPower = 0;
         int elemental = 0;
         boolean builtInItem = item.getRarity() == RARITY.EPIC || item.getRarity() == RARITY.SET;
-        String baseName =
-                item.getName() == null ? "" : item.getName().replaceAll("\\s+[IVX]+$", "").trim();
-        List<String> builtIn =
-                builtInItem
-                        ? EquipmentRulesRegistry.EPIC_BUILTIN_DRIFS.getOrDefault(
-                                baseName, List.of())
-                        : List.of();
+        List<String> builtIn = List.of();
         if (builtInItem) {
+            String baseName =
+                    item.getName() == null
+                            ? ""
+                            : TIER_SUFFIX.matcher(item.getName()).replaceAll("").trim();
+            builtIn = EquipmentRulesRegistry.EPIC_BUILTIN_DRIFS.getOrDefault(baseName, List.of());
             if (drifs.size() != builtIn.size()) {
                 throw new IllegalArgumentException(
                         "Konfiguracja wbudowanych drifów nie pasuje do przedmiotu.");

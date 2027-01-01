@@ -23,9 +23,7 @@ export const useOptimizerConfigFiles = ({
     const inputRef = useRef(null);
     const importVersion = useRef(0);
     const save = () => {
-        const advanced =
-            settings.mode === "REORGANIZE" ||
-            (settings.mode !== "ADVISOR" && settings.configurationMode !== "SIMPLE");
+        const advanced = settings.mode !== "ADVISOR";
         const invalid =
             advanced &&
             (findInvalidPercentageTarget(priorities) || findInvalidSizeConstraint(priorities));
@@ -50,11 +48,17 @@ export const useOptimizerConfigFiles = ({
             );
             if (version !== importVersion.current) return;
             replaceConfiguration(imported);
-            if (imported.maxVariantLossPercent !== null || imported.mode !== null)
+            if (
+                imported.maxVariantLossPercent !== null ||
+                imported.mode !== null ||
+                imported.migrationNotice
+            )
                 onSettingsChange((previous) => mergeOptimizerSettings(previous, imported));
             onNotice({
-                type: "success",
-                message: `Wczytano konfigurację: ${imported.priorities.length} priorytetów.`,
+                type: imported.migrationNotice ? "warning" : "success",
+                message:
+                    imported.migrationNotice ||
+                    `Wczytano konfigurację: ${imported.priorities.length} priorytetów.`,
             });
         } catch (error) {
             if (version !== importVersion.current) return;

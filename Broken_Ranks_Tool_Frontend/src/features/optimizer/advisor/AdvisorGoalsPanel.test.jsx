@@ -134,19 +134,13 @@ describe("AdvisorGoalsPanel", () => {
         });
 
         onChange.mockClear();
-        await user.selectOptions(screen.getByLabelText("Maksymalna liczba działań w planie"), "10");
+        await user.selectOptions(screen.getByLabelText("Maksymalna ilość działań"), "10");
         expect(onChange).toHaveBeenCalledWith({
             ...settings,
             advisorSearch: expect.objectContaining({ maxActions: 10 }),
         });
 
-        onChange.mockClear();
-        const budget = screen.getByLabelText("Budżet czasu analizy");
-        await user.selectOptions(budget, "6000");
-        expect(onChange).toHaveBeenCalledWith({
-            ...settings,
-            advisorSearch: expect.objectContaining({ timeBudgetMs: 6000 }),
-        });
+        expect(screen.queryByText("Budżet czasu analizy")).not.toBeInTheDocument();
     });
 
     it("updates protected modifiers and every allowed change independently", async () => {

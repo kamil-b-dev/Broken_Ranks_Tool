@@ -1,9 +1,13 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 
 /** Renders fixed drif types provided by epic and set items with editable levels. */
 const BuiltInDrifSlots = ({ drifs, levels, onLevelsChange, showCategoryIcons = true }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
+    const displayName = (drif) => names?.getDrifName(drif, drif.displayName) || drif.displayName;
     return drifs.map((drif, index) => (
         <div
             key={`builtin-${drif.bonusType}-${index}`}
@@ -18,12 +22,13 @@ const BuiltInDrifSlots = ({ drifs, levels, onLevelsChange, showCategoryIcons = t
             )}
             <div
                 className="flex-4 min-w-0 bg-transparent text-yellow-300 font-serif p-1 text-[10px] border-b border-yellow-900/50 text-center truncate pointer-events-none font-bold uppercase"
-                title={t(drif.displayName)}
+                title={t(displayName(drif))}
+                {...stoneModifierAttrs(drif)}
             >
-                {t(drif.displayName)}
+                {t(displayName(drif))}
             </div>
             <select
-                aria-label={t("Poziom wbudowanego drifu {0}", [t(drif.displayName)])}
+                aria-label={t("Poziom wbudowanego drifu {0}", [t(displayName(drif))])}
                 value={levels[index]}
                 onChange={(event) => {
                     const next = [...levels];

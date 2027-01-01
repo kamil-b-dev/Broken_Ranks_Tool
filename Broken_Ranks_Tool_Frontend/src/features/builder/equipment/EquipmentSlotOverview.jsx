@@ -1,4 +1,7 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useDraggedResource, setDraggedResource } from "../useDraggedResource";
 import { useState } from "react";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
@@ -8,7 +11,7 @@ import "./equipment-slot-overview.css";
 const getConfiguredDrifs = (slotData, drifs, bonusTranslations) =>
     (slotData?.drifIds || []).flatMap((id, index) => {
         if (!id) return [];
-        const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+        const drif = findCatalogTemplate(drifs, id);
         if (!drif) return [];
         return [
             {
@@ -57,6 +60,7 @@ const EquipmentSlotOverview = ({
     draggable,
 }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const draggedResource = useDraggedResource();
     const eligible =
@@ -71,7 +75,7 @@ const EquipmentSlotOverview = ({
     const stars = item ? Math.max(1, Math.min(9, Number(slotData?.itemStars) || 1)) : 0;
     const configuredOrbs = (slotData?.orbIds || []).flatMap((id, index) => {
         if (!id) return [];
-        const orb = orbs.find((candidate) => String(candidate.id) === String(id));
+        const orb = findCatalogTemplate(orbs, id);
         if (!orb) return [];
         return [
             {
@@ -174,7 +178,9 @@ const EquipmentSlotOverview = ({
                                                 className="equipment-slot-orb-icon"
                                                 fallback={<span aria-hidden="true">◇</span>}
                                             />
-                                            <span>{t(orb.displayName)}</span>
+                                            <span {...stoneModifierAttrs(orb, "orb")}>
+                                                {t(orb.displayName)}
+                                            </span>
                                             <small>{t(orb.level)}</small>
                                         </span>
                                     ))}
@@ -187,6 +193,9 @@ const EquipmentSlotOverview = ({
                                 aria-label={t("Umieszczone drify")}
                             >
                                 {configuredDrifs.map((drif, index) => {
+                                    const displayName =
+                                        names?.getDrifName(drif, drif.displayName) ||
+                                        drif.displayName;
                                     const size = DRIF_SIZE_LABELS[drif.size?.toUpperCase()] || "D";
                                     const level = drif.level ? ` · poz. ${drif.level}` : "";
                                     return (
@@ -196,7 +205,7 @@ const EquipmentSlotOverview = ({
                                             data-stone-zone={`drif-${drif.position}`}
                                             data-category={drif.category?.toLowerCase()}
                                             title={t("{0} · {1}{2}", [
-                                                t(drif.displayName),
+                                                t(displayName),
                                                 t(drif.size || "drif"),
                                                 t(level),
                                             ])}
@@ -207,7 +216,9 @@ const EquipmentSlotOverview = ({
                                                 className="equipment-slot-drif-category-icon"
                                             />
                                             <i aria-hidden="true">{t(size)}</i>
-                                            <span>{t(drif.displayName)}</span>
+                                            <span {...stoneModifierAttrs(drif)}>
+                                                {t(displayName)}
+                                            </span>
                                             {drif.level ? <small>{t(drif.level)}</small> : null}
                                         </span>
                                     );

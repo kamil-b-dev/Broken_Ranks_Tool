@@ -10,10 +10,9 @@ ostatnio zapisane konfiguracje. Biblioteka pozwala wykonać zbiorczą
 [Ścieżka rozwoju](docs/sciezka-rozwoju.md) zapamiętuje lokalnie poziom i wykonane
 etapy; odtwarza je po wygenerowaniu zgodnego planu z aktualnego API.
 
-[Planowanie i zapis buildów](docs/planowanie-i-zapis-buildow.md) obejmuje podgląd
-zamienników, wymagania noszenia, synergetyki, braki zasobów, trwałe wersje i opisy,
+[Planowanie i zapis buildów](docs/planowanie-i-zapis-buildow.md) obejmuje wymagania noszenia, synergetyki, braki zasobów, trwałe wersje i opisy,
 przeliczanie porównań, linki i PNG, początek ścieżki z posiadanego ekwipunku,
-obowiązkowe etapy, wykluczenia Doradcy oraz lokalne archiwum pełnych analiz.
+obowiązkowe etapy, wykluczenia Doradcy oraz lokalne archiwum pełnych wyników.
 
 ## Struktura
 
@@ -75,7 +74,7 @@ cd Broken_Ranks_Tool_Backend
 ./mvnw.cmd --batch-mode -DskipTests package
 if ($LASTEXITCODE -ne 0) { throw "Budowanie backendu nie powiodło się." }
 $catalogPath = (Resolve-Path database/catalog/broken_ranks.db).Path.Replace('\', '/')
-java -Xmx2g -jar target/Broken_Ranks_Tool_Backend-0.0.1-SNAPSHOT.jar `
+java -Xmx2g -jar target/Broken_Ranks_Tool_Backend-1.1.0.jar `
     --server.address=127.0.0.1 --server.port=8082 --spring.profiles.active=prod `
     "--spring.datasource.url=jdbc:sqlite:file:${catalogPath}?mode=ro" `
     --abuse-protection.optimizer.client-requests-per-minute=300 `

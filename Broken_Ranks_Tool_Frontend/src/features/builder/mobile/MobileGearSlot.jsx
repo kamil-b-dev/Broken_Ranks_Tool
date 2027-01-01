@@ -203,6 +203,7 @@ export default function MobileGearSlot({ slot, items, pickingItem, onPickItem, o
             {pickingItem && (
                 <MobileItemPicker
                     openerRef={pickerOpener}
+                    currentItem={model.fullSelectedItem}
                     backpackContent={
                         <BackpackItemChoices
                             entries={backpack}

@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
 
@@ -109,7 +110,7 @@ for (const layout of ["desktop", "mobile"]) {
             .click();
         await page
             .getByRole("checkbox", {
-                name: "Drif do optymalizacji: Band, SUBDRIF, poziom 3",
+                name: "Drif do optymalizacji: Szansa na krytyk, SUBDRIF, poziom 3",
                 exact: true,
             })
             .first()
@@ -124,10 +125,9 @@ for (const layout of ["desktop", "mobile"]) {
         if (layout === "mobile") await page.setViewportSize({ width: 320, height: 740 });
         await page.goto(`/optimizer?ui=${layout}`);
         if (layout === "mobile") {
-            await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+            await selectOptimizerMode(page, "ADVANCED");
             await page.getByText("Opcje i warianty", { exact: true }).click();
         } else {
-            await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
             const choiceStyle = (element) => {
                 const style = getComputedStyle(element.nextElementSibling);
                 return [
@@ -149,6 +149,12 @@ for (const layout of ["desktop", "mobile"]) {
             );
             await page
                 .locator(".optimizer-settings-strip")
+                .filter({
+                    has: page.getByRole("checkbox", {
+                        name: "Wyłącznie zawartość plecaka",
+                        exact: true,
+                    }),
+                })
                 .screenshot({ path: "../tmp/optimizer-settings.png" });
         }
         await page

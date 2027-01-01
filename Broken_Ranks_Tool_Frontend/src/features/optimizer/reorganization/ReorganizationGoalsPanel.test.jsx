@@ -15,7 +15,11 @@ vi.mock("../../../shared/state/EquipmentContext", () => ({
         data: builderCatalog,
         gameRules: builderCatalog.gameRules,
         stats: { CRITICAL_CHANCE: "62%" },
-        backpack: [{ id: "chosen", kind: "DRIF", templateId: 60, level: 6 }],
+        backpack: [
+            { id: "chosen", kind: "DRIF", templateId: 60, level: 6 },
+            { id: "second", kind: "DRIF", templateId: 60, level: 4 },
+            { id: "third", kind: "DRIF", templateId: 60, level: 3 },
+        ],
         lockedSlots: [],
         lockedDrifs: {},
     }),
@@ -75,9 +79,9 @@ describe("operational reorganization goals", () => {
         fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
         expect(screen.getByLabelText("Wymagane wolne gniazda")).toHaveValue(1);
         expect(screen.getByLabelText("Wymagana wolna pojemność")).toHaveValue(0);
-        expect(
-            screen.getByText("Obecnie wolne: 2 z 3 gniazd, 8 z 12 pojemności.")
-        ).toBeInTheDocument();
+        expect(screen.getByLabelText("Obecne miejsce w przedmiocie")).toHaveTextContent(
+            /Wolne gniazda2\/3.*Wolna pojemność8\/12/
+        );
     });
     it("keeps targeted insertion separate from saved upgrades and retains capped protections", () => {
         render(<View initialReorganization={{ includeUpgrades: true, targetLevel: 5 }} />);
@@ -96,6 +100,35 @@ describe("operational reorganization goals", () => {
         expect(screen.getByLabelText("Kamień do ulepszenia")).toBeInTheDocument();
         expect(screen.getByLabelText("Docelowy poziom")).toHaveValue(5);
     });
+    it("shares the settings across separate desktop operation and constraints surfaces", () => {
+        const SplitView = () => {
+            const [settings, onChange] = useState({ reorganization: {} });
+            return (
+                <>
+                    <ReorganizationGoalsPanel
+                        section="operations"
+                        settings={settings}
+                        onChange={onChange}
+                    />
+                    <ReorganizationGoalsPanel
+                        section="constraints"
+                        settings={settings}
+                        onChange={onChange}
+                    />
+                </>
+            );
+        };
+        render(<SplitView />);
+        const limit = screen.getByLabelText("Maksymalna liczba przełożeń");
+        expect(limit).toBeVisible();
+        expect(screen.getAllByLabelText("Maksymalna liczba przełożeń")).toHaveLength(1);
+        expect(screen.queryByText("Ustawienia zaawansowane")).not.toBeInTheDocument();
+        fireEvent.change(limit, { target: { value: "7" } });
+        fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
+        expect(limit).toHaveValue(7);
+        expect(screen.getByLabelText("Wymagane wolne gniazda")).toBeVisible();
+    });
+
     it("lets the player edit a move limit from 1 to 50 without resetting an incomplete value", () => {
         render(<View />);
         const limit = screen.getByLabelText("Maksymalna liczba przełożeń");
@@ -107,5 +140,39 @@ describe("operational reorganization goals", () => {
         expect(limit).toHaveValue(null);
         fireEvent.change(limit, { target: { value: "50" } });
         expect(limit).toHaveValue(50);
+    });
+    it("edits multiple distinct backpack occurrences and removes only the chosen insertion", () => {
+        render(<View />);
+        fireEvent.click(screen.getByRole("button", { name: "Wstaw drif" }));
+        fireEvent.change(screen.getByLabelText("Drif z plecaka"), { target: { value: "chosen" } });
+        fireEvent.click(screen.getByRole("button", { name: "+ Dodaj wstawienie" }));
+        expect(screen.getAllByLabelText("Drif z plecaka").map((select) => select.value)).toEqual([
+            "chosen",
+            "second",
+        ]);
+        fireEvent.change(screen.getAllByLabelText("Drif z plecaka")[1], {
+            target: { value: "third" },
+        });
+        fireEvent.change(screen.getAllByLabelText("Przedmiot docelowy")[1], {
+            target: { value: "armor" },
+        });
+        expect(screen.getAllByLabelText("Drif z plecaka")[1]).toHaveValue("third");
+        expect(screen.getAllByLabelText("Przedmiot docelowy")[1]).toHaveValue("armor");
+        fireEvent.click(screen.getByLabelText("Usuń wstawienie 2"));
+        expect(screen.getByLabelText("Drif z plecaka")).toHaveValue("chosen");
+    });
+    it("edits reserved item, capacity and sockets independently", () => {
+        render(<View />);
+        fireEvent.click(screen.getByRole("button", { name: "Zwolnij miejsce" }));
+        fireEvent.change(screen.getByLabelText("Przedmiot"), { target: { value: "armor" } });
+        fireEvent.change(screen.getByLabelText("Wymagane wolne gniazda"), {
+            target: { value: "2" },
+        });
+        fireEvent.change(screen.getByLabelText("Wymagana wolna pojemność"), {
+            target: { value: "6" },
+        });
+        expect(screen.getByLabelText("Przedmiot")).toHaveValue("armor");
+        expect(screen.getByLabelText("Wymagane wolne gniazda")).toHaveValue(2);
+        expect(screen.getByLabelText("Wymagana wolna pojemność")).toHaveValue(6);
     });
 });

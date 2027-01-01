@@ -1,3 +1,5 @@
+import { stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
+import { findTemplate } from "./progressionReport";
 import { useMemo, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { downloadBuildText } from "../builds/buildDownloads";
@@ -17,9 +19,10 @@ export default function ProgressionShoppingList({
     playerLevel,
     prepared,
     onPreparedChange,
+    initialScope = "all",
 }) {
     const { t } = useTranslation();
-    const [scope, setScope] = useState("all");
+    const [scope, setScope] = useState(initialScope);
     const tasks = useMemo(() => progressionShoppingTasks(groups), [groups]);
     const pending = groups.filter(
         (group) => group.level >= playerLevel && !completed.has(group.level)
@@ -38,7 +41,12 @@ export default function ProgressionShoppingList({
     ];
     return (
         <details className="progression-shopping">
-            <summary>{t("Zakupy i ulepszenia ścieżki")}</summary>
+            <summary>
+                <span>{t("Zakupy i ulepszenia ścieżki")}</span>
+                <span className="progression-option-status">
+                    {t(scope === "next" ? "Najbliższe 3 etapy" : "Wszystkie niewykonane etapy")}
+                </span>
+            </summary>
             <div className="progression-shopping-controls">
                 <label>
                     {t("Zakres listy")}
@@ -86,7 +94,22 @@ export default function ProgressionShoppingList({
                                         />
                                         <span>
                                             {entry.ids.length > 1 && <b>{entry.ids.length} × </b>}
-                                            {shoppingTaskLabel(entry, data, t)}
+                                            <span
+                                                {...(entry.kind
+                                                    ? stoneModifierAttrs(
+                                                          findTemplate(
+                                                              entry.templateId,
+                                                              entry.kind === "drif"
+                                                                  ? data.drifs
+                                                                  : data.orbs
+                                                          ),
+                                                          entry.kind,
+                                                          data.gameRules?.drifBonusCategories
+                                                      )
+                                                    : {})}
+                                            >
+                                                {shoppingTaskLabel(entry, data, t)}
+                                            </span>
                                             <small>
                                                 {t("Poziom")}{" "}
                                                 {[...new Set(entry.levels)].join(", ")}

@@ -67,11 +67,11 @@ for (const mobile of [false, true]) {
             );
             await page.goto("/builds");
             await expect(
-                page.getByText(
-                    "Kopia obejmuje zapisane buildy i ich plecaki. Nie obejmuje roboczego szkicu ani lokalnego postępu planera.",
-                    { exact: true }
-                )
-            ).toBeVisible();
+                page.getByRole("button", { name: "Pobierz całą bibliotekę" })
+            ).toHaveAttribute(
+                "title",
+                "Kopia obejmuje zapisane buildy i ich plecaki. Nie obejmuje roboczego szkicu ani lokalnego postępu planera."
+            );
             const download = page.waitForEvent("download");
             await page.getByRole("button", { name: "Pobierz całą bibliotekę" }).click();
             const bytes = await readFile(await (await download).path());

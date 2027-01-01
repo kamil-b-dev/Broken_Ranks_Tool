@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { readBuildShareLink } from "./buildShare";
 import { parseBuildPayload } from "../buildFile";
@@ -61,7 +62,7 @@ function SharedBuildContent({ shared, data, library, onOpenBuilder }) {
                                 .join(" · ")}
                         </p>
                     );
-                const item = data.items.find((entry) => String(entry.id) === String(slot?.itemId));
+                const item = findCatalogTemplate(data.items, slot?.itemId);
                 return item ? (
                     <p key={key}>
                         {t(label)}: {item.name} · {slot.itemStars ?? 1}★

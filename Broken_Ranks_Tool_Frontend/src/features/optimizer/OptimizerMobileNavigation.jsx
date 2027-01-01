@@ -9,8 +9,7 @@ const COLUMN_LABELS = {
 const OptimizerMobileNavigation = (props) => {
     const { t } = useTranslation();
 
-    const { activeColumn, priorityCount, onChange, mode, configurationMode } = props;
-    const simple = mode === "BUILD_FROM_SCRATCH" && configurationMode === "SIMPLE";
+    const { activeColumn, priorityCount, onChange, mode } = props;
     return (
         <nav
             className="lg:hidden grid grid-cols-4 gap-1 mb-3 shrink-0"
@@ -18,8 +17,8 @@ const OptimizerMobileNavigation = (props) => {
         >
             {[
                 ["slots", COLUMN_LABELS[mode] || "Build"],
-                ["bonuses", simple ? "Profil" : "Bonusy"],
-                ["priorities", simple ? "Obszary" : "Priorytety"],
+                ["bonuses", "Bonusy"],
+                ["priorities", "Priorytety"],
                 ["result", mode === "ADVISOR" ? "Porady" : "Raport"],
             ].map(([key, label]) => (
                 <button

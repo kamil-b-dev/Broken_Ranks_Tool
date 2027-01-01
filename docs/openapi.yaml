@@ -860,9 +860,9 @@ components:
         timeBudgetMs:
           type: integer
           enum:
-            - 3000
-            - 6000
-          default: 3000
+            - 4000
+          default: 4000
+          description: Fixed advisor budget. Legacy values 3000 and 6000 are normalized to 4000.
         maxActions:
           type: integer
           minimum: 1

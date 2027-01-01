@@ -20,11 +20,11 @@ opisuje [planowanie i zapis buildów](planowanie-i-zapis-buildow.md).
 6. Uruchom planowanie. Nie trzeba wskazywać buildu początkowego ani etapów pośrednich.
 
 Rezerwacja „res” zastępuje przedmiot katalogowy w odłączonym celu planera;
-nie zmienia oryginalnego buildu. Na całej ścieżce blokuje przedmiot, orby i drify
-w tym slocie. Synergetyk nie jest dodawany do bazy ani wyceniany, a jego nieznane
+nie zmienia oryginalnego buildu. Blokuje przedmiot, orby i drify w tym slocie we wszystkich
+wygenerowanych etapach po ewentualnym dokładnym punkcie początkowym. Synergetyk nie jest dodawany do bazy ani wyceniany, a jego nieznane
 statystyki nie trafiają do kalkulatora. Projekt i raport zachowują oznaczenie.
 
-Zwykłe przedmioty są celowo pominięte. Plan zaczyna się od poziomu 1, ale zakupy
+Zwykłe przedmioty są celowo pominięte. Domyślnie plan zaczyna się od poziomu 1, ale zakupy
 pojawiają się dopiero przy pierwszym uwzględnianym przedmiocie. Puste sloty
 wcześniejszych etapów nie są zaleceniem gry bez zwykłego wyposażenia.
 
@@ -138,8 +138,8 @@ przydziału, nie optymalizacja rozwoju postaci. Końcowy etap zachowuje dokładn
 statystyki docelowe, gwiazdki, przedmioty i konfiguracje kamieni (po nałożeniu res).
 Wszystkie etapy przechodzą wspólną walidację i kalkulator statystyk.
 
-Plan nie korzysta z plecaka jako posiadanych zasobów: opisuje drogę od początku
-gry. Nie wycenia rynku, materiałów ani działań i nie deklaruje najtańszej lub
+Plan od poziomu 1 nie korzysta z plecaka jako posiadanych zasobów.
+Przy jawnym punkcie początkowym uwzględnia posiadane rzeczy. Nie wycenia rynku, materiałów ani działań i nie deklaruje najtańszej lub
 globalnie najlepszej drogi. Nie ma osobnego wyszukiwania każdego etapu przez
 optymalizator. Liczba etapów jest ograniczona do 160, prób projekcji do 100 000;
 przekroczenie limitu nie zwraca fragmentu jako pełnej ścieżki.
@@ -154,7 +154,7 @@ ulepszenie tej samej sztuki nie zwiększa liczby kupowanych kamieni. Odhaczenia
 oznaczają przygotowanie, a nie wykonanie etapu. Są zapisywane w istniejącym
 checkpoincie jako opcjonalna lista `prepared` i wracają wyłącznie dla zgodnego
 planu. Eksport TXT obejmuje aktualny zakres z oznaczeniami i poziomami etapów.
-Lista nie odejmuje rzeczy z plecaka i nie wycenia kosztów.
+Lista uwzględnia posiadane rzeczy przy jawnym punkcie początkowym i nie wycenia kosztów.
 
 Raport grupuje kolejne konfiguracje na tym samym poziomie w jedną kartę.
 Domyślnie rozwinięty jest najbliższy etap z działaniami, pozostałe są zwinięte.
@@ -204,15 +204,16 @@ konfigurację danego poziomu, po wszystkich jego działaniach.
 
 `POST /api/progression-path/plan` przyjmuje `characterClass`, `targetLevel`,
 `targetEquipment` oraz opcjonalne `resSlots`, `balanceStats` (domyślnie `false`)
-i `minItemLevelGap` (domyślnie 0). Zajęty zarezerwowany slot jest
+i `minItemLevelGap` (domyślnie 0). Zajęty zarezerwowany slot w celu jest
 odrzucany przez API; frontend nakłada rezerwację na kopię celu przed wysłaniem.
 Kontrakt znajduje się w [OpenAPI](openapi.yaml). Raport zawiera etapy, operacje
 kamieni, zmiany przedmiotów, pozostałe wolne drify, rezerwacje oraz metadane
 `BACKWARD_PROJECTION` albo `BALANCED_BACKWARD_PROJECTION`, z `proofComplete: false`. Endpoint współdzieli limit
 kosztownych obliczeń i pamięci z optymalizatorem.
 
-Projekt `broken-ranks-tool-progression-path` v2 zapisuje tylko cel, profesję,
-rezerwacje, `balanceStats` i `minItemLevelGap`, bez historycznego raportu. Starszy
+Projekt `broken-ranks-tool-progression-path` v3 zapisuje cel, profesję,
+rezerwacje, `balanceStats`, `minItemLevelGap`, punkt początkowy i obowiązkowe
+przedmioty pośrednie, bez historycznego raportu. Starszy
 v2 bez tych opcji zachowuje odpowiednio `false` i 0. Import starszego projektu v1 jawnie
 przyjmuje ostatni ręczny etap jako cel; wcześniejsze etapy są generowane ponownie.
 Starszy lokalny zapis v1 pozostaje dostępny. Błędny zapis nie jest nadpisywany
@@ -223,3 +224,7 @@ pustym plecakiem i bez blokad. Nie przenosi pełnych punktów celu na wczesny et
 Rezerwacje res zachowuje projekt ścieżki; zwykły format buildu nie zawiera ich
 oznaczeń. Planowanie i eksport nie zmieniają aktywnego kreatora ani plecaka.
 Zmiana wejścia unieważnia wynik i oczekujące odpowiedzi.
+
+### Punkt początkowy i zgodność postępu
+
+Projekt v3 zapisuje punkt początkowy z ekwipunkiem i plecakiem oraz obowiązkowe przedmioty pośrednie. Jeśli importowany build nie zawiera konfiguracji postaci, poziom początkowy trzeba wpisać jawnie; statystyki snapshotu pozostają niezmienione. Zarezerwowany slot res może być zajęty tylko w dokładnym snapshocie początkowym: plan zdejmuje przedmiot w pierwszej zmianie, zachowując posiadany sprzęt i kamienie. Zmiana własności przedmiotów wpływająca na zakupy unieważnia niezgodne zaznaczenia postępu.

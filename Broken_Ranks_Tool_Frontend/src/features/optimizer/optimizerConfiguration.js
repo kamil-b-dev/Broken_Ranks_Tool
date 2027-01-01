@@ -1,3 +1,9 @@
+import {
+    migrateLegacySimple,
+    normalizeLegacySimple,
+    SIMPLE_MIGRATION_NOTICE,
+    SIMPLE_MIGRATION_RETAINED_NOTICE,
+} from "./simple-profile/migrateSimpleConfiguration";
 import { normalizeReorganization } from "./reorganization/reorganizationConfiguration";
 import {
     createBonusOption,
@@ -8,48 +14,22 @@ import {
 import {
     DEFAULT_ADVISOR_CHANGES,
     DEFAULT_ADVISOR_SEARCH,
-    normalizeAdvisorTimeBudget,
+    ADVISOR_TIME_BUDGET_MS,
     normalizeAdvisorPurchaseScope,
     normalizeAdvisorExclusions,
 } from "./advisor/advisorConfiguration";
 import {
-    DEFAULT_SIMPLE_ASPECTS,
     normalizeSimpleOptions,
     normalizeSimpleProfile,
-    SIMPLE_ASPECTS,
-    SIMPLE_IMPORTANCE,
 } from "./simple-profile/simpleProfileDefinitions";
+import { clamp, normalizeSimpleAspects, normalizeSizeRanges } from "./optimizerConfigurationValues";
 
-const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
-const DRIF_SIZES = ["SUBDRIF", "BIDRIF", "MAGNIDRIF", "ARCYDRIF"];
-const SIMPLE_ASPECT_VALUES = new Set(SIMPLE_ASPECTS.map(({ key }) => key));
-const SIMPLE_IMPORTANCE_VALUES = new Set(SIMPLE_IMPORTANCE.map(({ value }) => value));
-
-const normalizeSimpleAspects = (value) => {
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-        return { ...DEFAULT_SIMPLE_ASPECTS };
-    }
-    const normalized = Object.fromEntries(
-        Object.entries(value).filter(
-            ([aspect, importance]) =>
-                SIMPLE_ASPECT_VALUES.has(aspect) && SIMPLE_IMPORTANCE_VALUES.has(importance)
-        )
-    );
-    return Object.keys(normalized).length > 0 ? normalized : { ...DEFAULT_SIMPLE_ASPECTS };
-};
-
-const normalizeSizeRanges = (value) => {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-    return Object.fromEntries(
-        DRIF_SIZES.flatMap((size) => {
-            const range = value[size];
-            if (!range || typeof range !== "object") return [];
-            const min = clamp(Math.trunc(Number(range.min)) || 0, 0, 12);
-            const max = clamp(Math.trunc(Number(range.max)) || 0, min, 12);
-            return [[size, { min, max }]];
-        })
-    );
-};
+// Keep the existing module API for consumers of the established configuration contract.
+export {
+    buildOptimizationConfig,
+    findInvalidPercentageTarget,
+    findInvalidSizeConstraint,
+} from "./optimizerRequest";
 
 const normalizeProtectedModifiers = (value, knownBonuses) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -77,7 +57,10 @@ export const createOptimizerConfigPayload = (priorities, settings, exportedAt = 
     exportedAt: exportedAt.toISOString(),
     settings: {
         mode: settings?.mode || "BUILD_FROM_SCRATCH",
-        configurationMode: settings?.configurationMode || "SIMPLE",
+        configurationMode: "ADVANCED",
+        ...(settings?.legacySimple
+            ? { legacySimple: normalizeLegacySimple(settings.legacySimple) }
+            : {}),
         backpackOnly: Boolean(settings?.backpackOnly),
         reorganization: normalizeReorganization(settings?.reorganization),
         simpleProfile: normalizeSimpleProfile(settings?.simpleProfile),
@@ -144,8 +127,19 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
                 return [bonus.key, bonus];
             })
     );
+    const isLegacy = payload.settings?.configurationMode === "SIMPLE";
+    const legacySimple = normalizeLegacySimple(
+        isLegacy ? payload.settings : payload.settings?.legacySimple
+    );
+    const convert =
+        isLegacy && ["BUILD_FROM_SCRATCH", undefined, null].includes(payload.settings?.mode);
+    // Previous SIMPLE selections and editable advanced priorities were stored side by side.
+    // Never discard those authored priorities to substitute generated ones.
+    const retainOwnGoals = payload.priorities.length > 0;
+    const sourcePriorities =
+        convert && !retainOwnGoals ? migrateLegacySimple(legacySimple) : payload.priorities;
     const usedKeys = new Set();
-    const priorities = payload.priorities.flatMap((entry) => {
+    const priorities = sourcePriorities.flatMap((entry) => {
         if (!entry || typeof entry.key !== "string" || usedKeys.has(entry.key)) return [];
         const bonus = knownBonuses.get(entry.key);
         if (!bonus) return [];
@@ -199,11 +193,15 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
             ? clamp(Math.trunc(importedMaxLoss), 0, 100)
             : null,
         mode: knownModes.has(payload.settings?.mode) ? payload.settings.mode : null,
-        configurationMode: ["SIMPLE", "ADVANCED"].includes(payload.settings?.configurationMode)
-            ? payload.settings.configurationMode
-            : "ADVANCED",
+        configurationMode: "ADVANCED",
+        legacySimple,
+        migrationNotice: convert
+            ? retainOwnGoals
+                ? SIMPLE_MIGRATION_RETAINED_NOTICE
+                : SIMPLE_MIGRATION_NOTICE
+            : null,
         simpleProfile: normalizeSimpleProfile(payload.settings?.simpleProfile),
-        backpackOnly: payload.settings?.backpackOnly === true,
+        backpackOnly: !convert && payload.settings?.backpackOnly === true,
         reorganization:
             payload.settings?.reorganization || payload.settings?.mode === "REORGANIZE"
                 ? {
@@ -229,14 +227,16 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
             : "AUTO",
         advisorGoal:
             typeof payload.settings?.advisorGoal === "string" ? payload.settings.advisorGoal : null,
-        forceMaximizationByDrifBonus:
-            typeof payload.settings?.forceMaximizationByDrifBonus === "boolean"
-                ? payload.settings.forceMaximizationByDrifBonus
-                : null,
-        generateVariants:
-            typeof payload.settings?.generateVariants === "boolean"
-                ? payload.settings.generateVariants
-                : null,
+        forceMaximizationByDrifBonus: convert
+            ? false
+            : typeof payload.settings?.forceMaximizationByDrifBonus === "boolean"
+              ? payload.settings.forceMaximizationByDrifBonus
+              : null,
+        generateVariants: convert
+            ? false
+            : typeof payload.settings?.generateVariants === "boolean"
+              ? payload.settings.generateVariants
+              : null,
         advisorSearch: payload.settings?.advisorSearch
             ? {
                   targetMode: ["MAXIMIZE", "VALUE", "GAIN"].includes(
@@ -259,9 +259,7 @@ export const parseOptimizerConfigPayload = (payload, gameRules = {}) => {
                       1,
                       10
                   ),
-                  timeBudgetMs: normalizeAdvisorTimeBudget(
-                      payload.settings.advisorSearch.timeBudgetMs
-                  ),
+                  timeBudgetMs: ADVISOR_TIME_BUDGET_MS,
                   limitBenefitToTarget:
                       payload.settings.advisorSearch.limitBenefitToTarget === true,
               }
@@ -307,108 +305,9 @@ export const mergeOptimizerSettings = (previous, imported) => ({
         : {}),
     ...(imported.generateVariants !== null ? { generateVariants: imported.generateVariants } : {}),
     ...(imported.mode !== null ? { mode: imported.mode } : {}),
-    ...(imported.configurationMode ? { configurationMode: imported.configurationMode } : {}),
+    configurationMode: "ADVANCED",
+    legacySimple: imported.legacySimple || null,
     ...(imported.simpleProfile ? { simpleProfile: imported.simpleProfile } : {}),
     ...(imported.simpleOptions ? { simpleOptions: imported.simpleOptions } : {}),
     ...(imported.simpleAspects ? { simpleAspects: imported.simpleAspects } : {}),
 });
-
-export const findInvalidPercentageTarget = (priorities) =>
-    priorities.find(
-        (bonus) =>
-            bonus.forcePercentage &&
-            (bonus.forcedPercentage === "" ||
-                !Number.isFinite(Number(bonus.forcedPercentage)) ||
-                Number(bonus.forcedPercentage) < 0)
-    );
-
-export const findInvalidSizeConstraint = (priorities) =>
-    priorities.find((bonus) => {
-        const configuredRanges = Object.values(bonus.sizeRanges || {});
-        const malformed = configuredRanges.some((range) => {
-            if (!range || typeof range !== "object") return true;
-            const min = Number(range.min);
-            const max = Number(range.max);
-            return (
-                range.min === "" ||
-                range.max === "" ||
-                !Number.isFinite(min) ||
-                !Number.isFinite(max) ||
-                min < 0 ||
-                max > 12 ||
-                min > max
-            );
-        });
-        if (malformed) return true;
-        const ranges = Object.values(normalizeSizeRanges(bonus.sizeRanges));
-        if (ranges.length === 0) return false;
-        const totalMax = Number(bonus.max);
-        const sizeMin = ranges.reduce((sum, range) => sum + range.min, 0);
-        // The backend checks maximum sums against catalog data, including preserved built-ins.
-        return sizeMin > totalMax;
-    });
-
-/** Converts editable priority values into the backend optimization contract. */
-export const buildOptimizationConfig = (priorities, settings = {}) => {
-    const reorganize = settings.mode === "REORGANIZE";
-    const simple = !reorganize && (settings.configurationMode || "SIMPLE") === "SIMPLE";
-    const config = {
-        mode: settings.mode || "BUILD_FROM_SCRATCH",
-        configurationMode: simple ? "SIMPLE" : "ADVANCED",
-        ...(!simple && !reorganize && settings.backpackOnly ? { backpackOnly: true } : {}),
-        priorities: {},
-        targetQuantities: {},
-        forceCapBonuses: [],
-        forcedPercentageTargets: {},
-        maximizeBonuses: [],
-        drifSizeQuantities: {},
-        forceMaximizationByDrifBonus:
-            !simple &&
-            !reorganize &&
-            !settings.backpackOnly &&
-            Boolean(settings.forceMaximizationByDrifBonus),
-        generateVariants:
-            !simple && !reorganize && !settings.backpackOnly && Boolean(settings.generateVariants),
-        maxVariantLossPercent: clamp(Number(settings.maxVariantLossPercent) || 0, 0, 100),
-        ...(simple
-            ? {
-                  simpleProfile: normalizeSimpleProfile(settings.simpleProfile),
-                  simpleOptions: normalizeSimpleOptions(
-                      settings.simpleOptions,
-                      normalizeSimpleProfile(settings.simpleProfile)
-                  ),
-                  simpleAspects: normalizeSimpleAspects(settings.simpleAspects),
-              }
-            : {}),
-    };
-
-    if (simple) return config;
-
-    priorities.forEach((bonus) => {
-        config.priorities[bonus.key] = Number.parseInt(bonus.weight, 10);
-        const parsedMin = Number.parseInt(bonus.min, 10);
-        const parsedMax = Number.parseInt(bonus.max, 10);
-        const min = clamp(Number.isNaN(parsedMin) ? 0 : parsedMin, 0, 12);
-        const max = clamp(Number.isNaN(parsedMax) ? 12 : parsedMax, min, 12);
-        config.targetQuantities[bonus.key] = { min, max };
-
-        if (bonus.forceCap) config.forceCapBonuses.push(bonus.key);
-        const forcedPercentage = Number(bonus.forcedPercentage);
-        if (
-            !simple &&
-            !bonus.forceCap &&
-            bonus.forcePercentage &&
-            Number.isFinite(forcedPercentage) &&
-            forcedPercentage >= 0
-        ) {
-            config.forcedPercentageTargets[bonus.key] = forcedPercentage;
-        }
-        if (!simple && bonus.maximize && !bonus.forcePercentage && !bonus.forceCap)
-            config.maximizeBonuses.push(bonus.key);
-        if (!simple && Object.keys(bonus.sizeRanges || {}).length > 0) {
-            config.drifSizeQuantities[bonus.key] = normalizeSizeRanges(bonus.sizeRanges);
-        }
-    });
-
-    return config;
-};

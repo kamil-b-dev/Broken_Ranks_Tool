@@ -62,15 +62,6 @@ describe("OptimizerPriorityForm", () => {
         expect(screen.getByText("Brak limitu")).toBeInTheDocument();
     });
 
-    it("shows only the cap control in simple mode", () => {
-        render(<OptimizerPriorityForm bonus={bonus} maxCap={42} onChange={vi.fn()} simple />);
-
-        expect(screen.getByLabelText("Dąż do capa dla Szansa na krytyk")).toBeInTheDocument();
-        expect(screen.queryByRole("slider")).not.toBeInTheDocument();
-        expect(screen.queryByText("Limit Ilości:")).not.toBeInTheDocument();
-        expect(screen.queryByText("Maksymalizuj mod:")).not.toBeInTheDocument();
-    });
-
     it("edits optional per-size ranges in advanced mode", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

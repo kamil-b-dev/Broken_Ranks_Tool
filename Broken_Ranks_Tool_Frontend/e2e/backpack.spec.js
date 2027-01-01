@@ -3,6 +3,13 @@ import { readFile } from "node:fs/promises";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
 import { mobileDevice } from "./mobile-device";
 
+// These scenarios identify concrete stones by their names.
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() =>
+        localStorage.setItem("broken-ranks-tool.optimizer-labels.v1", "DRIFS")
+    );
+});
+
 const catalog = {
     ...builderCatalog,
     drifs: [...builderCatalog.drifs, { ...builderCatalog.drifs[0], id: 61, size: "ARCYDRIF" }],

@@ -48,7 +48,7 @@ export const restoreBuildVersion = (record, index) => {
     return archiveBuildVersion(record, { ...clone(revision), updatedAt: new Date().toISOString() });
 };
 
-export const updateBuildMetadata = (record, { notes = "", tags = [] }) => {
+export const updateBuildMetadata = (record, { notes = "", tags = record.tags ?? [] }) => {
     if (
         typeof notes !== "string" ||
         notes.length > 2000 ||

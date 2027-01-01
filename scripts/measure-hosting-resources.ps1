@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 . "$PSScriptRoot/smoke-assertions.ps1"
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $backend = Join-Path $repoRoot "Broken_Ranks_Tool_Backend"
-$jar = Join-Path $backend "target/Broken_Ranks_Tool_Backend-0.0.1-SNAPSHOT.jar"
+$jar = Join-Path $backend "target/Broken_Ranks_Tool_Backend-1.1.0.jar"
 $database = (Join-Path $backend "database/catalog/broken_ranks.db").Replace('\', '/')
 $java = if ($JavaHome) { Join-Path $JavaHome "bin/java.exe" } else { (Get-Command java).Source }
 if (-not (Test-Path $jar)) { throw "Package the backend before measuring: ./mvnw.cmd -DskipTests package" }

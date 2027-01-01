@@ -1,10 +1,10 @@
 /* Materials and colours shared with the equipment builder and optimizer. */
 .build-library-theme {
-    --library-gold: #e4ba70;
+    --library-gold: var(--ui-gold-bright);
     --library-line: rgba(166, 116, 55, 0.78);
     --library-line-soft: rgba(126, 90, 47, 0.38);
-    --library-text: #e8e0d4;
-    --library-muted: #b6aa99;
+    --library-text: var(--ui-text);
+    --library-muted: var(--ui-text-muted);
     --library-panel:
         linear-gradient(155deg, rgba(24, 23, 21, 0.93), rgba(5, 6, 7, 0.97) 68%),
         url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
@@ -65,7 +65,7 @@
         .build-drif-analysis-heading strong,
         .build-drif-result-heading strong,
         .build-drif-profile-label strong,
-        .build-drif-unique-grid article > strong
+        .build-drif-profile-title
     ) {
     color: var(--library-gold);
 }
@@ -75,9 +75,8 @@
         .saved-build-copy strong,
         .build-comparison-hero strong,
         .build-comparison-row strong,
-        .build-drif-profile-grid > strong,
-        .build-drif-profile-row > div > strong,
-        .build-drif-token > span strong
+        .build-drif-profile-build-title strong,
+        .build-drif-profile-metrics > strong
     ) {
     color: var(--library-text);
 }
@@ -90,21 +89,16 @@
         .saved-build-card time,
         .build-comparison-hero small,
         .build-comparison-difference-strip > span,
-        .build-comparison-toolbar > label,
         .build-comparison-row small,
-        .build-comparison-no-differences,
+        .build-comparison-no-data,
         .build-comparison-hint,
         .build-comparison-stat-section > header small,
         .build-drif-analysis-heading small,
         .build-drif-result-heading small,
-        .build-drif-profile-grid > strong small,
-        .build-drif-profile-label small,
-        .build-drif-profile-row > div > span,
-        .build-drif-category-groups > div > span,
-        .build-drif-token > span small,
-        .build-drif-token > em,
-        .build-drif-empty,
-        .build-drif-unique-grid article > small
+        .build-drif-profile-build-title small,
+        .build-drif-profile-average,
+        .build-drif-profile-metric-labels,
+        .build-drif-empty
     ) {
     color: var(--library-muted);
 }
@@ -131,7 +125,7 @@
     ) {
     border: 1px solid #916934;
     border-radius: 0;
-    color: #e1c18f;
+    color: var(--ui-text);
     background: var(--library-control);
     box-shadow:
         inset 0 1px rgba(255, 224, 169, 0.05),
@@ -142,10 +136,7 @@
 .build-library-theme :is(.library-backup button, .build-library-panel-heading > button) {
     min-height: 44px;
     padding: 8px 12px;
-    font:
-        600 12px/1.4 Inter,
-        system-ui,
-        sans-serif;
+    font: 600 12px/1.4 var(--ui-font);
 }
 
 .build-library-theme
@@ -216,7 +207,7 @@
 }
 
 .build-library-theme :is(.build-library-empty, .build-comparison-empty) strong {
-    color: #cbb695;
+    color: var(--ui-text-muted);
 }
 
 .build-library-theme :is(.build-comparison-hero, .build-comparison-difference-strip) {
@@ -242,10 +233,6 @@
 
 .build-library-theme .build-comparison-toolbar button {
     color: var(--library-muted);
-}
-
-.build-library-theme .build-comparison-toolbar input {
-    accent-color: #c3924b;
 }
 
 .build-library-theme .build-comparison-header,
@@ -281,12 +268,7 @@
     background: rgba(3, 4, 5, 0.62);
 }
 
-.build-library-theme .build-drif-token {
-    background-color: rgba(6, 5, 7, 0.72);
-}
-
-.build-library-theme .build-drif-profile-row > div i.has-value,
-.build-library-theme .build-drif-token > i {
+.build-library-theme .build-drif-profile-sizes > span.has-value {
     color: var(--library-gold);
     border-color: var(--library-line);
     background: var(--library-inset);

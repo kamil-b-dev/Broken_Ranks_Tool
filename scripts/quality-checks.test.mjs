@@ -418,13 +418,14 @@ test("PRs, master, merge queue, manual and scheduled runs never check for duplic
 
 // Conditions here use the JS-compatible subset of GitHub expressions: booleans,
 // comparisons, needs.* and cancelled(). Exercise the job graph as well as the selector.
-function condition(expression, needs, cancelled = false) {
+function condition(expression, needs, cancelled = false, github = {}) {
   return Boolean(
     new Function(
       "needs",
       "cancelled",
+      "github",
       `return (${expression.replace(/^\$\{\{\s*|\s*\}\}$/g, "")});`,
-    )(needs, () => cancelled),
+    )(needs, () => cancelled, github),
   );
 }
 
@@ -537,4 +538,34 @@ test("all workflows cancel only outdated PR runs and keep other events independe
       "${{ github.event_name == 'pull_request' }}",
     );
   }
+});
+
+test("production image smoke is independent and runs for master PRs, merge groups and pushes", () => {
+  const smoke = workflow.jobs["container-smoke"];
+  assert.equal(smoke.needs, undefined);
+  for (const [event, ref, expected] of [
+    ["pull_request", "master", true],
+    ["pull_request", "dev", false],
+    ["push", "master", true],
+    ["push", "dev", false],
+    ["merge_group", "master", true],
+    ["merge_group", "dev", false],
+    ["schedule", "master", false],
+    ["workflow_dispatch", "master", false],
+  ]) {
+    const github = {
+      event_name: event,
+      ref: `refs/heads/${ref}`,
+      event: {
+        pull_request: { base: { ref } },
+        merge_group: { base_ref: `refs/heads/${ref}` },
+      },
+    };
+    assert.equal(condition(smoke.if, {}, false, github), expected, event);
+    assert.equal(condition(smoke.if, {}, true, github), false, event);
+  }
+  assert.equal(
+    smoke.steps.find((step) => step.name === "Build and verify the production image").run,
+    "./scripts/smoke-test.ps1",
+  );
 });

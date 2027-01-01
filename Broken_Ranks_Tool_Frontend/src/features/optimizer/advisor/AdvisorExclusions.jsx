@@ -1,6 +1,9 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useOptimizerLabelContext } from "../optimizerLabelContext";
 export default function AdvisorExclusions({ settings, onChange, data, gameRules }) {
     const { t } = useTranslation();
+    const { getName } = useOptimizerLabelContext();
     const value = settings.advisorExclusions || { itemIds: [], purchaseBonusTypes: [] };
     const update = (field, values) =>
         onChange((previous) => ({ ...previous, advisorExclusions: { ...value, [field]: values } }));
@@ -67,8 +70,16 @@ export default function AdvisorExclusions({ settings, onChange, data, gameRules 
                                 !value.purchaseBonusTypes.includes(key)
                         )
                         .map(([key, label]) => (
-                            <option key={key} value={key}>
-                                {t(label)}
+                            <option
+                                key={key}
+                                value={key}
+                                {...modifierCategoryAttrs(
+                                    undefined,
+                                    key,
+                                    gameRules?.drifBonusCategories
+                                )}
+                            >
+                                {t(getName(key, label))}
                             </option>
                         ))}
                 </select>
@@ -76,7 +87,15 @@ export default function AdvisorExclusions({ settings, onChange, data, gameRules 
             <ul>
                 {value.purchaseBonusTypes.map((key) => (
                     <li key={key}>
-                        {t(gameRules?.bonusTranslations?.[key] || key)}
+                        <span
+                            {...modifierCategoryAttrs(
+                                undefined,
+                                key,
+                                gameRules?.drifBonusCategories
+                            )}
+                        >
+                            {t(getName(key, gameRules?.bonusTranslations?.[key] || key))}
+                        </span>
                         <button
                             type="button"
                             onClick={() =>

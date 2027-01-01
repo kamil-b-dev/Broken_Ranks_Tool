@@ -21,7 +21,7 @@ describe("optimizer report and run invalidation", () => {
     let equipment;
     const settings = {
         mode: "BUILD_FROM_SCRATCH",
-        configurationMode: "SIMPLE",
+        configurationMode: "ADVANCED",
         simpleProfile: "FIRE_MAGE",
     };
     beforeEach(() => {
@@ -54,6 +54,7 @@ describe("optimizer report and run invalidation", () => {
                 onOptimizerSettingsChange: vi.fn(),
             })
         );
+        act(() => result.current.selectBonus(result.current.availableBonuses[0]));
         await act(async () => result.current.handleOptimizeClick());
         expect(result.current.reportModDetails[0].count).toBe(2);
         expect(result.current.reportModDetails[0].penaltyPercent).toBe(0);
@@ -61,16 +62,17 @@ describe("optimizer report and run invalidation", () => {
         expect(result.current.reportModDetails[0].count).toBe(4);
         expect(result.current.reportModDetails[0].penaltyPercent).toBeCloseTo(5);
     });
-    it("invalidates setup application as well as the report when configuration mode changes", async () => {
+    it("invalidates setup application as well as the report when task changes", async () => {
         const { result, rerender } = renderHook(
             ({ optimizerSettings }) =>
                 useOptimizerWorkspace({ optimizerSettings, onOptimizerSettingsChange: vi.fn() }),
             { initialProps: { optimizerSettings: settings } }
         );
+        act(() => result.current.selectBonus(result.current.availableBonuses[0]));
         await act(async () => result.current.handleOptimizeClick());
         expect(result.current.optimizationStatus).not.toBeNull();
         const previous = equipment.invalidateDrifOptimization.mock.calls.length;
-        rerender({ optimizerSettings: { ...settings, configurationMode: "ADVANCED" } });
+        rerender({ optimizerSettings: { ...settings, mode: "REORGANIZE" } });
         expect(equipment.invalidateDrifOptimization).toHaveBeenCalledTimes(previous + 1);
         expect(result.current.optimizationStatus).toBeNull();
     });

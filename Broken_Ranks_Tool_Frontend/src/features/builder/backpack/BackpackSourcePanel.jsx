@@ -1,4 +1,6 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useMemo, useState } from "react";
 import EquipmentSlotOverview from "../equipment/EquipmentSlotOverview";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
@@ -17,20 +19,21 @@ export default function BackpackSourcePanel({
     getWarning,
 }) {
     const { t } = useTranslation();
-
+    const names = useModifierNames();
     const [filter, setFilter] = useState("ALL");
     const [query, setQuery] = useState("");
     const [selectedId, setSelectedId] = useState(null);
     const [zone, setZone] = useState("item");
     const filtered = useMemo(
         () =>
-            visibleBackpackEntries(entries, data, gameRules, filter, "name", "asc").filter(
+            visibleBackpackEntries(entries, data, gameRules, filter, "name", "asc", names).filter(
                 (entry) =>
-                    backpackEntryLabel(entry, data)
-                        .toLocaleLowerCase("pl")
-                        .includes(query.toLocaleLowerCase("pl"))
+                    [backpackEntryLabel(entry, data, names), backpackEntryLabel(entry, data)].some(
+                        (label) =>
+                            label.toLocaleLowerCase("pl").includes(query.toLocaleLowerCase("pl"))
+                    )
             ),
-        [entries, data, gameRules, filter, query]
+        [entries, data, gameRules, filter, query, names]
     );
     return (
         <section
@@ -119,7 +122,15 @@ export default function BackpackSourcePanel({
                                         kind={entry.kind.toLowerCase()}
                                         category={template?.category}
                                     />
-                                    <span>{t(backpackEntryLabel(entry, data))}</span>
+                                    <span
+                                        {...stoneModifierAttrs(
+                                            template,
+                                            entry.kind,
+                                            gameRules.drifBonusCategories
+                                        )}
+                                    >
+                                        {t(backpackEntryLabel(entry, data, names))}
+                                    </span>
                                 </button>
                             )}
                             {active && (

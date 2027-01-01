@@ -26,7 +26,7 @@
 .optimizer-report-view-switch button {
     min-height: 2.5rem;
     padding: 0.5rem;
-    color: #aa9e91;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.72rem;
     background: rgba(4, 4, 5, 0.76);
@@ -150,7 +150,7 @@
 
 .optimizer-status-applied {
     margin-top: 0.4rem;
-    color: #c5b9ad;
+    color: var(--ui-text-muted);
     font-family: var(--ui-font);
     font-size: 0.8rem;
     line-height: 1.5;
@@ -160,7 +160,7 @@
     margin-top: 0.8rem;
     font-family: var(--ui-font);
     font-size: 0.8rem;
-    color: #c5b9ad;
+    color: var(--ui-text-muted);
 }
 
 .optimizer-status-details > summary {
@@ -229,7 +229,7 @@
 }
 
 .optimizer-status-metrics dd {
-    color: #d6c4b1;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.82rem;
     font-weight: 700;
@@ -238,14 +238,13 @@
 
 .optimizer-status-metrics dt {
     margin-top: 0.12rem;
-    color: #71685f;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.68rem;
     text-align: center;
 }
 
-.optimizer-status-progress,
-.optimizer-status-empty {
+.optimizer-status-progress {
     display: flex;
     min-height: 5.5rem;
     align-items: center;
@@ -255,17 +254,6 @@
     font-family: var(--ui-font);
     font-size: 0.64rem;
     text-align: center;
-}
-
-.optimizer-status-empty > span {
-    color: #80603b;
-    font-size: 1.35rem;
-}
-
-.optimizer-status-empty p {
-    max-width: 16rem;
-    color: #6f6862;
-    font-style: italic;
 }
 
 .optimizer-goals-list {
@@ -290,14 +278,14 @@
 .optimizer-goal-row strong,
 .optimizer-goal-row > div > span {
     overflow: hidden;
-    color: #bdb5ad;
+    color: var(--ui-text-muted);
     font-size: 0.58rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .optimizer-goal-row small {
-    color: #6f6862;
+    color: var(--ui-text-dim);
     font-size: 0.46rem;
     text-transform: uppercase;
 }
@@ -333,10 +321,85 @@
     color: #c89742;
 }
 
-.optimizer-report-empty {
-    color: #6d655f;
-    font-family: var(--ui-font);
+/* One set of column labels for the whole result, including on narrow screens. */
+.optimizer-goals-section .optimizer-goals-list[role="table"] {
+    container: optimizer-goals / inline-size;
+    border-top: 0;
+}
+
+.optimizer-goals-section
+    .optimizer-goals-list[role="table"]
+    :is(.optimizer-goals-table-head, .optimizer-goal-row) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "name name status" "value count target";
+    align-items: center;
+    gap: 0.12rem 0.3rem;
+    padding: 0.3rem 0.35rem;
+}
+
+.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goals-table-head {
+    color: var(--ui-text-muted);
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.15;
+    border-bottom: 1px solid var(--ui-line);
+}
+
+.optimizer-goals-head-name {
+    grid-area: name;
+}
+.optimizer-goals-head-value {
+    grid-area: value;
+}
+.optimizer-goals-head-count {
+    grid-area: count;
+}
+.optimizer-goals-head-target {
+    grid-area: target;
+}
+.optimizer-goals-head-status {
+    grid-area: status;
+}
+
+.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-status > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-name strong {
+    font-size: 0.78rem;
+    line-height: 1.15;
+}
+
+.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-row small {
     font-size: 0.6rem;
-    font-style: italic;
-    line-height: 1.45;
+    line-height: 1.15;
+}
+
+.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-value > span {
+    font-size: 0.95rem;
+    line-height: 1.15;
+}
+
+.optimizer-goals-section
+    .optimizer-goals-list[role="table"]
+    :is(.optimizer-goal-target, .optimizer-goal-count)
+    > span {
+    font-size: 0.76rem;
+    line-height: 1.15;
+}
+
+@container optimizer-goals (min-width: 22rem) {
+    .optimizer-goals-section
+        .optimizer-goals-list[role="table"]
+        :is(.optimizer-goals-table-head, .optimizer-goal-row) {
+        grid-template-columns: minmax(0, 1fr) 3.8rem 4.5rem 3.6rem 1.1rem;
+        grid-template-areas: "name value count target status";
+        gap: 0.25rem;
+    }
 }

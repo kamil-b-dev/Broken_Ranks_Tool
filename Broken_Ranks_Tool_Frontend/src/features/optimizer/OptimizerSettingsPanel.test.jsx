@@ -50,9 +50,8 @@ describe("OptimizerSettingsPanel", () => {
         expect(screen.queryByText(/Wymuś maksymalizację/)).not.toBeInTheDocument();
     });
 
-    it("keeps profession selection out of the global settings strip", async () => {
+    it("offers a single goal editor without a SIMPLE/ADVANCED switch", () => {
         const onChange = vi.fn();
-        const user = userEvent.setup();
         render(
             <OptimizerSettingsPanel
                 settings={{ ...settings, mode: "BUILD_FROM_SCRATCH", configurationMode: "SIMPLE" }}
@@ -63,12 +62,9 @@ describe("OptimizerSettingsPanel", () => {
         expect(
             screen.queryByRole("combobox", { name: /Profil prostego/i })
         ).not.toBeInTheDocument();
-        expect(screen.queryByText(/Wymuś maksymalizację/)).not.toBeInTheDocument();
-        expect(screen.queryByText("Obliczaj dodatkowe warianty")).not.toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Zaawansowany" }));
-        expect(onChange).toHaveBeenCalledWith(
-            expect.objectContaining({ configurationMode: "ADVANCED" })
-        );
+        expect(screen.getByText(/Wymuś maksymalizację/)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Zaawansowany" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Prosty" })).not.toBeInTheDocument();
     });
 
     it("updates build settings from every control", async () => {

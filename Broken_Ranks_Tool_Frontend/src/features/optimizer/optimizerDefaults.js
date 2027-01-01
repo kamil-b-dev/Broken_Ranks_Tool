@@ -1,8 +1,9 @@
 import { defaultSimpleOptions } from "./simple-profile/simpleProfileDefinitions";
+import { ADVISOR_TIME_BUDGET_MS } from "./advisor/advisorConfiguration";
 
 export const DEFAULT_OPTIMIZER_SETTINGS = {
     mode: "BUILD_FROM_SCRATCH",
-    configurationMode: "SIMPLE",
+    configurationMode: "ADVANCED",
     backpackOnly: false,
     reorganization: { task: "UPGRADE", allowUnequip: false },
     simpleProfile: "BARBARIAN",
@@ -26,7 +27,7 @@ export const DEFAULT_OPTIMIZER_SETTINGS = {
         targetMode: "MAXIMIZE",
         target: "",
         maxActions: 3,
-        timeBudgetMs: 3000,
+        timeBudgetMs: ADVISOR_TIME_BUDGET_MS,
         limitBenefitToTarget: false,
     },
 };

@@ -38,8 +38,8 @@ test("changes all desktop workspaces and persists English without changing chara
     await expect(page.locator('[data-stat="Siła"] strong')).toHaveText("11");
     await page.getByRole("button", { name: "EN — English" }).click();
     await page.getByRole("link", { name: "Drif optimizer", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Advanced", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Advanced", exact: true }).click();
+    await expect(page.getByRole("button", { name: "From scratch", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "From scratch", exact: true }).click();
     await page.getByRole("textbox", { name: "Search stat to optimize" }).fill("critical");
     await expect(page.getByRole("button", { name: /Critical hit chance/ }).first()).toBeVisible();
     await page.getByRole("link", { name: /Local builds/ }).click();
@@ -50,6 +50,7 @@ test("changes all desktop workspaces and persists English without changing chara
     await expect(page.getByRole("combobox", { name: "Target build", exact: true })).toHaveText(
         /Current build/
     );
+    await page.getByText("Additional settings", { exact: true }).click();
     await expect(page.getByLabel("Balanced stat development")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("combobox", { name: "Target build", exact: true })).toBeVisible();
@@ -75,6 +76,7 @@ test.describe("mobile localization", () => {
         await expect(
             page.getByRole("combobox", { name: "Target build", exact: true })
         ).toBeVisible();
+        await page.getByText("Additional settings", { exact: true }).click();
         await expect(page.getByLabel("Skip equipment changes within X levels")).toBeVisible();
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)

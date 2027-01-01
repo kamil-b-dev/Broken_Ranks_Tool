@@ -1,4 +1,6 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useMemo, useState } from "react";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
 import EquipmentSlotOverview from "../equipment/EquipmentSlotOverview";
@@ -19,6 +21,7 @@ const socketAt = (event) => event.target.closest?.("[data-stone-zone]")?.dataset
 
 const BackpackCard = ({ entry, entries, index, data, gameRules, model, manualOrder }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const template = backpackTemplate(entry, data);
     const slot = backpackSlot(template);
@@ -26,7 +29,10 @@ const BackpackCard = ({ entry, entries, index, data, gameRules, model, manualOrd
         () => backpackWarning(entry, data, gameRules),
         [entry, data, gameRules]
     );
-    const name = template?.name || "Nieznany obiekt";
+    const name =
+        (entry.kind === "DRIF" && names?.getDrifName(template)) ||
+        template?.name ||
+        "Nieznany obiekt";
     const active = model.activeEntry?.id === entry.id;
     const draggedResource = useDraggedResource();
     const [dropZone, setDropZone] = useState(undefined);
@@ -129,7 +135,15 @@ const BackpackCard = ({ entry, entries, index, data, gameRules, model, manualOrd
                     />
                     <span>
                         <small>{t(labels[entry.kind])}</small>
-                        <strong>{t(name)}</strong>
+                        <strong
+                            {...stoneModifierAttrs(
+                                template,
+                                entry.kind,
+                                gameRules.drifBonusCategories
+                            )}
+                        >
+                            {t(name)}
+                        </strong>
                         <span>
                             {t(template?.size)}
                             {t(" · poz. ")}
@@ -206,6 +220,7 @@ const BackpackCard = ({ entry, entries, index, data, gameRules, model, manualOrd
 /** Catalog resources add occurrences; stones dropped on item cards configure that item. */
 export default function BackpackGrid({ entries, data, gameRules, model }) {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const [filter, setFilter] = useState("ALL");
     const [sort, setSort] = useState("manual");
@@ -215,8 +230,17 @@ export default function BackpackGrid({ entries, data, gameRules, model }) {
     const sortOptions = useMemo(() => backpackSortOptions(filter, data), [filter, data]);
     const effectiveSort = sortOptions.some(([key]) => key === sort) ? sort : "manual";
     const visibleEntries = useMemo(
-        () => visibleBackpackEntries(entries, data, gameRules, filter, effectiveSort, direction),
-        [entries, data, gameRules, filter, effectiveSort, direction]
+        () =>
+            visibleBackpackEntries(
+                entries,
+                data,
+                gameRules,
+                filter,
+                effectiveSort,
+                direction,
+                names
+            ),
+        [entries, data, gameRules, filter, effectiveSort, direction, names]
     );
     const revealKind = (kind) => {
         if (filter !== "ALL" && filter !== kind) setFilter(kind);

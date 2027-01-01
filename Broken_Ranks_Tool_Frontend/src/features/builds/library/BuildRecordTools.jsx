@@ -3,19 +3,14 @@ import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { calculateEquipmentStats } from "../../../shared/api/equipmentApi";
 import { parseBuildPayload } from "../buildFile";
 import { createBuildShareLink } from "../sharing/buildShare";
-import { downloadBuildCard } from "../sharing/buildCard";
-import { findMissingResources } from "../planning/buildResources";
-import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 
 export default function BuildRecordTools({ record, data, library }) {
     const { t } = useTranslation();
     const [notes, setNotes] = useState(record.notes || "");
-    const [tags, setTags] = useState((record.tags || []).join(", "));
     const [version, setVersion] = useState("0");
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const [link, setLink] = useState("");
-    const [resources, setResources] = useState(null);
     const run = async (action) => {
         setError("");
         setBusy(true);
@@ -29,7 +24,7 @@ export default function BuildRecordTools({ record, data, library }) {
     };
     return (
         <details className="build-record-tools">
-            <summary>{t("Opis, wersje i narzędzia")}</summary>
+            <summary>{t("Opis")}</summary>
             <label>
                 {t("Notatka")}
                 <textarea
@@ -38,62 +33,14 @@ export default function BuildRecordTools({ record, data, library }) {
                     onChange={(event) => setNotes(event.target.value)}
                 />
             </label>
-            <label>
-                {t("Oznaczenia (oddziel przecinkiem)")}
-                <input
-                    value={tags}
-                    maxLength={330}
-                    onChange={(event) => setTags(event.target.value)}
-                />
-            </label>
-            <button
-                type="button"
-                disabled={!library?.updateMetadata || busy}
-                onClick={() =>
-                    run(() =>
-                        library.updateMetadata(record.id, {
-                            notes,
-                            tags: tags
-                                .split(",")
-                                .map((tag) => tag.trim())
-                                .filter(Boolean),
-                        })
-                    )
-                }
-            >
-                {t("Zapisz opis")}
-            </button>
-            {!!record.revisions?.length && (
-                <div className="build-tools-row">
-                    <label>
-                        {t("Wersja buildu")}
-                        <select
-                            value={version}
-                            onChange={(event) => setVersion(event.target.value)}
-                        >
-                            {record.revisions.map((entry, index) => (
-                                <option
-                                    key={index}
-                                    value={index}
-                                >{`${index + 1} · ${entry.updatedAt}`}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() =>
-                            run(() => {
-                                parseBuildPayload(record.revisions[Number(version)].payload, data);
-                                return library.restoreVersion(record.id, Number(version));
-                            })
-                        }
-                    >
-                        {t("Przywróć wersję")}
-                    </button>
-                </div>
-            )}
-            <div className="build-tools-row">
+            <div className="build-record-actions">
+                <button
+                    type="button"
+                    disabled={!library?.updateMetadata || busy}
+                    onClick={() => run(() => library.updateMetadata(record.id, { notes }))}
+                >
+                    {t("Zapisz opis")}
+                </button>
                 <button
                     type="button"
                     disabled={busy || !library?.updateCalculation}
@@ -129,63 +76,42 @@ export default function BuildRecordTools({ record, data, library }) {
                 >
                     {t("Udostępnij link")}
                 </button>
-                <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => run(() => downloadBuildCard(record, data, t))}
-                >
-                    {t("Pobierz PNG")}
-                </button>
-                <button
-                    type="button"
-                    disabled={busy || !library?.createSnapshot}
-                    onClick={() =>
-                        run(() => {
-                            const current = library.createSnapshot().payload.build;
-                            setResources(
-                                findMissingResources(
-                                    current.requestData,
-                                    current.backpack,
-                                    record.payload.build.requestData,
-                                    data
-                                )
-                            );
-                        })
-                    }
-                >
-                    {t("Sprawdź braki do tego buildu")}
-                </button>
             </div>
+            {!!record.revisions?.length && (
+                <div className="build-tools-row">
+                    <label>
+                        {t("Wersja buildu")}
+                        <select
+                            value={version}
+                            onChange={(event) => setVersion(event.target.value)}
+                        >
+                            {record.revisions.map((entry, index) => (
+                                <option
+                                    key={index}
+                                    value={index}
+                                >{`${index + 1} · ${entry.updatedAt}`}</option>
+                            ))}
+                        </select>
+                    </label>
+                    <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                            run(() => {
+                                parseBuildPayload(record.revisions[Number(version)].payload, data);
+                                return library.restoreVersion(record.id, Number(version));
+                            })
+                        }
+                    >
+                        {t("Przywróć wersję")}
+                    </button>
+                </div>
+            )}
             {link && (
                 <label>
                     {t("Link do podglądu")}
                     <textarea readOnly value={link} onFocus={(event) => event.target.select()} />
                 </label>
-            )}
-            {resources && (
-                <div className="build-resource-list">
-                    <strong>{t("Braki i ulepszenia do celu")}</strong>
-                    {resources
-                        .filter((row) => row.status !== "owned")
-                        .map((row, index) => (
-                            <p key={index}>
-                                {row.name} ·{" "}
-                                {t(SLOTS.find((slot) => slot.key === row.slot)?.label || row.slot)}{" "}
-                                ·{" "}
-                                {row.status === "missing"
-                                    ? t("Do zdobycia")
-                                    : row.status === "configure"
-                                      ? t("Do skonfigurowania")
-                                      : t("Do ulepszenia")}{" "}
-                                · {row.fromLevel != null ? `${row.fromLevel} → ` : ""}
-                                {row.level}
-                                {row.kind === "item" ? "★" : ""}
-                            </p>
-                        ))}
-                    {resources.every((row) => row.status === "owned") && (
-                        <p>{t("Masz wszystkie potrzebne rzeczy.")}</p>
-                    )}
-                </div>
             )}
             {error && <p role="alert">{t(error)}</p>}
         </details>

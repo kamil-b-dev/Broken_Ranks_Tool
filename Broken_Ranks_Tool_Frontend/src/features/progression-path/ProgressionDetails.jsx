@@ -1,4 +1,6 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../shared/state/ModifierNamesContext";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 import { SLOT_NAMES, findTemplate, itemName, stoneDescription } from "./progressionReport";
 import { progressionInstructions } from "./progressionStoneActions";
@@ -11,7 +13,9 @@ export function Stone({ kind, id, level, data, changed = false }) {
     return (
         <span className={`progression-stone ${changed ? "is-changed" : ""}`}>
             <CategoryIcon kind={kind} category={template?.category} />
-            {t(stoneDescription(kind, id, level, data, t))}
+            <span {...stoneModifierAttrs(template, kind, data.gameRules?.drifBonusCategories)}>
+                {t(stoneDescription(kind, id, level, data, t))}
+            </span>
         </span>
     );
 }
@@ -141,13 +145,29 @@ export function ProgressionConfiguration({ group, data, resSlots }) {
 
 function ProgressionStatistics({ group, data, resSlots }) {
     const { t } = useTranslation();
+    const names = useModifierNames();
     return (
         <section aria-label={t("Podsumowanie statystyk")}>
             <h4>{t("Podsumowanie statystyk")}</h4>
             <dl className="progression-statistics">
                 {Object.entries(group.final.calculation.stats).map(([key, value]) => (
                     <div key={key}>
-                        <dt>{t(data.gameRules?.bonusTranslations?.[key] ?? key)}</dt>
+                        <dt
+                            {...modifierCategoryAttrs(
+                                undefined,
+                                key,
+                                data.gameRules?.drifBonusCategories
+                            )}
+                        >
+                            {t(
+                                group.final.calculation.drifCategories?.[key] && names
+                                    ? names.getName(
+                                          key,
+                                          data.gameRules?.bonusTranslations?.[key] ?? key
+                                      )
+                                    : (data.gameRules?.bonusTranslations?.[key] ?? key)
+                            )}
+                        </dt>
                         <dd>{t(value)}</dd>
                     </div>
                 ))}

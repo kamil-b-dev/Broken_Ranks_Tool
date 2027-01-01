@@ -31,14 +31,39 @@ const OptimizerReportColumn = ({
     onUndoReorganization,
 }) => {
     const { t } = useTranslation();
+    const variantPreview = (
+        <OptimizerChangesSection
+            variant={displayedVariant}
+            maxCaps={maxCaps}
+            translations={translations}
+            advisory={advisory}
+        />
+    );
+    const goalReview = status && (
+        <OptimizerGoalsSection
+            goals={status.goalResults}
+            currentDetails={currentDetails}
+            activeVariant={displayedVariant}
+            maxCaps={maxCaps}
+            advisory={advisory}
+        />
+    );
+    const undoControl = (
+        <ReorganizationUndo
+            available={canUndoReorganization}
+            warning={reorganizationUndoWarning}
+            disabled={isOptimizing}
+            onUndo={onUndoReorganization}
+        />
+    );
     const report = (
         <div className="optimizer-report-scroll custom-scrollbar">
-            <ReorganizationUndo
-                available={canUndoReorganization}
-                warning={reorganizationUndoWarning}
-                disabled={isOptimizing}
-                onUndo={onUndoReorganization}
-            />
+            {!status?.reorganizationReport && undoControl}
+            {!isOptimizing && !status && (
+                <div className="optimizer-empty-result">
+                    <p>{t("Brak wyniku")}</p>
+                </div>
+            )}
             {(isOptimizing || status) && (
                 <>
                     <OptimizerStatusSection
@@ -52,35 +77,27 @@ const OptimizerReportColumn = ({
                         <>
                             {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
                                 <>
-                                    <OptimizerGoalsSection
-                                        goals={status.goalResults}
-                                        currentDetails={currentDetails}
-                                        activeVariant={displayedVariant}
-                                        maxCaps={maxCaps}
-                                        advisory={advisory}
-                                    />
+                                    {!advisory && goalReview}
                                     <OptimizerVariantsSection
                                         variants={status.nextVariants}
                                         activeIndex={activeVariantIndex}
                                         onSelect={onSelectVariant}
                                         onApply={onApplyVariant}
                                         advisory={advisory}
+                                        preview={variantPreview}
+                                        review={advisory ? goalReview : undefined}
+                                        applyDisabled={isOptimizing}
                                     />
+                                    {!status.nextVariants?.length && variantPreview}
                                 </>
                             )}
                             <ReorganizationReport
                                 report={status.reorganizationReport}
+                                task={status.reorganizationOptions?.task}
+                                undo={undoControl}
                                 statChanges={status.reorganizationStatChanges}
                                 translations={translations}
                             />
-                            {status.mode !== "REORGANIZE" && !status.reorganizationOptions && (
-                                <OptimizerChangesSection
-                                    variant={displayedVariant}
-                                    maxCaps={maxCaps}
-                                    translations={translations}
-                                    advisory={advisory}
-                                />
-                            )}
                             {Object.keys(status.itemsByDrifBonus || {}).length > 0 && (
                                 <details className="optimizer-full-report">
                                     <summary>{t("Pokaż pełny raport")}</summary>

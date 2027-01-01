@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "../fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 
@@ -139,7 +140,7 @@ for (const layout of ["desktop", "mobile"]) {
         page,
         request,
     }) => {
-        const { catalog, helmet, drif, orb } = await scenario(request);
+        const { helmet, drif, orb } = await scenario(request);
         const backpack = [
             { id: "selected", kind: "DRIF", templateId: drif.id, level: 3 },
             { id: "unselected", kind: "DRIF", templateId: drif.id, level: 1 },
@@ -154,6 +155,7 @@ for (const layout of ["desktop", "mobile"]) {
             layout === "mobile" ? { width: 320, height: 740 } : { width: 1800, height: 1100 }
         );
         await page.goto(`/builder?ui=${layout}`);
+        await page.getByLabel("Nazwy modów", { exact: true }).selectOption("DRIFS");
         await expect(
             page
                 .getByRole("group", { name: "Widok ekwipunku" })
@@ -198,11 +200,11 @@ for (const layout of ["desktop", "mobile"]) {
             )
             .toBe(true);
         await page.goto(`/optimizer?ui=${layout}`);
-        const label = catalog.gameRules.bonusTranslations.CRITICAL_CHANCE;
+        const label = drif.name;
         if (layout === "mobile") {
-            await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+            await selectOptimizerMode(page, "ADVANCED");
             await page.getByText("Opcje i warianty", { exact: true }).click();
-        } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
+        }
         await page
             .getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true })
             .check();
@@ -265,6 +267,7 @@ for (const layout of ["desktop", "mobile"]) {
             String(response.optimizedSetup.slots.helmet.drifLevels[0])
         );
         await page.goto(`/builder?ui=${layout}`);
+        await expect(page.getByLabel("Nazwy modów", { exact: true })).toHaveValue("DRIFS");
         await page
             .getByRole("group", { name: "Widok ekwipunku" })
             .or(page.getByRole("navigation", { name: "Sekcje kreatora" }))

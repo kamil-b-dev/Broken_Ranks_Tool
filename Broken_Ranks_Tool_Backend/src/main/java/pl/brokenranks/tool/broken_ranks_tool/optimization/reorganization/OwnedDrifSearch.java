@@ -1,13 +1,9 @@
 package pl.brokenranks.tool.broken_ranks_tool.optimization.reorganization;
 
-import static pl.brokenranks.tool.broken_ranks_tool.optimization.engine.rules.DrifOptimizationMath.usedPower;
-
 import java.util.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_BONUS_TYPE;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_SIZE;
-import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.DrifPowerRules;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.validator.EquipmentPlacementRules;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.dto.OptimizationResponse.BackpackDrifUsage;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.dto.OptimizationResponse.ReorganizationDrifUsage;
@@ -17,93 +13,34 @@ import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.evaluation.Opti
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.evaluation.OptimizationStateEvaluator;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.model.*;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.result.OptimizationResultAssembler;
-import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.rules.OptimizationDrifSizeConstraints;
-import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.rules.OptimizationRequestConstraints;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.search.pipeline.OptimizationSearchPipeline.PipelineResult;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.reorganization.OwnedDrifPool.*;
 
 /** Bounded deterministic search over actual template/level multiplicities, without level allocation. */
 @Component
-@RequiredArgsConstructor
 public final class OwnedDrifSearch {
     private static final int BEAM_WIDTH = 48;
     private final EquipmentPlacementRules placementRules;
     private final OptimizationStateEvaluator evaluator;
     private final OptimizationResultAssembler assembler;
+    private final OwnedDrifConstraints constraints;
+
+    public OwnedDrifSearch(
+            EquipmentPlacementRules placementRules,
+            OptimizationStateEvaluator evaluator,
+            OptimizationResultAssembler assembler) {
+        this.placementRules = placementRules;
+        this.evaluator = evaluator;
+        this.assembler = assembler;
+        this.constraints = new OwnedDrifConstraints(placementRules, evaluator, assembler);
+    }
 
     public String blockingReason(OptimizationContext context) {
         return ReorganizationTaskPreflight.blockingReason(context, placementRules);
     }
 
     public String validateSupply(OptimizationContext context) {
-        String upgradeError = ReorganizationTaskRules.validateUpgrade(context, placementRules);
-        if (upgradeError != null) return upgradeError;
-        OwnedDrifPool pool = new OwnedDrifPool(context);
-        var options = context.request().getReorganization();
-        if (options != null
-                && options.getTask()
-                        == pl.brokenranks.tool.broken_ranks_tool.optimization.dto
-                                .ReorganizationOptions.Task.ARRANGE
-                && evaluator.globalCount(pool.fixed, options.getGoal(), context) == 0
-                && pool.sources.stream()
-                        .noneMatch(
-                                source ->
-                                        context.drifs()
-                                                        .get(source.stone().templateId())
-                                                        .getBonusType()
-                                                == options.getGoal()))
-            return "Wybierz mod z posiadanej puli drifów.";
-        for (var entry :
-                OptimizationRequestConstraints.safeQuantities(context.request()).entrySet()) {
-            int count =
-                    evaluator.globalCount(pool.fixed, entry.getKey(), context)
-                            + pool.sources.stream()
-                                    .mapToInt(
-                                            source ->
-                                                    context.drifs()
-                                                                            .get(
-                                                                                    source.stone()
-                                                                                            .templateId())
-                                                                            .getBonusType()
-                                                                    == entry.getKey()
-                                                            ? 1
-                                                            : 0)
-                                    .sum();
-            if (count < entry.getValue().getMin())
-                return "Posiadana pula zawiera za mało drifów dla minimum: "
-                        + entry.getKey().getDescription()
-                        + ".";
-        }
-        if (context.request().getDrifSizeQuantities() != null) {
-            for (var bonus : context.request().getDrifSizeQuantities().entrySet()) {
-                for (var size : bonus.getValue().entrySet()) {
-                    int count =
-                            evaluator.sizeCount(pool.fixed, bonus.getKey(), size.getKey(), context)
-                                    + pool.sources.stream()
-                                            .mapToInt(
-                                                    source -> {
-                                                        var drif =
-                                                                context.drifs()
-                                                                        .get(
-                                                                                source.stone()
-                                                                                        .templateId());
-                                                        return drif.getBonusType() == bonus.getKey()
-                                                                        && drif.getSize()
-                                                                                == size.getKey()
-                                                                ? 1
-                                                                : 0;
-                                                    })
-                                            .sum();
-                    if (count < size.getValue().getMin())
-                        return "Posiadana pula zawiera za mało drifów rozmiaru "
-                                + size.getKey()
-                                + " dla: "
-                                + bonus.getKey().getDescription()
-                                + ".";
-                }
-            }
-        }
-        return null;
+        return constraints.validateSupply(context);
     }
 
     public PipelineResult optimize(OptimizationContext context) {
@@ -135,13 +72,13 @@ public final class OwnedDrifSearch {
         long started = System.nanoTime();
         OwnedDrifPool pool = new OwnedDrifPool(context);
         assembler.calibrateCalculatorBaseline(pool.fixed, context);
-        prepareProtections(pool, context);
+        constraints.prepareProtections(pool, context);
         Map<Position, List<Stone>> choices = new LinkedHashMap<>();
         for (Position position : pool.positions) {
             choices.put(
                     position,
                     pool.supply.keySet().stream()
-                            .filter(stone -> fits(stone, position.slot(), context))
+                            .filter(stone -> constraints.fits(stone, position.slot(), context))
                             .toList());
         }
         List<Position> ordered =
@@ -154,8 +91,8 @@ public final class OwnedDrifSearch {
                                         .thenComparingInt(Position::index))
                         .toList();
         List<BuildState> candidates = new ArrayList<>();
-        if (valid(pool.original, pool, context)) candidates.add(pool.original.copy());
-        if (valid(pool.fixed, pool, context)) candidates.add(pool.fixed.copy());
+        if (constraints.valid(pool.original, pool, context)) candidates.add(pool.original.copy());
+        if (constraints.valid(pool.fixed, pool, context)) candidates.add(pool.fixed.copy());
         seedUnequipping(pool, context, candidates);
         seedSwaps(pool, context, candidates);
         long upperBound = 1;
@@ -176,7 +113,7 @@ public final class OwnedDrifSearch {
         List<BuildState> finalists =
                 candidates.stream()
                         .sorted(stateComparator(pool, context))
-                        .filter(state -> valid(state, pool, context))
+                        .filter(state -> constraints.valid(state, pool, context))
                         .collect(
                                 java.util.stream.Collectors.toMap(
                                         BuildState::signature,
@@ -187,7 +124,7 @@ public final class OwnedDrifSearch {
                         .stream()
                         .limit(16)
                         .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-        if (valid(pool.original, pool, context)
+        if (constraints.valid(pool.original, pool, context)
                 && finalists.stream()
                         .noneMatch(s -> s.signature().equals(pool.original.signature())))
             finalists.add(pool.original);
@@ -266,9 +203,9 @@ public final class OwnedDrifSearch {
             OptimizationContext context,
             List<BuildState> candidates) {
         if (!context.beamSearchBudget().tryConsume()) return;
-        if (missingRequired(state, pool) > positions.size() - depth) return;
+        if (constraints.missingRequired(state, pool) > positions.size() - depth) return;
         if (depth == positions.size()) {
-            if (valid(state, pool, context)) {
+            if (constraints.valid(state, pool, context)) {
                 candidates.add(state.copy());
                 if (candidates.size() > 128) {
                     candidates.sort(stateComparator(pool, context));
@@ -282,7 +219,8 @@ public final class OwnedDrifSearch {
         for (Stone stone : choices.get(position)) {
             if (available.getOrDefault(stone, 0) <= 0) continue;
             state.setPlacement(position.slot().key(), position.index(), placement(stone, context));
-            if (withinMaximums(state, context) && validSlot(state, position.slot(), context))
+            if (constraints.withinMaximums(state, context)
+                    && constraints.validSlot(state, position.slot(), context))
                 enumerate(state, depth + 1, positions, choices, pool, context, candidates);
             state.setPlacement(position.slot().key(), position.index(), null);
         }
@@ -319,20 +257,25 @@ public final class OwnedDrifSearch {
                     BuildState candidate = state.copy();
                     candidate.setPlacement(
                             position.slot().key(), position.index(), placement(stone, context));
-                    if (withinMaximums(candidate, context)
-                            && validSlot(candidate, position.slot(), context))
+                    if (constraints.withinMaximums(candidate, context)
+                            && constraints.validSlot(candidate, position.slot(), context))
                         next.putIfAbsent(candidate.signature(), candidate);
                 }
             }
             int remainingPositions = positions.size() - depth - 1;
             beam =
                     next.values().stream()
-                            .filter(state -> missingRequired(state, pool) <= remainingPositions)
+                            .filter(
+                                    state ->
+                                            constraints.missingRequired(state, pool)
+                                                    <= remainingPositions)
                             .sorted(partialComparator(pool, context))
                             .limit(BEAM_WIDTH)
                             .toList();
         }
-        beam.stream().filter(state -> valid(state, pool, context)).forEach(candidates::add);
+        beam.stream()
+                .filter(state -> constraints.valid(state, pool, context))
+                .forEach(candidates::add);
     }
 
     private BuildState refine(BuildState seed, OwnedDrifPool pool, OptimizationContext context) {
@@ -345,19 +288,19 @@ public final class OwnedDrifSearch {
                 Position a = pool.positions.get(first);
                 Map<Stone, Integer> available = pool.available(best);
                 for (Stone stone : pool.supply.keySet()) {
-                    if (available.getOrDefault(stone, 0) <= 0 || !fits(stone, a.slot(), context))
-                        continue;
+                    if (available.getOrDefault(stone, 0) <= 0
+                            || !constraints.fits(stone, a.slot(), context)) continue;
                     if (!context.refinementSearchBudget().tryConsume()) break;
                     BuildState candidate = best.copy();
                     candidate.setPlacement(a.slot().key(), a.index(), placement(stone, context));
-                    if (valid(candidate, pool, context)
+                    if (constraints.valid(candidate, pool, context)
                             && stateComparator(pool, context).compare(candidate, next) < 0)
                         next = candidate;
                 }
                 if (!context.refinementSearchBudget().tryConsume()) break;
                 BuildState removed = best.copy();
                 removed.setPlacement(a.slot().key(), a.index(), null);
-                if (valid(removed, pool, context)
+                if (constraints.valid(removed, pool, context)
                         && stateComparator(pool, context).compare(removed, next) < 0)
                     next = removed;
                 for (int second = first + 1; second < pool.positions.size(); second++) {
@@ -368,7 +311,7 @@ public final class OwnedDrifSearch {
                     Placement right = best.slots().get(b.slot().key()).get(b.index());
                     candidate.setPlacement(a.slot().key(), a.index(), right);
                     candidate.setPlacement(b.slot().key(), b.index(), left);
-                    if (valid(candidate, pool, context)
+                    if (constraints.valid(candidate, pool, context)
                             && stateComparator(pool, context).compare(candidate, next) < 0)
                         next = candidate;
                 }
@@ -379,80 +322,8 @@ public final class OwnedDrifSearch {
         return best;
     }
 
-    private boolean fits(Stone stone, SlotContext slot, OptimizationContext context) {
-        var drif = context.drifs().get(stone.templateId());
-        return placementRules.isValidDrifSizeForTier(drif, slot.item())
-                && placementRules.isElementalDrifPositionValid(drif, slot.key())
-                && DrifPowerRules.power(drif.getBonusType().getBasePower(), stone.level())
-                        <= availableCapacity(slot, context);
-    }
-
     private Placement placement(Stone stone, OptimizationContext context) {
         return new Placement(context.drifs().get(stone.templateId()), stone.level(), false);
-    }
-
-    private boolean validSlot(BuildState state, SlotContext slot, OptimizationContext context) {
-        if (slot.special()) return true;
-        List<Placement> placements = state.slots().get(slot.key());
-        if (usedPower(placements) > availableCapacity(slot, context)) return false;
-        var reservation =
-                context.request().getReorganization() == null
-                        ? null
-                        : context.request().getReorganization().getReservation();
-        if (reservation != null
-                && slot.key().equals(reservation.getSlotKey())
-                && placements.stream().filter(Objects::nonNull).count()
-                        > slot.maxDrifs() - reservation.getFreeSockets()) return false;
-        Set<DRIF_BONUS_TYPE> bonuses = new HashSet<>();
-        int elemental = 0;
-        for (Placement placement : placements) {
-            if (placement == null) continue;
-            if (!fits(Stone.of(placement), slot, context)
-                    || !bonuses.add(placement.drif().getBonusType())) return false;
-            if (placementRules.isElementalDamage(placement.drif().getBonusType())
-                    && ++elemental > 1) return false;
-        }
-        return true;
-    }
-
-    private boolean withinMaximums(BuildState state, OptimizationContext context) {
-        for (var entry :
-                OptimizationRequestConstraints.safeQuantities(context.request()).entrySet())
-            if (evaluator.globalCount(state, entry.getKey(), context) > entry.getValue().getMax())
-                return false;
-        if (context.request().getDrifSizeQuantities() != null)
-            for (var bonus : context.request().getDrifSizeQuantities().entrySet())
-                for (var size : bonus.getValue().entrySet())
-                    if (evaluator.sizeCount(state, bonus.getKey(), size.getKey(), context)
-                            > OptimizationDrifSizeConstraints.maximum(
-                                    bonus.getKey(), size.getKey(), context)) return false;
-        return true;
-    }
-
-    private boolean valid(BuildState state, OwnedDrifPool pool, OptimizationContext context) {
-        if (missingRequired(state, pool) != 0
-                || pool.missingTargeted(state) != 0
-                || pool.available(state).values().stream().anyMatch(count -> count < 0)
-                || !inventoryFits(state, context)
-                || assembler.validateFinalResult(state, context) != null
-                || context.slots().stream().anyMatch(slot -> !validSlot(state, slot, context)))
-            return false;
-        var options = context.request().getReorganization();
-        if (ReorganizationTaskRules.operational(options)
-                && pool.movementCost(state) > options.getMaxMoves()) return false;
-        for (var entry : pool.minimums.entrySet())
-            if (assembler.actualValue(state, entry.getKey(), context) + 0.000001 < entry.getValue())
-                return false;
-        return true;
-    }
-
-    private int availableCapacity(SlotContext slot, OptimizationContext context) {
-        var options = context.request().getReorganization();
-        var reservation = options == null ? null : options.getReservation();
-        return slot.capacity()
-                - (reservation != null && slot.key().equals(reservation.getSlotKey())
-                        ? reservation.getFreeCapacity()
-                        : 0);
     }
 
     private boolean preferMoves(OptimizationContext context) {
@@ -469,57 +340,14 @@ public final class OwnedDrifSearch {
                 : quality;
     }
 
-    private int missingRequired(BuildState state, OwnedDrifPool pool) {
-        Map<Stone, Integer> remaining = pool.available(state);
-        return pool.required.entrySet().stream()
-                .mapToInt(
-                        entry ->
-                                Math.max(
-                                        0,
-                                        entry.getValue()
-                                                - pool.supply.get(entry.getKey())
-                                                + remaining.getOrDefault(entry.getKey(), 0)))
-                .sum();
-    }
-
     private Comparator<BuildState> partialComparator(
             OwnedDrifPool pool, OptimizationContext context) {
-        return Comparator.comparingInt((BuildState state) -> missingRequired(state, pool))
+        return Comparator.comparingInt(
+                        (BuildState state) -> constraints.missingRequired(state, pool))
                 .thenComparingInt(pool::missingTargeted)
                 .thenComparingInt(
                         state -> preferMoves(context) ? pool.partialMovementCost(state) : 0)
                 .thenComparing(evaluator.stateComparator(context));
-    }
-
-    private void prepareProtections(OwnedDrifPool pool, OptimizationContext context) {
-        var options = context.request().getReorganization();
-        if (options == null) return;
-        Set<DRIF_BONUS_TYPE> present = EnumSet.noneOf(DRIF_BONUS_TYPE.class);
-        pool.baseline
-                .slots()
-                .values()
-                .forEach(
-                        placements ->
-                                placements.forEach(
-                                        placement -> {
-                                            if (placement != null)
-                                                present.add(placement.drif().getBonusType());
-                                        }));
-        if (options.getProtectedModifiers() != null)
-            present.addAll(options.getProtectedModifiers().keySet());
-        for (DRIF_BONUS_TYPE type : present) {
-            if (type == options.getGoal() && !ReorganizationTaskRules.operational(options))
-                continue;
-            var protection =
-                    options.getProtectedModifiers() == null
-                            ? null
-                            : options.getProtectedModifiers().get(type);
-            if (protection != null && !protection.isEnabled()) continue;
-            double value = assembler.actualValue(pool.baseline, type, context);
-            if (type.getMaxCap() != null) value = Math.min(value, Math.abs(type.getMaxCap()));
-            pool.minimums.put(
-                    type, Math.max(0, value - (protection == null ? 0 : protection.getLoss())));
-        }
     }
 
     private void seedUnequipping(
@@ -532,7 +360,7 @@ public final class OwnedDrifSearch {
             if (!context.refinementSearchBudget().tryConsume()) return;
             BuildState candidate = pool.original.copy();
             candidate.setPlacement(position.slot().key(), position.index(), null);
-            if (valid(candidate, pool, context)) candidates.add(candidate);
+            if (constraints.valid(candidate, pool, context)) candidates.add(candidate);
         }
     }
 
@@ -547,29 +375,8 @@ public final class OwnedDrifSearch {
                 Placement right = candidate.slots().get(b.slot().key()).get(b.index());
                 candidate.setPlacement(a.slot().key(), a.index(), right);
                 candidate.setPlacement(b.slot().key(), b.index(), left);
-                if (valid(candidate, pool, context)) candidates.add(candidate);
+                if (constraints.valid(candidate, pool, context)) candidates.add(candidate);
             }
         }
-    }
-
-    private boolean inventoryFits(BuildState state, OptimizationContext context) {
-        Integer backpackSlots = context.request().getBackpackSlotCount();
-        if (backpackSlots == null) return true;
-        int originalCount = 0;
-        int finalCount = 0;
-        for (SlotContext slot : context.slots()) {
-            if (slot.special()
-                    || context.request().getLockedSlots() != null
-                            && context.request().getLockedSlots().contains(slot.key())) continue;
-            List<Long> ids =
-                    slot.original().getDrifIds() == null ? List.of() : slot.original().getDrifIds();
-            List<Placement> placements = state.slots().get(slot.key());
-            for (int index = 0; index < slot.maxDrifs(); index++) {
-                if (slot.lockedIndices().contains(index)) continue;
-                if (index < ids.size() && ids.get(index) != null) originalCount++;
-                if (index < placements.size() && placements.get(index) != null) finalCount++;
-            }
-        }
-        return backpackSlots + originalCount - finalCount <= 200;
     }
 }

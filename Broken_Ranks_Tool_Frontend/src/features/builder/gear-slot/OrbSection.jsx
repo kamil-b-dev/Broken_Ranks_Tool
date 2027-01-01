@@ -1,3 +1,4 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { formatGroupLabel } from "./gearSlotPresentation";
 import CategoryIcon from "../../../shared/ui/CategoryIcon";
@@ -61,6 +62,7 @@ const OrbSection = ({
                 )}
                 <select
                     value={orbState.type}
+                    {...modifierCategoryAttrs(currentOrbCategory)}
                     aria-label={t("Wybierz rodzaj orba")}
                     onChange={(e) => setOrbState({ type: e.target.value, id: "", level: "" })}
                     disabled={!selectedItem}
@@ -70,7 +72,12 @@ const OrbSection = ({
                         {t("Rodzaj")}
                     </option>
                     {Object.keys(groupedOrbs).map((type) => (
-                        <option key={type} value={type} className="bg-stone-950 text-stone-300">
+                        <option
+                            key={type}
+                            value={type}
+                            className="bg-stone-950 text-stone-300"
+                            {...stoneModifierAttrs(groupedOrbs[type]?.[0], "orb")}
+                        >
                             {t(formatGroupLabel(type, groupedOrbs[type], bonusTranslations))}
                         </option>
                     ))}

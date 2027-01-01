@@ -2,6 +2,7 @@ import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import ProgressionStartingControls from "./ProgressionStartingControls";
+import ProgressionRequiredItems from "./ProgressionRequiredItems";
 import { newProject } from "./progressionProject";
 import { createBuildPayload } from "../builds/buildPayload";
 import { parseBuildFile } from "../builds/buildFile";
@@ -30,6 +31,7 @@ function Harness() {
                 data={data}
                 createSnapshot={() => ({ payload })}
             />
+            <ProgressionRequiredItems project={project} update={update} data={data} />
             <output data-testid="project">{JSON.stringify(project)}</output>
         </>
     );
@@ -90,4 +92,18 @@ it("imports a starting build and ignores an older file read after the user chang
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Niepoprawny plik");
     expect(project().startingPoint.name).toBe("start.json");
+});
+
+it("allows explicit level entry for a starting file without character allocation", async () => {
+    const { container } = render(<Harness />);
+    parseBuildFile.mockResolvedValueOnce({ ...payload.build, characterConfig: null });
+    await act(async () =>
+        fireEvent.change(container.querySelector('input[type="file"]'), {
+            target: { files: [{ name: "unknown.json" }] },
+        })
+    );
+    expect(project().startingPoint.characterLevel).toBeNull();
+    fireEvent.change(screen.getByLabelText("Poziom początkowy"), { target: { value: "65" } });
+    expect(project().startingPoint.characterLevel).toBe(65);
+    expect(project().startingPoint.payload.build.characterConfig).toBeNull();
 });

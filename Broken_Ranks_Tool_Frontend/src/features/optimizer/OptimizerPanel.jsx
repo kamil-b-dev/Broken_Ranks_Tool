@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
 import OptimizerMobileNavigation from "./OptimizerMobileNavigation";
-import OptimizerSettingsPanel, { OptimizerModeNavigation } from "./OptimizerSettingsPanel";
+import OptimizerSettingsPanel from "./OptimizerSettingsPanel";
+import AdvisorGoalsPanel from "./advisor/AdvisorGoalsPanel";
+import { OptimizerWorkflowIntro, OptimizerPhaseHeading } from "./OptimizerWorkflow";
+import { optimizerWorkflow } from "./optimizerWorkflowCopy";
 import OptimizerLocksColumn from "./OptimizerLocksColumn";
 import OptimizerGoalsColumn from "./OptimizerGoalsColumn";
+import ReorganizationGoalsPanel from "./reorganization/ReorganizationGoalsPanel";
 import OptimizerReportColumn from "./OptimizerReportColumn";
 import OptimizerRunAction from "./OptimizerRunAction";
 import { useOptimizerWorkspace } from "./useOptimizerWorkspace";
 import { OptimizerLabelContext } from "./optimizerLabelContext";
 import HelpButton from "../help/HelpButton";
+import HelpHint from "../help/HelpHint";
 import AnalysisArchive from "./archive/AnalysisArchive";
 import AdvisorExclusions from "./advisor/AdvisorExclusions";
 import { useProfessionOptimizerSettings } from "./useProfessionOptimizerSettings";
@@ -18,6 +24,7 @@ import { useProfessionOptimizerSettings } from "./useProfessionOptimizerSettings
 const OptimizerPanel = ({
     optimizerSettings: storedSettings,
     onOptimizerSettingsChange: onSettingsChange,
+    overview,
 }) => {
     const [optimizerSettings, onOptimizerSettingsChange] = useProfessionOptimizerSettings(
         storedSettings,
@@ -81,19 +88,135 @@ const OptimizerPanel = ({
         handleUndoReorganization,
     } = useOptimizerWorkspace({ optimizerSettings, onOptimizerSettingsChange });
     const [activeMobileColumn, setActiveMobileColumn] = useState("priorities");
-    return (
-        <OptimizerLabelContext.Provider value={labels}>
+    const [locksOpen, setLocksOpen] = useState(true);
+    const locksId = useId();
+    const goalsHeading = useRef(null);
+    const resultHeading = useRef(null);
+    const { t } = useTranslation();
+    const lockCount =
+        (lockedSlots?.length ?? 0) +
+        Object.values(lockedDrifs || {}).reduce(
+            (count, indexes) => count + (indexes?.length ?? 0),
+            0
+        );
+    const showLocks = locksOpen || activeMobileColumn === "slots";
+    const advisory = optimizerSettings.mode === "ADVISOR";
+    const workflow = optimizerWorkflow(optimizerSettings.mode);
+    const jump = (heading) => {
+        heading.current?.focus({ preventScroll: true });
+        heading.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
+    };
+    const selectColumn = (column) => {
+        setActiveMobileColumn(column);
+        if (column === "slots") setLocksOpen(true);
+        if (column === "result") jump(resultHeading);
+        if (["bonuses", "priorities"].includes(column)) jump(goalsHeading);
+    };
+    const reorganizing = optimizerSettings.mode === "REORGANIZE";
+    const locksPanel = (
+        <>
+            <div className="optimizer-lock-toolbar">
+                <button
+                    type="button"
+                    className="optimizer-locks-disclosure"
+                    aria-expanded={showLocks}
+                    aria-controls={locksId}
+                    onClick={() => {
+                        setLocksOpen(!showLocks);
+                        if (activeMobileColumn === "slots") setActiveMobileColumn("priorities");
+                    }}
+                >
+                    <span aria-hidden="true">{showLocks ? "−" : "+"}</span>
+                    {t(advisory ? "Blokady i wykluczenia" : "Blokady opcjonalne")} ({lockCount})
+                </button>
+                <HelpHint kind="locks" label="Blokady" />
+            </div>
             <div
-                className={`optimizer-console ${optimizerSettings.mode === "REORGANIZE" ? "is-reorganization" : ""}`}
+                id={locksId}
+                className="optimizer-flow-locks optimizer-locks-region"
+                hidden={!showLocks}
             >
-                <OptimizerModeNavigation
+                <OptimizerLocksColumn
+                    layout="table"
+                    compactHeading
+                    active
+                    slots={requestData.slots}
+                    items={data.items}
+                    drifs={data.drifs}
+                    lockedSlots={lockedSlots}
+                    lockedDrifs={lockedDrifs}
+                    onToggleSlot={toggleSlotLock}
+                    onToggleDrif={toggleDrifLock}
+                    mode={optimizerSettings.mode}
+                    exclusions={
+                        optimizerSettings.mode === "ADVISOR" && (
+                            <AdvisorExclusions
+                                settings={optimizerSettings}
+                                onChange={onOptimizerSettingsChange}
+                                data={data}
+                                gameRules={gameRules}
+                            />
+                        )
+                    }
+                />
+            </div>
+        </>
+    );
+    const optionsPanel = (
+        <div className="optimizer-flow-configuration optimizer-flow-options">
+            <OptimizerPhaseHeading
+                number={reorganizing ? "03" : "01"}
+                title="Ustawienia i ograniczenia"
+                description={workflow.options}
+            />
+            <div className="optimizer-flow-settings">
+                <OptimizerSettingsPanel
                     settings={optimizerSettings}
                     onChange={onOptimizerSettingsChange}
+                    section="options"
                 />
-                <div className="help-workspace-action">
+                {advisory && (
+                    <section
+                        className="optimizer-flow-advisor-changes"
+                        aria-label={t("Dozwolone zmiany")}
+                    >
+                        <h3 className="sr-only">{t("Dozwolone zmiany")}</h3>
+                        <AdvisorGoalsPanel
+                            section="changes"
+                            stats={stats || {}}
+                            gameRules={gameRules}
+                            settings={optimizerSettings}
+                            onChange={onOptimizerSettingsChange}
+                        />
+                    </section>
+                )}
+                {optimizerSettings.mode === "REORGANIZE" && (
+                    <ReorganizationGoalsPanel
+                        section="constraints"
+                        settings={optimizerSettings}
+                        onChange={onOptimizerSettingsChange}
+                        disabled={isOptimizing}
+                        result={displayedStatus}
+                    />
+                )}
+            </div>
+            {!reorganizing && locksPanel}
+        </div>
+    );
+    const railPanel = (
+        <aside className="optimizer-flow-rail" aria-label={t("Źródło i uruchomienie")}>
+            {overview}
+            <section className="optimizer-flow-run-card">
+                <OptimizerPhaseHeading
+                    number={reorganizing ? "01" : "02"}
+                    title="Uruchom zadanie"
+                />
+                <div className="optimizer-flow-run-copy">
+                    <strong>{t(workflow.title)}</strong>
                     <HelpButton
+                        compact
                         topic={
-                            optimizerSettings.mode === "ADVISOR"
+                            advisory
                                 ? "advisor"
                                 : optimizerSettings.mode === "REORGANIZE"
                                   ? "reorganization"
@@ -101,9 +224,134 @@ const OptimizerPanel = ({
                         }
                     />
                 </div>
-                <OptimizerSettingsPanel
+                <div className="optimizer-run-bar optimizer-flow-run">
+                    <OptimizerRunAction
+                        priorityCount={
+                            ["ADVISOR", "REORGANIZE"].includes(optimizerSettings.mode)
+                                ? 1
+                                : prioritizedBonuses.length
+                        }
+                        isOptimizing={isOptimizing}
+                        disabled={Boolean(
+                            optimizerSettings.mode === "REORGANIZE" &&
+                            (reorganizationCheck?.blocked ||
+                                reorganizationCheck?.alreadySatisfied ||
+                                (displayedStatus?.applied &&
+                                    displayedStatus.reorganizationOptions &&
+                                    displayedStatus.reorganizationOptions.task !== "ARRANGE"))
+                        )}
+                        elapsedSeconds={optimizationElapsedSeconds}
+                        startedAt={optimizationStartedAt}
+                        hasResult={Boolean(optimizationStatus)}
+                        onRun={handleOptimizeClick}
+                        onCancel={handleCancel}
+                        mode={optimizerSettings.mode}
+                        backpackOnly={Boolean(optimizerSettings.backpackOnly)}
+                    />
+                </div>
+                {!isOptimizing && optimizationStatus && (
+                    <p className="optimizer-flow-result-ready" aria-live="polite">
+                        {t("Obliczenia zakończone.")}
+                    </p>
+                )}
+            </section>
+        </aside>
+    );
+    const goalsPanel = (
+        <div className="optimizer-flow-configuration optimizer-flow-goals">
+            <OptimizerPhaseHeading
+                number={reorganizing ? "02" : "03"}
+                title={workflow.goal}
+                description={workflow.description}
+                headingRef={goalsHeading}
+            />
+            <OptimizerGoalsColumn
+                activeMobileColumn={activeMobileColumn === "bonuses" ? "bonuses" : "priorities"}
+                advisorSection="goals"
+                settings={optimizerSettings}
+                onSettingsChange={onOptimizerSettingsChange}
+                stats={stats}
+                gameRules={gameRules}
+                priorities={displayedPriorities}
+                priorityCount={prioritizedBonuses.length}
+                availableBonuses={availableBonuses}
+                searchQuery={searchQuery}
+                selectedCategory={selectedCategory}
+                categoryLabels={drifCategories}
+                onSearchChange={setSearchQuery}
+                onCategoryChange={setSelectedCategory}
+                onSelectBonus={(bonus) => {
+                    selectBonus(bonus);
+                    setActiveMobileColumn("priorities");
+                }}
+                sortDirection={prioritySortDirection}
+                categorySorted={categorySorted}
+                hiddenPriorityCategories={hiddenPriorityCategories}
+                priorityCategoryCounts={priorityCategoryCounts}
+                expandedPriorities={expandedPriorities}
+                currentDetails={currentModDetails}
+                onTogglePriority={toggleExpanded}
+                onRemovePriority={removeBonus}
+                onUpdatePriority={updateBonus}
+                configFiles={configFiles}
+                onSort={sortByPriority}
+                onSortCategories={toggleCategorySorting}
+                onTogglePriorityCategory={togglePriorityCategory}
+                onShowAllPriorityCategories={showAllPriorityCategories}
+                onToggleExpanded={toggleAllExpanded}
+                onClear={clearAll}
+                isOptimizing={isOptimizing}
+                reorganizationStatus={displayedStatus}
+            />
+        </div>
+    );
+    const resultPanel = (
+        <section className="optimizer-flow-result" aria-label={t("Wynik i archiwum")}>
+            <OptimizerPhaseHeading
+                number="04"
+                title="Wynik"
+                description={workflow.result}
+                headingRef={resultHeading}
+            />
+            <OptimizerReportColumn
+                archive={
+                    <AnalysisArchive
+                        document={analysisDocument}
+                        busy={isOptimizing}
+                        data={data}
+                        gameRules={gameRules}
+                    />
+                }
+                active
+                advisory={optimizerSettings.mode === "ADVISOR"}
+                isOptimizing={isOptimizing}
+                elapsedSeconds={optimizationElapsedSeconds}
+                startedAt={optimizationStartedAt}
+                status={displayedStatus}
+                lastDurationSeconds={lastOptimizationDurationSeconds}
+                currentDetails={reportModDetails}
+                displayedVariant={displayedVariant}
+                maxCaps={gameRules?.drifMaxCaps}
+                translations={gameRules?.bonusTranslations}
+                activeVariantIndex={activeVariantIndex}
+                onSelectVariant={(_variant, variantIndex) => setActiveVariantIndex(variantIndex)}
+                onApplyVariant={handleApplyVariant}
+                canUndoReorganization={canUndoReorganization}
+                reorganizationUndoWarning={reorganizationUndoWarning}
+                onUndoReorganization={handleUndoReorganization}
+            />
+        </section>
+    );
+    return (
+        <OptimizerLabelContext.Provider value={labels}>
+            <div
+                className={`optimizer-console ${optimizerSettings.mode === "REORGANIZE" ? "is-reorganization" : advisory ? "is-advisor" : ""}`}
+            >
+                <OptimizerWorkflowIntro
                     settings={optimizerSettings}
                     onChange={onOptimizerSettingsChange}
+                    disabled={isOptimizing}
+                    onPick={() => setActiveMobileColumn("priorities")}
                 />
                 <AppNotice
                     notice={
@@ -119,137 +367,28 @@ const OptimizerPanel = ({
                 />
                 <OptimizerMobileNavigation
                     activeColumn={activeMobileColumn}
-                    priorityCount={
-                        optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                        optimizerSettings.configurationMode === "SIMPLE"
-                            ? 1
-                            : prioritizedBonuses.length
-                    }
-                    onChange={setActiveMobileColumn}
+                    priorityCount={prioritizedBonuses.length}
+                    onChange={selectColumn}
                     mode={optimizerSettings.mode}
-                    configurationMode={optimizerSettings.configurationMode}
                 />
-                <div className="optimizer-main-grid">
-                    <OptimizerLocksColumn
-                        active={activeMobileColumn === "slots"}
-                        slots={requestData.slots}
-                        items={data.items}
-                        drifs={data.drifs}
-                        lockedSlots={lockedSlots}
-                        lockedDrifs={lockedDrifs}
-                        onToggleSlot={toggleSlotLock}
-                        onToggleDrif={toggleDrifLock}
-                        mode={optimizerSettings.mode}
-                        exclusions={
-                            optimizerSettings.mode === "ADVISOR" && (
-                                <AdvisorExclusions
-                                    settings={optimizerSettings}
-                                    onChange={onOptimizerSettingsChange}
-                                    data={data}
-                                    gameRules={gameRules}
-                                />
-                            )
-                        }
-                    />
-
-                    <OptimizerGoalsColumn
-                        activeMobileColumn={activeMobileColumn}
-                        settings={optimizerSettings}
-                        onSettingsChange={onOptimizerSettingsChange}
-                        stats={stats}
-                        gameRules={gameRules}
-                        priorities={displayedPriorities}
-                        priorityCount={prioritizedBonuses.length}
-                        availableBonuses={availableBonuses}
-                        searchQuery={searchQuery}
-                        selectedCategory={selectedCategory}
-                        categoryLabels={drifCategories}
-                        onSearchChange={setSearchQuery}
-                        onCategoryChange={setSelectedCategory}
-                        onSelectBonus={(bonus) => {
-                            selectBonus(bonus);
-                            setActiveMobileColumn("priorities");
-                        }}
-                        sortDirection={prioritySortDirection}
-                        categorySorted={categorySorted}
-                        hiddenPriorityCategories={hiddenPriorityCategories}
-                        priorityCategoryCounts={priorityCategoryCounts}
-                        expandedPriorities={expandedPriorities}
-                        currentDetails={currentModDetails}
-                        onTogglePriority={toggleExpanded}
-                        onRemovePriority={removeBonus}
-                        onUpdatePriority={updateBonus}
-                        configFiles={configFiles}
-                        onSort={sortByPriority}
-                        onSortCategories={toggleCategorySorting}
-                        onTogglePriorityCategory={togglePriorityCategory}
-                        onShowAllPriorityCategories={showAllPriorityCategories}
-                        onToggleExpanded={toggleAllExpanded}
-                        onClear={clearAll}
-                        isOptimizing={isOptimizing}
-                        reorganizationStatus={displayedStatus}
-                    />
-                    <OptimizerReportColumn
-                        archive={
-                            <AnalysisArchive
-                                document={analysisDocument}
-                                busy={isOptimizing}
-                                data={data}
-                                gameRules={gameRules}
-                            />
-                        }
-                        active={activeMobileColumn === "result"}
-                        advisory={optimizerSettings.mode === "ADVISOR"}
-                        isOptimizing={isOptimizing}
-                        elapsedSeconds={optimizationElapsedSeconds}
-                        startedAt={optimizationStartedAt}
-                        status={displayedStatus}
-                        lastDurationSeconds={lastOptimizationDurationSeconds}
-                        currentDetails={reportModDetails}
-                        displayedVariant={displayedVariant}
-                        maxCaps={gameRules?.drifMaxCaps}
-                        translations={gameRules?.bonusTranslations}
-                        activeVariantIndex={activeVariantIndex}
-                        onSelectVariant={(_variant, variantIndex) =>
-                            setActiveVariantIndex(variantIndex)
-                        }
-                        onApplyVariant={handleApplyVariant}
-                        canUndoReorganization={canUndoReorganization}
-                        reorganizationUndoWarning={reorganizationUndoWarning}
-                        onUndoReorganization={handleUndoReorganization}
-                    />
-                </div>
-            </div>
-            <div className="optimizer-run-bar">
-                <OptimizerRunAction
-                    priorityCount={
-                        ["ADVISOR", "REORGANIZE"].includes(optimizerSettings.mode) ||
-                        (optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                            optimizerSettings.configurationMode === "SIMPLE")
-                            ? 1
-                            : prioritizedBonuses.length
-                    }
-                    isOptimizing={isOptimizing}
-                    disabled={Boolean(
-                        optimizerSettings.mode === "REORGANIZE" &&
-                        (reorganizationCheck?.blocked ||
-                            reorganizationCheck?.alreadySatisfied ||
-                            (displayedStatus?.applied &&
-                                displayedStatus.reorganizationOptions &&
-                                displayedStatus.reorganizationOptions.task !== "ARRANGE"))
+                <div className="optimizer-main-grid optimizer-flow-grid">
+                    {reorganizing ? (
+                        <>
+                            {railPanel}
+                            <div className="optimizer-flow-reorganization-locks">{locksPanel}</div>
+                            {goalsPanel}
+                            {optionsPanel}
+                            {resultPanel}
+                        </>
+                    ) : (
+                        <>
+                            {optionsPanel}
+                            {railPanel}
+                            {goalsPanel}
+                            {resultPanel}
+                        </>
                     )}
-                    elapsedSeconds={optimizationElapsedSeconds}
-                    startedAt={optimizationStartedAt}
-                    lastDurationSeconds={lastOptimizationDurationSeconds}
-                    hasResult={Boolean(optimizationStatus)}
-                    onRun={handleOptimizeClick}
-                    onCancel={handleCancel}
-                    mode={optimizerSettings.mode}
-                    simple={
-                        optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-                        optimizerSettings.configurationMode === "SIMPLE"
-                    }
-                />
+                </div>
             </div>
         </OptimizerLabelContext.Provider>
     );

@@ -101,6 +101,13 @@ describe("BuilderWorkspace", () => {
         expect(screen.getByRole("status")).toBeEmptyDOMElement();
     });
 
+    it("keeps the result section available without a redundant jump button", () => {
+        render(<BuilderWorkspace {...props} />);
+        expect(screen.queryByRole("button", { name: "Statystyki buildu" })).not.toBeInTheDocument();
+        expect(screen.getByText("Statystyki")).toBeVisible();
+        expect(props.onCalculateStats).not.toHaveBeenCalled();
+    });
+
     it("keeps an inactive builder outside the active workspace landmark", () => {
         render(<BuilderWorkspace {...props} active={false} />);
 

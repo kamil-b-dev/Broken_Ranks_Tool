@@ -7,14 +7,14 @@
     padding: 3px;
     border: 1px solid #635239;
     background: #100e0c;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
 }
 .language-switcher button {
     min-width: 36px;
     min-height: 36px;
     border: 1px solid transparent;
     background: transparent;
-    color: #b6afa3;
+    color: var(--ui-text-muted);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;

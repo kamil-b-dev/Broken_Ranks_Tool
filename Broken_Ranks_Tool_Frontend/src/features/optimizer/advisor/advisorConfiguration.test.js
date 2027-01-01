@@ -119,12 +119,12 @@ describe("advisor configuration", () => {
             rules
         );
         expect(restored).toMatchObject({
-            advisorSearch: settings.advisorSearch,
+            advisorSearch: { ...settings.advisorSearch, timeBudgetMs: 4000 },
             advisorAllowedChanges: settings.advisorAllowedChanges,
         });
     });
 
-    it("normalizes imported analysis budgets to a supported option", () => {
+    it("uses the fixed analysis budget for imported and requested settings", () => {
         const restored = parseOptimizerConfigPayload(
             createOptimizerConfigPayload([], {
                 mode: "ADVISOR",
@@ -133,11 +133,11 @@ describe("advisor configuration", () => {
             rules
         );
 
-        expect(restored.advisorSearch.timeBudgetMs).toBe(3000);
+        expect(restored.advisorSearch.timeBudgetMs).toBe(4000);
         expect(
             buildAdvisorConfiguration({ advisorSearch: { timeBudgetMs: 2750 } }, {}, rules).advisor
                 .timeBudgetMs
-        ).toBe(3000);
+        ).toBe(4000);
     });
 
     it("does not enable item purchases when an imported changes object omits them", () => {

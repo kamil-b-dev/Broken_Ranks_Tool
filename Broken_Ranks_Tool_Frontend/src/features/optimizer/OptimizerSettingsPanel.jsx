@@ -1,25 +1,68 @@
+import { useId } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { OPTIMIZER_MODE_COPY } from "./optimizerModeCopy";
+import OptimizerModeIcon from "./OptimizerModeIcon";
 const MODES = [
     ["BUILD_FROM_SCRATCH", "Od zera"],
     ["ADVISOR", "Doradca"],
     ["REORGANIZE", "Reorganizacja"],
 ];
 
+/** Keep the visible description separate from the button's accessible name.
+ * The native button covers the entire option through the stretched hit target. */
+const ModeChoice = ({
+    className,
+    label,
+    description,
+    onClick,
+    current,
+    pressed,
+    disabled,
+    marker,
+}) => {
+    const descriptionId = useId();
+    return (
+        <div className={className}>
+            <button
+                className="optimizer-mode-choice-button"
+                type="button"
+                disabled={disabled}
+                aria-current={current ? "page" : undefined}
+                aria-pressed={pressed}
+                aria-describedby={descriptionId}
+                onClick={onClick}
+            >
+                {marker && (
+                    <span className="optimizer-choice-marker" aria-hidden="true">
+                        {marker}
+                    </span>
+                )}
+                <strong>{label}</strong>
+            </button>
+            <small id={descriptionId}>{description}</small>
+        </div>
+    );
+};
+
 /** Switches between the optimizer and advisor workspaces. */
-export const OptimizerModeNavigation = ({ settings, onChange }) => {
+export const OptimizerModeNavigation = ({ settings, onChange, disabled = false, onPick }) => {
     const { t } = useTranslation();
     return (
         <nav className="optimizer-mode-navigation" aria-label={t("Tryb optymalizatora")}>
             {MODES.map(([value, label]) => (
-                <button
+                <ModeChoice
                     key={value}
-                    type="button"
                     className="optimizer-mode-window"
-                    aria-current={settings.mode === value ? "page" : undefined}
-                    onClick={() => onChange({ ...settings, mode: value })}
-                >
-                    <strong>{t(label)}</strong>
-                </button>
+                    current={settings.mode === value}
+                    disabled={disabled}
+                    marker={<OptimizerModeIcon mode={value} />}
+                    label={t(label)}
+                    description={t(OPTIMIZER_MODE_COPY[value])}
+                    onClick={() => {
+                        onChange({ ...settings, mode: value });
+                        onPick?.(value);
+                    }}
+                />
             ))}
         </nav>
     );
@@ -71,18 +114,18 @@ const VariantsOptions = ({ settings, onChange, label }) => {
 };
 
 /** Shows only settings meaningful for the currently selected workspace. */
-const OptimizerSettingsPanel = ({ settings, onChange }) => {
+const OptimizerSettingsPanel = ({ settings, onChange, section = "all" }) => {
     const { t } = useTranslation();
 
     const advisory = settings.mode === "ADVISOR";
     const reorganize = settings.mode === "REORGANIZE";
-    const configurationMode = settings.configurationMode || "ADVANCED";
-    if (reorganize) return null;
+    const showOptions = section !== "choice";
+    if (reorganize || !showOptions) return null;
     return (
         <section className="optimizer-settings-strip" hidden={reorganize}>
-            <h3>{t("Ustawienia")}</h3>
+            <h3 className={section === "options" ? "sr-only" : undefined}>{t("Ustawienia")}</h3>
             <div className="optimizer-settings-options">
-                {advisory && (
+                {advisory && showOptions && (
                     <label className="flex items-center gap-3 text-[11px] text-stone-400">
                         {t("Profil buildu")}
                         <select
@@ -98,29 +141,7 @@ const OptimizerSettingsPanel = ({ settings, onChange }) => {
                         </select>
                     </label>
                 )}
-                {!advisory && !reorganize && (
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="optimizer-settings-mode flex border border-purple-900/80 optimizer-accent-frame bg-black p-0.5">
-                            {[
-                                ["SIMPLE", "Prosty"],
-                                ["ADVANCED", "Zaawansowany"],
-                            ].map(([value, label]) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    aria-pressed={configurationMode === value}
-                                    onClick={() =>
-                                        onChange({ ...settings, configurationMode: value })
-                                    }
-                                    className={`px-3 py-1 text-[10px] uppercase tracking-wider ${configurationMode === value ? "bg-purple-900 optimizer-accent-surface text-purple-100 optimizer-accent-text" : "text-stone-400"}`}
-                                >
-                                    {t(label)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                )}
-                {!advisory && !reorganize && configurationMode === "ADVANCED" && (
+                {showOptions && !advisory && (
                     <label className="optimizer-settings-choice flex items-center gap-3 cursor-pointer select-none">
                         <input
                             type="checkbox"
@@ -141,7 +162,7 @@ const OptimizerSettingsPanel = ({ settings, onChange }) => {
                         </span>
                     </label>
                 )}
-                {!advisory && !reorganize && configurationMode === "ADVANCED" && (
+                {showOptions && !advisory && (
                     <label className="optimizer-settings-choice flex items-center gap-3 cursor-pointer select-none">
                         <input
                             type="checkbox"
@@ -165,20 +186,17 @@ const OptimizerSettingsPanel = ({ settings, onChange }) => {
                         </span>
                     </label>
                 )}
-                {!advisory &&
-                    !reorganize &&
-                    configurationMode === "ADVANCED" &&
-                    !settings.backpackOnly && (
-                        <VariantsOptions
-                            settings={settings}
-                            onChange={onChange}
-                            label={t(
-                                advisory
-                                    ? "Pokaż alternatywne rekomendacje"
-                                    : "Obliczaj dodatkowe warianty"
-                            )}
-                        />
-                    )}
+                {showOptions && !advisory && !settings.backpackOnly && (
+                    <VariantsOptions
+                        settings={settings}
+                        onChange={onChange}
+                        label={t(
+                            advisory
+                                ? "Pokaż alternatywne rekomendacje"
+                                : "Obliczaj dodatkowe warianty"
+                        )}
+                    />
+                )}
             </div>
         </section>
     );

@@ -10,12 +10,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.RARITY;
+import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.ModifierValueRules;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.dto.EquipmentRequest;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.entity.templates.DrifTemplate;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.entity.templates.ItemTemplate;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.calculator.processor.ItemStatProcessor;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.validator.EquipmentPlacementRules;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.validator.UpgradeLevelPolicy;
+import pl.brokenranks.tool.broken_ranks_tool.optimization.dto.OptimizationMode;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.dto.OptimizationRequest;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.model.SlotContext;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.engine.rules.DrifOptimizationMath;
@@ -85,33 +87,73 @@ final class OptimizationSlotContextFactory {
             int capacity,
             OptimizationRequest request,
             Map<Long, DrifTemplate> drifs) {
-        return drifs.values().stream()
-                .filter(placementRules::isValidDrif)
-                .filter(drif -> placementRules.isValidDrifSizeForTier(drif, item))
-                .filter(drif -> placementRules.isElementalDrifPositionValid(drif, slot))
-                .filter(drif -> request.getPriorities().containsKey(drif.getBonusType()))
-                .filter(
-                        drif ->
-                                OptimizationDrifSizeConstraints.maximum(
-                                                drif.getBonusType(), drif.getSize(), request)
-                                        > 0)
-                .collect(
-                        Collectors.toMap(
-                                drif -> drif.getBonusType().name() + ":" + drif.getSize().name(),
-                                Function.identity(),
-                                (left, right) -> preferMoreValuable(left, right, capacity),
-                                java.util.LinkedHashMap::new))
-                .values()
-                .stream()
-                .sorted(
-                        Comparator.comparing(
-                                        (DrifTemplate drif) ->
-                                                request.getPriorities()
-                                                        .getOrDefault(drif.getBonusType(), 0),
-                                        Comparator.reverseOrder())
-                                .thenComparing(drif -> drif.getBonusType().name())
-                                .thenComparing(DrifTemplate::getId))
+        List<DrifTemplate> eligible =
+                drifs.values().stream()
+                        .filter(placementRules::isValidDrif)
+                        .filter(drif -> placementRules.isValidDrifSizeForTier(drif, item))
+                        .filter(drif -> placementRules.isElementalDrifPositionValid(drif, slot))
+                        .filter(drif -> request.getPriorities().containsKey(drif.getBonusType()))
+                        .filter(
+                                drif ->
+                                        OptimizationDrifSizeConstraints.maximum(
+                                                        drif.getBonusType(),
+                                                        drif.getSize(),
+                                                        request)
+                                                > 0)
+                        .collect(
+                                Collectors.toMap(
+                                        drif ->
+                                                drif.getBonusType().name()
+                                                        + ":"
+                                                        + drif.getSize().name(),
+                                        Function.identity(),
+                                        (left, right) -> preferMoreValuable(left, right, capacity),
+                                        java.util.LinkedHashMap::new))
+                        .values()
+                        .stream()
+                        .sorted(
+                                Comparator.comparing(
+                                                (DrifTemplate drif) ->
+                                                        request.getPriorities()
+                                                                .getOrDefault(
+                                                                        drif.getBonusType(), 0),
+                                                Comparator.reverseOrder())
+                                        .thenComparing(drif -> drif.getBonusType().name())
+                                        .thenComparing(DrifTemplate::getId))
+                        .collect(Collectors.toCollection(ArrayList::new));
+        if (request.getMode() != OptimizationMode.BUILD_FROM_SCRATCH || request.isBackpackOnly())
+            return eligible;
+
+        // A larger freely obtainable drif costs the same power at the same level.
+        // Keep smaller sizes if a user-defined size range may require them, or if
+        // a future catalogue contains a larger but weaker template.
+        return eligible.stream()
+                .filter(drif -> !dominatedSize(drif, eligible, request))
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private boolean dominatedSize(
+            DrifTemplate drif, List<DrifTemplate> eligible, OptimizationRequest request) {
+        if (!OptimizationDrifSizeConstraints.ranges(drif.getBonusType(), request).isEmpty()) {
+            return false;
+        }
+        return eligible.stream()
+                .anyMatch(
+                        larger ->
+                                larger.getBonusType() == drif.getBonusType()
+                                        && larger.getSize().ordinal() > drif.getSize().ordinal()
+                                        && java.util.stream.IntStream.rangeClosed(
+                                                        1, drif.getSize().getMaxLevel())
+                                                .allMatch(
+                                                        level ->
+                                                                directedValue(larger, level)
+                                                                        >= directedValue(
+                                                                                drif, level)));
+    }
+
+    private double directedValue(DrifTemplate drif, int level) {
+        return ModifierValueRules.directed(
+                drif.getBonusType(), DrifOptimizationMath.calculateDrifValue(drif, level));
     }
 
     private DrifTemplate preferMoreValuable(

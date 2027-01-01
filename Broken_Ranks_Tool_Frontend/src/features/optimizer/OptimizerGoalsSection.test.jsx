@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import OptimizerGoalsSection from "./OptimizerGoalsSection";
 import { OptimizerLabelContext } from "./optimizerLabelContext";
@@ -16,6 +16,22 @@ const goal = {
 };
 
 describe("OptimizerGoalsSection", () => {
+    it("labels the result columns once instead of repeating labels in every row", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[goal, { ...goal, statKey: "armor", bonusName: "Pancerz" }]}
+                currentDetails={[]}
+            />
+        );
+        const table = screen.getByRole("table", { name: "Realizacja celów" });
+        expect(within(table).getAllByRole("columnheader", { name: "Liczba drifów" })).toHaveLength(
+            1
+        );
+        expect(within(table).getAllByRole("row")).toHaveLength(3);
+        for (const row of within(table).getAllByRole("row").slice(1)) {
+            expect(within(row).queryByText("Liczba drifów")).not.toBeInTheDocument();
+        }
+    });
     it("renames a missed goal while keeping its values, counts and satisfaction state", () => {
         const original = structuredClone(goal);
         const view = (mode) => (
@@ -106,6 +122,35 @@ describe("OptimizerGoalsSection", () => {
         );
         expect(screen.getByText(label)).toBeInTheDocument();
     });
+    it("counts achieved goals from the same evaluation for each selected variant", () => {
+        const second = {
+            ...goal,
+            statKey: "armor",
+            bonusName: "Pancerz",
+            calculatorValue: "15%",
+            targetLabel: "15%",
+        };
+        const goals = [goal, second];
+        const renderResult = (activeVariant) => (
+            <OptimizerGoalsSection
+                goals={goals}
+                currentDetails={[]}
+                activeVariant={activeVariant}
+            />
+        );
+        const view = render(renderResult(undefined));
+        expect(screen.getByText("Osiągnięte cele: 1/2")).toBeInTheDocument();
+        view.rerender(
+            renderResult({
+                main: false,
+                calculationResult: { stats: { criticalChance: "12%", armor: "15%" } },
+            })
+        );
+        expect(screen.getByText("Osiągnięte cele: 2/2")).toBeInTheDocument();
+        expect(screen.getAllByText("Osiągnięty")).toHaveLength(2);
+        expect(screen.getAllByTitle("Cel")).toHaveLength(2);
+    });
+
     it("does not add placeholder copy without optimization results", () => {
         const { container } = render(
             <OptimizerGoalsSection currentDetails={[{ key: "a" }, { key: "b" }]} />
@@ -131,6 +176,26 @@ describe("OptimizerGoalsSection", () => {
         expect(screen.getByText("Bez kary")).toBeInTheDocument();
     });
 
+    it("keeps a nonzero penalty visible, rather than describing every zero penalty", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[goal]}
+                currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 15 }]}
+            />
+        );
+        expect(screen.getByText("−15%")).toHaveAttribute("title", "Kara za powtórzenia");
+    });
+
+    it("shows the achieved value when no percentage target was set", () => {
+        render(
+            <OptimizerGoalsSection
+                goals={[{ ...goal, targetLabel: null, calculatorValue: "16.67%" }]}
+                currentDetails={[{ key: goal.statKey, count: 2, penaltyPercent: 0 }]}
+            />
+        );
+        expect(screen.getByTitle("Wynik")).toHaveTextContent("16.67%");
+        expect(screen.getByText("Bez kary")).toBeInTheDocument();
+    });
     it("evaluates negative-cap goals in the inverse direction", () => {
         render(
             <OptimizerGoalsSection

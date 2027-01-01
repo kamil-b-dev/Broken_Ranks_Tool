@@ -15,7 +15,7 @@ const drifSort = (left, right) =>
 
 const readBuildDrifs = (build, drifById, gameRules) => {
     const entriesById = new Map();
-    Object.values(getBuildSlots(build)).forEach((slot) => {
+    Object.entries(getBuildSlots(build)).forEach(([slotKey, slot]) => {
         (slot?.drifIds || []).forEach((id, index) => {
             if (!isPopulatedId(id)) return;
             const template = drifById.get(String(id));
@@ -35,14 +35,22 @@ const readBuildDrifs = (build, drifById, gameRules) => {
                     template?.description ||
                     gameRules.bonusTranslations?.[bonusType] ||
                     `Drif #${key}`,
+                bonusType,
                 bonusLabel: gameRules.bonusTranslations?.[bonusType] || bonusType,
                 category,
                 size,
                 count: 0,
                 levels: [],
+                locations: [],
             };
             existing.count += 1;
             if (level != null) existing.levels.push(level);
+            const itemId = slot?.itemId ?? null;
+            existing.locations.push({
+                slotKey,
+                itemId,
+                level,
+            });
             entriesById.set(key, existing);
         });
     });
@@ -52,7 +60,15 @@ const readBuildDrifs = (build, drifById, gameRules) => {
 const summarizeDrifEntries = (entriesById) => {
     const entries = [...entriesById.values()];
     const allLevels = entries.flatMap((entry) => entry.levels);
+    const locationsByBonus = new Map();
+    entries.forEach((entry) => {
+        if (!entry.bonusType) return;
+        const sources = locationsByBonus.get(entry.bonusType) || [];
+        sources.push({ id: entry.id, name: entry.name, locations: entry.locations });
+        locationsByBonus.set(entry.bonusType, sources);
+    });
     return {
+        locationsByBonus,
         total: entries.reduce((sum, entry) => sum + entry.count, 0),
         averageLevel: allLevels.length
             ? allLevels.reduce((sum, level) => sum + level, 0) / allLevels.length
@@ -84,27 +100,75 @@ const summarizeDrifEntries = (entriesById) => {
     };
 };
 
+// Prefer the same item and slot when identifying shared copies, then the same item or slot.
+const splitSharedLocations = (matches, count) => {
+    const remaining = matches.map((entry) => [...entry.locations]);
+    const shared = matches.map(() => []);
+    const sameItem = (left, right) =>
+        left.itemId != null && right.itemId != null && String(left.itemId) === String(right.itemId);
+    const sameSlot = (left, right) => left.slotKey === right.slotKey;
+
+    const takeMatches = (matchesLocation) => {
+        let index = 0;
+        while (index < remaining[0].length && shared[0].length < count) {
+            const candidate = remaining[0][index];
+            const indexes = [
+                index,
+                ...remaining
+                    .slice(1)
+                    .map((locations) =>
+                        locations.findIndex((location) => matchesLocation(candidate, location))
+                    ),
+            ];
+            if (indexes.some((position) => position < 0)) {
+                index += 1;
+                continue;
+            }
+            indexes.forEach((position, buildIndex) => {
+                shared[buildIndex].push(remaining[buildIndex].splice(position, 1)[0]);
+            });
+        }
+    };
+
+    takeMatches((left, right) => sameItem(left, right) && sameSlot(left, right));
+    takeMatches(sameItem);
+    takeMatches(sameSlot);
+    while (shared[0].length < count) {
+        remaining.forEach((locations, index) => shared[index].push(locations.shift()));
+    }
+    return { shared, remaining };
+};
+
 /** Compares the concrete drif templates, sizes, categories, counts, and levels in builds. */
 export const createDrifComposition = (builds, drifs = [], gameRules = {}) => {
     const drifById = new Map(drifs.map((drif) => [String(drif.id), drif]));
     const entriesByBuild = builds.map((build) => readBuildDrifs(build, drifById, gameRules));
     const allIds = new Set(entriesByBuild.flatMap((entries) => [...entries.keys()]));
     const common = [];
+    const remainingById = new Map();
 
     allIds.forEach((id) => {
         const matches = entriesByBuild.map((entries) => entries.get(id)).filter(Boolean);
         if (matches.length !== builds.length) return;
         const sharedCount = Math.min(...matches.map((entry) => entry.count));
-        const levels = matches.flatMap((entry) => entry.levels.slice(0, sharedCount));
+        const { shared, remaining } = splitSharedLocations(matches, sharedCount);
+        remainingById.set(id, remaining);
+        const { name, bonusType, bonusLabel, category, size } = matches[0];
         common.push({
-            ...matches[0],
+            id,
+            name,
+            bonusType,
+            bonusLabel,
+            category,
+            size,
             count: sharedCount,
-            minimumLevel: levels.length ? Math.min(...levels) : null,
-            maximumLevel: levels.length ? Math.max(...levels) : null,
+            locationsByBuild: builds.map((build, index) => ({
+                id: build.id,
+                locations: shared[index],
+            })),
         });
     });
     common.sort(drifSort);
-    const commonCountById = new Map(common.map((entry) => [entry.id, entry.count]));
 
     return {
         builds: builds.map((build, index) => ({
@@ -118,10 +182,18 @@ export const createDrifComposition = (builds, drifs = [], gameRules = {}) => {
             name: build.name,
             entries: [...entriesByBuild[index].values()]
                 .flatMap((entry) => {
-                    const sharedCount = commonCountById.get(entry.id) || 0;
-                    const count = entry.count - sharedCount;
-                    return count > 0
-                        ? [{ ...entry, count, levels: entry.levels.slice(sharedCount) }]
+                    const locations = remainingById.get(entry.id)?.[index] ?? entry.locations;
+                    return locations.length
+                        ? [
+                              {
+                                  ...entry,
+                                  count: locations.length,
+                                  locations,
+                                  levels: locations
+                                      .map((location) => location.level)
+                                      .filter((level) => level != null),
+                              },
+                          ]
                         : [];
                 })
                 .sort(drifSort),

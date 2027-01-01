@@ -4,12 +4,13 @@ export const DEFAULT_ADVISOR_CHANGES = {
     drifs: false,
     drifUpgrades: false,
 };
+export const ADVISOR_TIME_BUDGET_MS = 4000;
 export const DEFAULT_ADVISOR_SEARCH = {
     strategy: "MINIMUM_CHANGE",
     targetMode: "MAXIMIZE",
     target: "",
     maxActions: 3,
-    timeBudgetMs: 3000,
+    timeBudgetMs: ADVISOR_TIME_BUDGET_MS,
     limitBenefitToTarget: false,
 };
 
@@ -22,22 +23,12 @@ export const ADVISOR_PURCHASE_SCOPES = [
 export const normalizeAdvisorPurchaseScope = (value) =>
     ADVISOR_PURCHASE_SCOPES.some(([key]) => key === value) ? value : "GOAL_ONLY";
 
-export const ADVISOR_TIME_BUDGETS = [3000, 6000];
-
 export const advisorNumber = (value) =>
     Number.parseFloat(
         String(value ?? 0)
             .replaceAll("%", "")
             .replace(",", ".")
     ) || 0;
-
-export const normalizeAdvisorTimeBudget = (value) => {
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return DEFAULT_ADVISOR_SEARCH.timeBudgetMs;
-    return ADVISOR_TIME_BUDGETS.reduce((closest, candidate) =>
-        Math.abs(candidate - parsed) < Math.abs(closest - parsed) ? candidate : closest
-    );
-};
 
 export const advisorModifiers = (stats, gameRules) =>
     Object.entries(gameRules.bonusTranslations || {})
@@ -116,7 +107,7 @@ export const buildAdvisorConfiguration = (settings, stats, gameRules, characterS
                 ? search.strategy
                 : "MINIMUM_CHANGE",
             maxActions: Math.max(1, Math.min(10, Number(search.maxActions) || 3)),
-            timeBudgetMs: normalizeAdvisorTimeBudget(search.timeBudgetMs),
+            timeBudgetMs: ADVISOR_TIME_BUDGET_MS,
             ...(search.targetMode === "VALUE" ? { targetValue: target } : {}),
             ...(search.targetMode === "GAIN" ? { targetGain: target } : {}),
         },

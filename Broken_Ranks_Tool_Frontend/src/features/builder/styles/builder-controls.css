@@ -202,7 +202,7 @@
 
 .database-item-copy small {
     overflow: hidden;
-    color: #766a5d;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.52rem;
     letter-spacing: 0.09em;
@@ -311,7 +311,7 @@
     flex-direction: column;
     justify-content: center;
     padding: 2rem 1rem;
-    color: #756c61;
+    color: var(--ui-text-dim);
     text-align: center;
     background: radial-gradient(circle at center, rgba(132, 91, 43, 0.08), transparent 10rem);
 }
@@ -370,7 +370,7 @@
 }
 
 .gear-item-preview small {
-    color: #756d64;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.58rem;
 }
@@ -426,7 +426,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 0.35rem;
-    color: #6f685f;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.58rem;
     letter-spacing: 0.08em;

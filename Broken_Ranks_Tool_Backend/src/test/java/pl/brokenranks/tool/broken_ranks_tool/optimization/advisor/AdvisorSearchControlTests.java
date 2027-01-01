@@ -1,5 +1,6 @@
 package pl.brokenranks.tool.broken_ranks_tool.optimization.advisor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -111,14 +112,15 @@ class AdvisorSearchControlTests {
     }
 
     @Test
-    void acceptsOnlyDocumentedAnalysisBudgets() {
+    void fixesLegacyBudgetsAndRejectsUnsupportedValues() {
         AdvisorOptionsValidator validator = new AdvisorOptionsValidator();
-        for (int budget : new int[] {3000, 6000}) {
+        for (int budget : new int[] {3000, 4000, 6000}) {
             AdvisorOptions options = options();
             options.setTimeBudgetMs(budget);
+            assertEquals(AdvisorOptions.TIME_BUDGET_MS, options.getTimeBudgetMs());
             assertTrue(validator.valid(options));
         }
-        for (int budget : new int[] {200, 2999, 4000, 6001}) {
+        for (int budget : new int[] {200, 2999, 4500, 6001}) {
             AdvisorOptions options = options();
             options.setTimeBudgetMs(budget);
             assertFalse(validator.valid(options));

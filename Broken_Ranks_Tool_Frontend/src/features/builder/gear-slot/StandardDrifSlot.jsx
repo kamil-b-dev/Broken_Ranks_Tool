@@ -1,4 +1,7 @@
+import { modifierCategoryAttrs, stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import {
     DRIF_MULTIPLIERS,
     getDrifMaxLevel,
@@ -61,14 +64,12 @@ const StandardDrifSlot = ({
     const currentType = drifTypes[index] || "";
     const usedTypes = selectedDrifs
         .map((id, position) =>
-            position !== index && id
-                ? drifs.find((drif) => String(drif.id) === String(id))?.bonusType
-                : null
+            position !== index && id ? findCatalogTemplate(drifs, id)?.bonusType : null
         )
         .filter(Boolean);
     const hasOtherElemental = selectedDrifs.some((id, position) => {
         if (position === index || !id) return false;
-        const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+        const drif = findCatalogTemplate(drifs, id);
         return elementalTypes.includes(drif?.bonusType);
     });
     const allowed = drifs.filter((drif) => {
@@ -83,8 +84,9 @@ const StandardDrifSlot = ({
             sizeIndex <= maxDrifIndex
         );
     });
+    const names = useModifierNames();
     const grouped = groupByType(allowed);
-    const current = drifs.find((drif) => String(drif.id) === String(drifId));
+    const current = findCatalogTemplate(drifs, drifId);
     const currentCategory = current?.category || grouped[currentType]?.[0]?.category;
     const maximumLevel = current ? getDrifMaxLevel(current.size) : 21;
     const borderClass = locked
@@ -110,6 +112,7 @@ const StandardDrifSlot = ({
             )}
             <select
                 value={currentType}
+                {...modifierCategoryAttrs(currentCategory, currentType)}
                 aria-label={t("Wybierz rodzaj drifa {0}", [t(index + 1)])}
                 disabled={locked}
                 onChange={(event) => {
@@ -127,8 +130,18 @@ const StandardDrifSlot = ({
                     {t("Rodzaj")}
                 </option>
                 {Object.keys(grouped).map((type) => (
-                    <option key={type} value={type} className="bg-stone-950 text-stone-300">
-                        {t(formatGroupLabel(type, grouped[type], bonusTranslations))}
+                    <option
+                        key={type}
+                        value={type}
+                        className="bg-stone-950 text-stone-300"
+                        {...stoneModifierAttrs(grouped[type]?.[0])}
+                    >
+                        {t(
+                            names?.getDrifName(
+                                grouped[type]?.[0],
+                                formatGroupLabel(type, grouped[type], bonusTranslations)
+                            ) || formatGroupLabel(type, grouped[type], bonusTranslations)
+                        )}
                     </option>
                 ))}
             </select>

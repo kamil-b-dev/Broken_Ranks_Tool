@@ -1,11 +1,8 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 import { useOptimizerLabelContext } from "./optimizerLabelContext";
-import {
-    DRIF_CATEGORY_LABELS,
-    DRIF_CATEGORY_ORDER,
-    DRIF_CATEGORY_TEXT_CLASSES,
-} from "./optimizerDomain";
+import { DRIF_CATEGORY_LABELS, DRIF_CATEGORY_ORDER } from "./optimizerDomain";
 
 /** Displays and filters bonus types that can be added as optimizer priorities. */
 const OptimizerBonusColumn = ({
@@ -98,7 +95,8 @@ const OptimizerBonusColumn = ({
                                 }
                             />
                             <span
-                                className={`${DRIF_CATEGORY_TEXT_CLASSES[bonus.categoryKey] || "text-stone-400 group-hover:text-stone-200"}`}
+                                className="optimizer-modifier-name"
+                                {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}
                             >
                                 {t(getName(bonus.key, bonus.value))}
                             </span>

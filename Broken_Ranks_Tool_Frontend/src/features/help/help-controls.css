@@ -8,7 +8,7 @@
 }
 .help-link,
 .help-hint {
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     font-size: 14px;
     letter-spacing: normal;
     text-transform: none;
@@ -101,10 +101,7 @@
         inset 0 0 0 3px #09090a,
         0 3px 10px #0005;
     cursor: help;
-    font:
-        600 14px Inter,
-        system-ui,
-        sans-serif;
+    font: 600 14px var(--ui-font);
 }
 .help-hint button:hover {
     border-color: #e4ba70;
@@ -121,10 +118,7 @@
 .help-capacity-warning {
     margin: 6px 0;
     color: #fca5a5;
-    font:
-        13px/1.5 Inter,
-        system-ui,
-        sans-serif;
+    font: 13px/1.5 var(--ui-font);
 }
 
 @media (max-width: 600px) {

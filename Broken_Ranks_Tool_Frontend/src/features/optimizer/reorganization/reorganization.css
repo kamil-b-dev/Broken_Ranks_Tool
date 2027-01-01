@@ -203,11 +203,6 @@
     margin-top: 0.5rem;
     color: var(--ui-text-muted);
 }
-@media (min-width: 1024px) {
-    .is-reorganization .optimizer-main-grid {
-        grid-template-columns: minmax(14rem, 0.85fr) minmax(21rem, 1.2fr) minmax(21rem, 1.4fr);
-    }
-}
 @media (max-width: 480px) {
     .reorganization-target-fields {
         grid-template-columns: minmax(0, 1fr) 6rem;

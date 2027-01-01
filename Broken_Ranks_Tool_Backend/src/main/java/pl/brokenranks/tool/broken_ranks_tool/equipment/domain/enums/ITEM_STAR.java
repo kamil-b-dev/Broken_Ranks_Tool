@@ -23,13 +23,15 @@ public enum ITEM_STAR {
     private final double drifMod;
     private final int capacityBonus;
 
+    private static final ITEM_STAR[] STARS = values();
+
     /**
      * Returns the enum constant for an upgrade level.
      * @param level Upgrade level from 1 to 9.
      * @return Matching star constant, or {@code BRONZE_1} as the default.
      */
     public static ITEM_STAR fromLevel(int level) {
-        for (ITEM_STAR star : values()) {
+        for (ITEM_STAR star : STARS) {
             if (star.level == level) {
                 return star;
             }

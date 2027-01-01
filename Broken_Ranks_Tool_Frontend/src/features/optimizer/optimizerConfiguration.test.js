@@ -209,6 +209,118 @@ describe("optimizerConfiguration", () => {
         );
     });
 
+    it("migrates a former simple configuration to editable goals without forcing its old preferred counts", () => {
+        const keys = [
+            "DAMAGE_PHYSICAL",
+            "HIT_CHANCE_RANGED",
+            "STAMINA_USAGE_REDUCTION",
+            "CRITICAL_DAMAGE_CHANCE_REDUCTION",
+            "CRITICAL_DAMAGE_REDUCTION",
+            "DOUBLE_ATTACK_CHANCE",
+            "CRITICAL_CHANCE",
+            "DOUBLE_HIT_ROLL_CHANCE",
+            "DAMAGE_REDUCTION",
+            "PERCENTAGE_DAMAGE_REDUCTION",
+            "DAMAGE_REDUCTION_CHANCE",
+        ];
+        const rules = {
+            bonusTranslations: Object.fromEntries(keys.map((key) => [key, key])),
+            drifBasePowers: Object.fromEntries(keys.map((key) => [key, 1])),
+        };
+        const legacy = {
+            format: "broken-ranks-tool-optimizer-config",
+            version: 1,
+            settings: {
+                mode: "BUILD_FROM_SCRATCH",
+                configurationMode: "SIMPLE",
+                simpleProfile: "ARCHER",
+                simpleOptions: {
+                    damageDrifs: 12,
+                    accuracyDrifs: 7,
+                    percentageDamageReduction: true,
+                    damageReductionChance: true,
+                },
+                backpackOnly: true,
+                generateVariants: true,
+            },
+            priorities: [],
+        };
+        const imported = parseOptimizerConfigPayload(legacy, rules);
+        expect(imported.configurationMode).toBe("ADVANCED");
+        expect(imported.migrationNotice).toBeTruthy();
+        expect(imported.legacySimple.simpleOptions.damageDrifs).toBe(12);
+        expect(imported.priorities).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    key: "DAMAGE_PHYSICAL",
+                    weight: 30,
+                    min: 0,
+                    max: 12,
+                    maximize: true,
+                }),
+                expect.objectContaining({
+                    key: "HIT_CHANCE_RANGED",
+                    weight: 30,
+                    min: 0,
+                    max: 7,
+                    maximize: true,
+                }),
+                expect.objectContaining({ key: "PERCENTAGE_DAMAGE_REDUCTION", min: 1, max: 1 }),
+                expect.objectContaining({
+                    key: "CRITICAL_DAMAGE_CHANCE_REDUCTION",
+                    forcedPercentage: 9.5,
+                    forcePercentage: true,
+                }),
+            ])
+        );
+        expect(imported.backpackOnly).toBe(false);
+        expect(imported.generateVariants).toBe(false);
+        const request = buildOptimizationConfig(imported.priorities, imported);
+        expect(request.configurationMode).toBe("ADVANCED");
+        expect(request.simpleProfile).toBeUndefined();
+        const restored = parseOptimizerConfigPayload(
+            createOptimizerConfigPayload(imported.priorities, imported),
+            rules
+        );
+        expect(restored.priorities).toEqual(imported.priorities);
+        expect(restored.legacySimple).toEqual(imported.legacySimple);
+        expect(restored.migrationNotice).toBeNull();
+    });
+
+    it("preserves previous authored priorities when loading an old simple draft and keeps aspect-only profiles", () => {
+        const payload = {
+            format: "broken-ranks-tool-optimizer-config",
+            version: 1,
+            settings: {
+                mode: "BUILD_FROM_SCRATCH",
+                configurationMode: "SIMPLE",
+                simpleProfile: "MAGICAL_MENTAL",
+                simpleAspects: { DAMAGE: "KEY" },
+            },
+            priorities: [{ key: "CRITICAL_CHANCE", weight: 9, min: 1, max: 2 }],
+        };
+        const imported = parseOptimizerConfigPayload(payload, gameRules);
+        expect(imported.priorities).toHaveLength(1);
+        expect(imported.priorities[0]).toMatchObject({
+            key: "CRITICAL_CHANCE",
+            weight: 9,
+            min: 1,
+            max: 2,
+        });
+        expect(imported.legacySimple).toMatchObject({
+            simpleProfile: "MAGICAL_MENTAL",
+            simpleAspects: { DAMAGE: "KEY" },
+        });
+        expect(imported.migrationNotice).toContain("Zachowano");
+        const translated = parseOptimizerConfigPayload({ ...payload, priorities: [] }, gameRules);
+        expect(translated.priorities[0]).toMatchObject({
+            key: "CRITICAL_CHANCE",
+            weight: 29,
+            min: 0,
+            max: 12,
+        });
+    });
+
     it("builds a restricted simple contract and advanced size ranges", () => {
         const priority = {
             key: "CRITICAL_CHANCE",

@@ -1,6 +1,8 @@
+import { validImportedAnalysis } from "./analysisArchiveImport";
+
 export const ANALYSIS_ARCHIVE_KEY = "broken-ranks-tool.analysis-archive.v1";
 export const MAX_SAVED_ANALYSES = 100;
-const MAX_BYTES = 4 * 1024 * 1024;
+export const MAX_BYTES = 4 * 1024 * 1024;
 export const readAnalysisArchive = (storage = localStorage) => {
     const raw = storage.getItem(ANALYSIS_ARCHIVE_KEY);
     if (raw == null) return [];
@@ -26,7 +28,7 @@ export const readAnalysisArchive = (storage = localStorage) => {
         return value.entries;
     } catch {
         throw new Error(
-            "Archiwum analiz jest uszkodzone. Pobierz jego kopię przed odzyskaniem danych."
+            "Archiwum wyników jest uszkodzone. Pobierz jego kopię przed odzyskaniem danych."
         );
     }
 };
@@ -37,10 +39,12 @@ const mutate = async (update) => {
         );
     return navigator.locks.request(ANALYSIS_ARCHIVE_KEY, { mode: "exclusive" }, () => {
         const entries = update(readAnalysisArchive());
+        if (entries.length > MAX_SAVED_ANALYSES)
+            throw new Error("Archiwum mieści 100 wyników. Usuń wybrany starszy wynik.");
         const json = JSON.stringify({ version: 1, entries });
         if (new TextEncoder().encode(json).length > MAX_BYTES)
             throw new Error(
-                "Archiwum przekracza 4 MB. Usuń starszą analizę lub pobierz ją do pliku."
+                "Archiwum przekracza 4 MB. Usuń starszy wynik lub pobierz go do pliku."
             );
         localStorage.setItem(ANALYSIS_ARCHIVE_KEY, json);
         return entries;
@@ -49,10 +53,10 @@ const mutate = async (update) => {
 export const saveAnalysis = (document) =>
     mutate((entries) => {
         if (!document?.status || !document.input)
-            throw new Error("Brak zakończonej analizy do zapisania.");
+            throw new Error("Brak gotowego wyniku do zapisania.");
         if (entries.length >= MAX_SAVED_ANALYSES)
             throw new Error(
-                `Archiwum mieści ${MAX_SAVED_ANALYSES} analiz. Usuń wybraną starszą analizę.`
+                `Archiwum mieści ${MAX_SAVED_ANALYSES} wyników. Usuń wybrany starszy wynik.`
             );
         return [
             ...entries,
@@ -86,3 +90,41 @@ export const recoverAnalysisArchive = async () => {
         return [];
     });
 };
+
+// Import is append-only. A colliding ID is skipped when identical, or copied under
+// a fresh ID when its content differs. No active build or existing analysis is changed.
+export const exportAnalysisArchive = () =>
+    JSON.stringify({ version: 1, entries: readAnalysisArchive() });
+
+export async function importAnalysisArchive(file) {
+    // Allow whitespace in historical, pretty-printed single-analysis downloads;
+    // the canonical stored archive must still fit the 4 MiB limit.
+    if (!file || file.size > MAX_BYTES * 4) throw new Error("Plik wyników jest zbyt duży.");
+    let records;
+    try {
+        const value = JSON.parse(await file.text());
+        records = value?.version === 1 && Array.isArray(value.entries) ? value.entries : [value];
+        if (records.length > MAX_SAVED_ANALYSES || !records.every(validImportedAnalysis))
+            throw new Error();
+        if (new Set(records.map((record) => record.id)).size !== records.length) throw new Error();
+    } catch {
+        throw new Error("Plik nie zawiera poprawnych wyników.");
+    }
+    return mutate((existing) => {
+        const result = [...existing];
+        const ids = new Set([...existing, ...records].map((record) => record.id));
+        for (const record of records) {
+            const previous = result.find((entry) => entry.id === record.id);
+            if (previous && JSON.stringify(previous) === JSON.stringify(record)) continue;
+            if (previous) {
+                let id;
+                do {
+                    id = crypto.randomUUID();
+                } while (ids.has(id));
+                ids.add(id);
+                result.push({ ...record, id });
+            } else result.push(record);
+        }
+        return result;
+    });
+}

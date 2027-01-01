@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
@@ -165,7 +166,9 @@ test("the 200th slot is usable, the 201st duplicate and equipment removal are bl
 }) => {
     await initialize(page, inventory(199));
     await openBackpack(page);
-    const duplicate = page.getByRole("button", { name: "Duplikuj: Band", exact: true }).first();
+    const duplicate = page
+        .getByRole("button", { name: "Duplikuj: Szansa na krytyk", exact: true })
+        .first();
     await duplicate.click();
     await expect.poll(async () => (await draft(page)).backpack.length).toBe(200);
     const full = await draft(page);
@@ -184,7 +187,10 @@ test("the 200th slot is usable, the 201st duplicate and equipment removal are bl
         .or(page.getByRole("navigation", { name: "Sekcje kreatora" }))
         .getByRole("button", { name: "Plecak", exact: true })
         .click();
-    await page.getByRole("button", { name: "Usuń z plecaka: Band", exact: true }).first().click();
+    await page
+        .getByRole("button", { name: "Usuń z plecaka: Szansa na krytyk", exact: true })
+        .first()
+        .click();
     await expect.poll(async () => (await draft(page)).backpack.length).toBe(199);
     await page.getByRole("button", { name: "Postać", exact: true }).click();
     await removeAll.click();
@@ -292,9 +298,9 @@ const configureOptimizer = async (page, layout) => {
     );
     await page.goto(`/optimizer?ui=${layout}`);
     if (layout === "mobile") {
-        await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+        await selectOptimizerMode(page, "ADVANCED");
         await page.getByText("Opcje i warianty", { exact: true }).click();
-    } else await page.getByRole("button", { name: "Zaawansowany", exact: true }).click();
+    }
     await page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka", exact: true }).check();
     if (layout === "mobile") {
         await page.getByRole("button", { name: "＋ Dodaj cel", exact: true }).click();
@@ -388,7 +394,7 @@ test("mobile rejects a result changing a locked drif and keeps the backpack afte
     await expect(page.getByText(/narusza blokadę drifa/)).toBeVisible();
     expect(await draft(page)).toEqual(before);
     await page.reload();
-    await expect(page.getByLabel("Tryb optymalizatora")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Tryb optymalizatora" })).toBeVisible();
     expect(await draft(page)).toEqual(before);
 });
 

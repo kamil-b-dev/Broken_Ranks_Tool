@@ -84,14 +84,7 @@ const SizeConstraints = ({ bonus, onChange }) => {
     );
 };
 
-const OptimizerPriorityForm = ({
-    bonus,
-    potential,
-    maxCap,
-    onChange,
-    simple = false,
-    weightLabel,
-}) => {
+const OptimizerPriorityForm = ({ bonus, potential, maxCap, onChange, weightLabel }) => {
     const { t, locale } = useTranslation();
 
     const hasCap = maxCap !== null && maxCap !== undefined;
@@ -113,63 +106,57 @@ const OptimizerPriorityForm = ({
                 </div>
             )}
             <div className="optimizer-priority-options flex flex-col gap-2 bg-black/30 p-2 rounded-xs border border-stone-800/50 optimizer-info-divider">
-                {!simple && (
-                    <div className="optimizer-priority-option optimizer-priority-weight flex flex-col gap-1">
-                        <div className="flex justify-between items-end">
-                            <span className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
-                                {t("Waga priorytetu")}
-                            </span>
-                            <span className="text-xs text-purple-400 optimizer-accent-text font-bold">
-                                {t(bonus.weight)}
-                                {t(" ")}
-                                <span className="text-stone-600 text-[9px] font-normal">/ 30</span>
-                            </span>
-                        </div>
-                        <input
-                            type="range"
-                            aria-label={t(weightLabel)}
-                            min="1"
-                            max="30"
-                            value={bonus.weight}
-                            onChange={(event) => onChange("weight", event.target.value)}
-                            style={{ "--optimizer-range-progress": `${weightProgress}%` }}
-                            className="w-full h-1 bg-stone-950 border border-stone-800 optimizer-info-divider rounded-xs appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-purple-900 optimizer-accent-surface [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-purple-400 [&::-webkit-slider-thumb]:rounded-xs [&::-webkit-slider-thumb]:shadow-[0_0_5px_rgba(168,85,247,0.7)] hover:[&::-webkit-slider-thumb]:bg-purple-700 hover:[&::-webkit-slider-thumb]:border-purple-300 transition-all [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-purple-900 [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-purple-400 [&::-moz-range-thumb]:rounded-xs [&::-moz-range-thumb]:shadow-[0_0_5px_rgba(168,85,247,0.7)] hover:[&::-moz-range-thumb]:bg-purple-700 hover:[&::-moz-range-thumb]:border-purple-300"
-                        />
-                    </div>
-                )}
-                {!simple && (
-                    <div className="optimizer-priority-option optimizer-priority-quantity flex items-center justify-between gap-3">
-                        <span className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap">
-                            {t("Limit Ilości:")}
+                <div className="optimizer-priority-option optimizer-priority-weight flex flex-col gap-1">
+                    <div className="flex justify-between items-end">
+                        <span className="text-[10px] text-stone-400 uppercase tracking-wider font-semibold">
+                            {t("Waga priorytetu")}
                         </span>
-                        <div className="flex items-center gap-2">
-                            {["min", "max"].map((field, index) => (
-                                <React.Fragment key={field}>
-                                    {index > 0 && <span className="text-stone-700">-</span>}
-                                    <div className="flex items-center gap-1.5 bg-stone-950 border border-stone-700 rounded-xs px-1.5 py-0.5 focus-within:border-purple-600 optimizer-accent-active transition-colors">
-                                        <span className="text-[9px] text-stone-500">
-                                            {t(field.toUpperCase())}
-                                        </span>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="12"
-                                            value={bonus[field]}
-                                            onChange={(event) =>
-                                                onChange(field, event.target.value)
-                                            }
-                                            aria-label={t("{0} liczba drifów dla {1}", [
-                                                t(field === "min" ? "Minimalna" : "Maksymalna"),
-                                                t(bonus.value),
-                                            ])}
-                                            className="w-7 bg-transparent text-stone-200 text-xs outline-hidden text-center font-bold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                        />
-                                    </div>
-                                </React.Fragment>
-                            ))}
-                        </div>
+                        <span className="text-xs text-purple-400 optimizer-accent-text font-bold">
+                            {t(bonus.weight)}
+                            {t(" ")}
+                            <span className="text-stone-600 text-[9px] font-normal">/ 30</span>
+                        </span>
                     </div>
-                )}
+                    <input
+                        type="range"
+                        aria-label={t(weightLabel)}
+                        min="1"
+                        max="30"
+                        value={bonus.weight}
+                        onChange={(event) => onChange("weight", event.target.value)}
+                        style={{ "--optimizer-range-progress": `${weightProgress}%` }}
+                        className="w-full h-1 bg-stone-950 border border-stone-800 optimizer-info-divider rounded-xs appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-purple-900 optimizer-accent-surface [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-purple-400 [&::-webkit-slider-thumb]:rounded-xs [&::-webkit-slider-thumb]:shadow-[0_0_5px_rgba(168,85,247,0.7)] hover:[&::-webkit-slider-thumb]:bg-purple-700 hover:[&::-webkit-slider-thumb]:border-purple-300 transition-all [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-purple-900 [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-purple-400 [&::-moz-range-thumb]:rounded-xs [&::-moz-range-thumb]:shadow-[0_0_5px_rgba(168,85,247,0.7)] hover:[&::-moz-range-thumb]:bg-purple-700 hover:[&::-moz-range-thumb]:border-purple-300"
+                    />
+                </div>
+                <div className="optimizer-priority-option optimizer-priority-quantity flex items-center justify-between gap-3">
+                    <span className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap">
+                        {t("Limit Ilości:")}
+                    </span>
+                    <div className="flex items-center gap-2">
+                        {["min", "max"].map((field, index) => (
+                            <React.Fragment key={field}>
+                                {index > 0 && <span className="text-stone-700">-</span>}
+                                <div className="flex items-center gap-1.5 bg-stone-950 border border-stone-700 rounded-xs px-1.5 py-0.5 focus-within:border-purple-600 optimizer-accent-active transition-colors">
+                                    <span className="text-[9px] text-stone-500">
+                                        {t(field.toUpperCase())}
+                                    </span>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="12"
+                                        value={bonus[field]}
+                                        onChange={(event) => onChange(field, event.target.value)}
+                                        aria-label={t("{0} liczba drifów dla {1}", [
+                                            t(field === "min" ? "Minimalna" : "Maksymalna"),
+                                            t(bonus.value),
+                                        ])}
+                                        className="w-7 bg-transparent text-stone-200 text-xs outline-hidden text-center font-bold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    />
+                                </div>
+                            </React.Fragment>
+                        ))}
+                    </div>
+                </div>
                 <div className="optimizer-priority-option flex items-center justify-between gap-3 pt-2 border-t border-stone-800/50 optimizer-info-divider">
                     <span className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap">
                         {t(
@@ -194,65 +181,61 @@ const OptimizerPriorityForm = ({
                         </span>
                     )}
                 </div>
-                {!simple && (
-                    <div className="optimizer-priority-option optimizer-priority-percentage flex items-center justify-between gap-3 pt-2 border-t border-stone-800/50 optimizer-info-divider">
-                        <span className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap">
-                            {t("Wymuś %:")}
-                        </span>
-                        <div className="flex items-center gap-2">
-                            <div
-                                className={`flex items-center gap-1 bg-stone-950 border rounded-xs px-1.5 py-0.5 transition-colors ${bonus.forcePercentage ? "border-purple-600 optimizer-accent-active" : "border-stone-700"}`}
-                            >
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.1"
-                                    value={bonus.forcedPercentage}
-                                    disabled={!bonus.forcePercentage}
-                                    onChange={(event) =>
-                                        onChange("forcedPercentage", event.target.value)
-                                    }
-                                    aria-label={t("Wymuszony procent dla {0}", [t(bonus.value)])}
-                                    className="w-14 bg-transparent text-stone-200 text-xs outline-hidden text-center font-bold disabled:text-stone-600 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                />
-                                <span className="text-[10px] text-stone-500">%</span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => onChange("forcePercentage", !bonus.forcePercentage)}
-                                aria-label={t("Wymuś konkretny procent dla {0}", [t(bonus.value)])}
-                                aria-pressed={bonus.forcePercentage}
-                                className={toggleClass(bonus.forcePercentage)}
-                            >
-                                <Checkmark />
-                            </button>
-                        </div>
-                    </div>
-                )}
-                {!simple && (
-                    <div className="optimizer-priority-option flex items-center justify-between gap-3 pt-2 border-t border-stone-800/50 optimizer-info-divider">
-                        <span
-                            className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap"
-                            title={t(
-                                "Algorytm będzie dążył do najwyższej możliwej wartości tego modyfikatora, po spełnieniu limitów ilościowych i celów capa."
-                            )}
+                <div className="optimizer-priority-option optimizer-priority-percentage flex items-center justify-between gap-3 pt-2 border-t border-stone-800/50 optimizer-info-divider">
+                    <span className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap">
+                        {t("Wymuś %:")}
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <div
+                            className={`flex items-center gap-1 bg-stone-950 border rounded-xs px-1.5 py-0.5 transition-colors ${bonus.forcePercentage ? "border-purple-600 optimizer-accent-active" : "border-stone-700"}`}
                         >
-                            {t("Maksymalizuj mod:")}
-                        </span>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.1"
+                                value={bonus.forcedPercentage}
+                                disabled={!bonus.forcePercentage}
+                                onChange={(event) =>
+                                    onChange("forcedPercentage", event.target.value)
+                                }
+                                aria-label={t("Wymuszony procent dla {0}", [t(bonus.value)])}
+                                className="w-14 bg-transparent text-stone-200 text-xs outline-hidden text-center font-bold disabled:text-stone-600 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            />
+                            <span className="text-[10px] text-stone-500">%</span>
+                        </div>
                         <button
                             type="button"
-                            onClick={() => onChange("maximize", !bonus.maximize)}
-                            title={t(
-                                "Maksymalizuj wartość moda, wykorzystując najpierw przedmioty z najwyższym bonusem do drifów"
-                            )}
-                            aria-pressed={bonus.maximize}
-                            className={toggleClass(bonus.maximize, "amber")}
+                            onClick={() => onChange("forcePercentage", !bonus.forcePercentage)}
+                            aria-label={t("Wymuś konkretny procent dla {0}", [t(bonus.value)])}
+                            aria-pressed={bonus.forcePercentage}
+                            className={toggleClass(bonus.forcePercentage)}
                         >
                             <Checkmark />
                         </button>
                     </div>
-                )}
-                {!simple && <SizeConstraints bonus={bonus} onChange={onChange} />}
+                </div>
+                <div className="optimizer-priority-option flex items-center justify-between gap-3 pt-2 border-t border-stone-800/50 optimizer-info-divider">
+                    <span
+                        className="text-[10px] text-stone-500 uppercase tracking-wider whitespace-nowrap"
+                        title={t(
+                            "Algorytm będzie dążył do najwyższej możliwej wartości tego modyfikatora, po spełnieniu limitów ilościowych i celów capa."
+                        )}
+                    >
+                        {t("Maksymalizuj mod:")}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => onChange("maximize", !bonus.maximize)}
+                        title={t(
+                            "Maksymalizuj wartość moda, wykorzystując najpierw przedmioty z najwyższym bonusem do drifów"
+                        )}
+                        aria-pressed={bonus.maximize}
+                        className={toggleClass(bonus.maximize, "amber")}
+                    >
+                        <Checkmark />
+                    </button>
+                </div>
+                <SizeConstraints bonus={bonus} onChange={onChange} />
             </div>
         </div>
     );

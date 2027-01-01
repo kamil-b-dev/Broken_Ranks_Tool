@@ -141,13 +141,12 @@ for (const layout of ["desktop", "mobile"]) {
             const naming = page.getByLabel("Nazwy modów", { exact: true });
             await expect(naming).toHaveValue("MODIFIERS");
             await naming.selectOption("DRIFS");
-            if (mode === "SIMPLE")
-                await expect(page.getByLabel("Drify Abaf", { exact: true })).toBeVisible();
-            else if (mode === "ADVISOR") {
+            if (mode === "ADVISOR") {
                 await expect(page.getByLabel("Główny cel")).toContainText("Popraw: Abaf");
                 await expect(page.getByLabel("Dopuszczalny spadek: Band")).toBeVisible();
             } else if (mode === "REORGANIZE") {
-                await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+                if (layout === "mobile")
+                    await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
                 await expect(
                     page.getByRole("checkbox", { name: "Band", exact: true })
                 ).toBeVisible();
@@ -178,7 +177,8 @@ for (const layout of ["desktop", "mobile"]) {
                     .toBe(7);
                 await page.reload();
                 await expect(naming).toHaveValue("DRIFS");
-                await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+                if (layout === "mobile")
+                    await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
                 await expect(
                     page.getByRole("checkbox", { name: "Band", exact: true })
                 ).toBeVisible();

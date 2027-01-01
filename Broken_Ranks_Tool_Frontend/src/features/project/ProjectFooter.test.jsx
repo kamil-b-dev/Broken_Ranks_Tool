@@ -5,6 +5,7 @@ import ProjectFooter from "./ProjectFooter";
 
 it("makes reporting and source links available without a catalogue or account", () => {
     render(<ProjectFooter />);
+    expect(screen.getByText("Wersja 1.1")).toBeVisible();
     expect(screen.getByRole("link", { name: "Zgłoś błąd" })).toHaveAttribute(
         "href",
         expect.stringContaining("issues/new?template=bug_report.yml")
@@ -28,6 +29,7 @@ it("explains storage, backup scope and reporting in English", () => {
             <ProjectFooter />
         </LanguageContext.Provider>
     );
+    expect(screen.getByText("Version 1.1")).toBeVisible();
     fireEvent.click(screen.getByText("About this project and your data"));
     expect(screen.getByRole("link", { name: "Report a bug" })).toBeVisible();
     expect(screen.getByText(/Deleting site data removes these records/)).toBeVisible();

@@ -263,6 +263,7 @@ it("plans from one target with res reservations and restores inputs without a hi
         <ProgressionWorkspace data={data} createSnapshot={createSnapshot} />
     );
     expect(screen.getByRole("button", { name: "Zaplanuj ścieżkę" })).toBeDisabled();
+    await user.click(screen.getByText("Dodatkowe ustawienia"));
     expect(screen.getByLabelText("Równomierny rozwój statystyk")).not.toBeChecked();
     await user.selectOptions(screen.getByLabelText("Docelowy build"), "current");
     await user.click(screen.getByLabelText("Pierścień 1"));
@@ -315,6 +316,7 @@ it("saves balancing as a separate option and discards a pending response after i
     const { unmount } = render(<ProgressionWorkspace {...props} />);
     await user.selectOptions(screen.getByLabelText("Docelowy build"), "current");
     await user.click(screen.getByText("Zaplanuj ścieżkę"));
+    await user.click(screen.getByText("Dodatkowe ustawienia"));
     await user.click(screen.getByLabelText("Równomierny rozwój statystyk"));
     expect(apiClient.post.mock.calls[0][2].signal.aborted).toBe(true);
     await act(async () =>
@@ -339,6 +341,7 @@ it("commits the item interval on blur, invalidates an older plan and restores it
     );
     const props = { data, createSnapshot };
     const { unmount } = render(<ProgressionWorkspace {...props} />);
+    await user.click(screen.getByText("Dodatkowe ustawienia"));
     const interval = screen.getByLabelText("Pomijaj zmianę ekwipunku co X poziom");
     expect(interval).toHaveValue(0);
     await user.selectOptions(screen.getByLabelText("Docelowy build"), "current");
@@ -357,4 +360,41 @@ it("commits the item interval on blur, invalidates an older plan and restores it
     unmount();
     render(<ProgressionWorkspace {...props} />);
     expect(screen.getByLabelText("Pomijaj zmianę ekwipunku co X poziom")).toHaveValue(20);
+});
+
+it("keeps the target and starting point visible and discloses optional settings without changing the plan", async () => {
+    const user = userEvent.setup();
+    const snapshot = vi.fn(createSnapshot);
+    render(<ProgressionWorkspace data={data} createSnapshot={snapshot} mobile />);
+    const goal = screen.getByLabelText("Docelowy build");
+    const start = screen.getByLabelText("Początek ścieżki");
+    const advanced = screen.getByText("Dodatkowe ustawienia");
+    expect(goal).toBeVisible();
+    expect(start).toBeVisible();
+    expect(screen.getByRole("button", { name: "Zaplanuj ścieżkę" })).toHaveAccessibleDescription(
+        "Wybierz docelowy build, aby zaplanować ścieżkę."
+    );
+    expect(advanced.closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByText("Domyślne ustawienia")).toBeVisible();
+    await user.selectOptions(goal, "current");
+    await user.selectOptions(start, "current");
+    expect(snapshot).toHaveBeenCalledTimes(2);
+    const startingLevel = screen.getByLabelText("Poziom początkowy");
+    expect(startingLevel).toHaveValue(null);
+    await user.type(startingLevel, "1");
+    expect(startingLevel).toHaveValue(1);
+    expect(screen.getByRole("button", { name: "Zaplanuj ścieżkę" })).toBeEnabled();
+    await user.click(advanced);
+    expect(advanced.closest("details")).toHaveAttribute("open");
+    await user.click(screen.getByLabelText("Równomierny rozwój statystyk"));
+    expect(screen.getByText("Własne ustawienia")).toBeVisible();
+    await user.click(advanced);
+    expect(advanced.closest("details")).not.toHaveAttribute("open");
+    expect(apiClient.post).not.toHaveBeenCalled();
+    apiClient.post.mockResolvedValue({ data: { stages: [], warnings: [], remainingDrifs: [] } });
+    await user.click(screen.getByRole("button", { name: "Zaplanuj ścieżkę" }));
+    const heading = await screen.findByRole("heading", { name: "Brak pełnej ścieżki" });
+    expect(heading).toHaveFocus();
+    expect(apiClient.post.mock.calls[0][1].balanceStats).toBe(true);
+    expect(apiClient.post.mock.calls[0][1].startingPoint.characterLevel).toBe(1);
 });

@@ -1,8 +1,9 @@
+import { modifierCategoryAttrs } from "../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import CategoryIcon from "../../shared/ui/CategoryIcon";
 
 /** Summarizes one priority and exposes its expand and remove actions. */
-const OptimizerPriorityCardHeader = ({ index, bonus, expanded, onToggle, onRemove, simple }) => {
+const OptimizerPriorityCardHeader = ({ index, bonus, expanded, onToggle, onRemove }) => {
     const { t } = useTranslation();
     return (
         <div className="optimizer-priority-card-header">
@@ -30,17 +31,18 @@ const OptimizerPriorityCardHeader = ({ index, bonus, expanded, onToggle, onRemov
                         </span>
                     }
                 />
-                <span className="optimizer-priority-name">{t(bonus.value)}</span>
+                <span
+                    className="optimizer-priority-name"
+                    {...modifierCategoryAttrs(bonus.categoryKey, bonus.key)}
+                >
+                    {t(bonus.value)}
+                </span>
                 {!expanded && (
                     <span className="optimizer-priority-compact-meta">
-                        {t(
-                            simple
-                                ? "automatyczny dobór"
-                                : `waga ${bonus.weight} · ${bonus.min}–${bonus.max}`
-                        )}
+                        {t(`waga ${bonus.weight} · ${bonus.min}–${bonus.max}`)}
                         {t(bonus.forceCap ? " · cel: cap" : "")}
-                        {t(!simple && bonus.forcePercentage ? ` · ${bonus.forcedPercentage}%` : "")}
-                        {t(!simple && bonus.maximize ? " · max" : "")}
+                        {t(bonus.forcePercentage ? ` · ${bonus.forcedPercentage}%` : "")}
+                        {t(bonus.maximize ? " · max" : "")}
                     </span>
                 )}
                 <svg

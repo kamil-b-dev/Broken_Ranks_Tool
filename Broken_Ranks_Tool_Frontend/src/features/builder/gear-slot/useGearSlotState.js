@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import {
     createGearSlotUpdate,
@@ -36,7 +37,7 @@ export const useGearSlotState = ({
     const source = { slotKey, items, orbs, drifs, epicBuiltInDrifs, optimizationTrigger };
     const importSnapshot = () => {
         const slot = allSlots?.[slotKey];
-        const item = items.find((candidate) => String(candidate.id) === String(slot?.itemId));
+        const item = findCatalogTemplate(items, slot?.itemId);
         return {
             source,
             values: createImportedGearSlotState(

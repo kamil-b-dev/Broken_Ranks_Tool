@@ -29,6 +29,8 @@ public class OptimizationNeighborhoodFactory {
                 support,
                 directedMoves,
                 new OptimizationNeighborhoodGroupPlanner(),
-                new OptimizationSlotNeighborGenerator(rules, evaluator, support));
+                new OptimizationSlotNeighborGenerator(rules, evaluator, support),
+                new OptimizationCoordinatedSearch(
+                        rules, evaluator, comparator, resultAssembler, support));
     }
 }

@@ -1,6 +1,6 @@
+import { modifierCategoryAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import {
-    ADVISOR_TIME_BUDGETS,
     advisorModifiers,
     selectedAdvisorGoal,
     DEFAULT_ADVISOR_CHANGES,
@@ -32,11 +32,16 @@ const ProtectedModifierRow = memo(({ modifier, rule, onRuleChange }) => {
                         onRuleChange(modifier.key, { enabled: event.target.checked })
                     }
                 />
-                <span>{t(name)}</span>
+                <span
+                    className="optimizer-modifier-name"
+                    {...modifierCategoryAttrs(modifier.category, modifier.key)}
+                >
+                    {t(name)}
+                </span>
                 <b>{modifier.value}%</b>
             </label>
             <label className="advisor-loss-control">
-                {t("dopuszczalny spadek")}
+                <span className="sr-only">{t("dopuszczalny spadek")}</span>
                 <input
                     type="number"
                     min="0"
@@ -100,18 +105,26 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
     );
 
     return (
-        <div className="advisor-goals-panel custom-scrollbar">
+        <div className={`advisor-goals-panel advisor-panel-${section} custom-scrollbar`}>
             {section !== "changes" && (
                 <>
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-main-goal-card">
                         <label htmlFor="advisor-main-goal">{t("Główny cel")}</label>
                         <select
                             id="advisor-main-goal"
+                            {...modifierCategoryAttrs(
+                                modifiers.find((modifier) => modifier.key === goal)?.category,
+                                goal
+                            )}
                             value={goal}
                             onChange={(event) => update({ advisorGoal: event.target.value })}
                         >
                             {modifiers.map((modifier) => (
-                                <option key={modifier.key} value={modifier.key}>
+                                <option
+                                    key={modifier.key}
+                                    value={modifier.key}
+                                    {...modifierCategoryAttrs(modifier.category, modifier.key)}
+                                >
                                     {t("Popraw: ")}
                                     {t(getName(modifier.key, modifier.label))}
                                     {t(" (obecnie")}
@@ -179,7 +192,7 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                         )}
                     </section>
 
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-strategy-card">
                         <label htmlFor="advisor-strategy">{t("Strategia planu")}</label>
                         <select
                             id="advisor-strategy"
@@ -195,11 +208,17 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                         </select>
                     </section>
 
-                    <section className="advisor-goal-card">
+                    <section className="advisor-goal-card advisor-protections-card">
                         <div className="advisor-goal-card-heading">
                             <strong>{t("Chronione modyfikatory")}</strong>
                             <HelpHint kind="protection" label="Chronione modyfikatory" />
                         </div>
+                        {protectedGroups.length > 0 && (
+                            <div className="advisor-protection-columns" aria-hidden="true">
+                                <span>{t("Modyfikator i obecna wartość")}</span>
+                                <span>{t("Maks. spadek")}</span>
+                            </div>
+                        )}
                         <div className="advisor-modifier-list">
                             {protectedGroups.map(({ category, modifiers: groupedModifiers }) => (
                                 <section
@@ -230,8 +249,8 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
             )}
             {section !== "goals" && (
                 <>
-                    <section className="advisor-goal-card">
-                        <strong>{t("Dozwolone ulepszenia")}</strong>
+                    <section className="advisor-goal-card advisor-allowed-card">
+                        <strong>{t("Dozwolone działania")}</strong>
                         <div className="advisor-change-options">
                             {[
                                 ["stars", "Gwiazdki"],
@@ -283,7 +302,7 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                     )}
                     <section className="advisor-goal-card advisor-search-limits">
                         <label className="advisor-search-field" htmlFor="advisor-actions">
-                            <span>{t("Maksymalna liczba działań w planie")}</span>
+                            <span>{t("Maksymalna ilość działań")}</span>
                             <select
                                 id="advisor-actions"
                                 value={search.maxActions}
@@ -303,28 +322,6 @@ const AdvisorGoalsPanel = ({ stats = {}, gameRules = {}, settings, onChange, sec
                                         </option>
                                     )
                                 )}
-                            </select>
-                        </label>
-                        <label className="advisor-search-field" htmlFor="advisor-speed">
-                            <span>{t("Budżet czasu analizy")}</span>
-                            <select
-                                id="advisor-speed"
-                                value={search.timeBudgetMs}
-                                onChange={(event) =>
-                                    update({
-                                        advisorSearch: {
-                                            ...search,
-                                            timeBudgetMs: Number(event.target.value),
-                                        },
-                                    })
-                                }
-                            >
-                                {ADVISOR_TIME_BUDGETS.map((budget) => (
-                                    <option key={budget} value={budget}>
-                                        {t(budget / 1000)}
-                                        {t(" sekund")}
-                                    </option>
-                                ))}
                             </select>
                         </label>
                     </section>

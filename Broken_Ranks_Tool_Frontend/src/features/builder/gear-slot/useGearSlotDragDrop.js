@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useDraggedResource, setDraggedResource } from "../useDraggedResource";
 import { calculateUsedDrifPower } from "./gearSlotDomain";
 import { useState } from "react";
@@ -75,7 +76,7 @@ export const useGearSlotDragDrop = ({
     };
 
     const canDropDrif = (payload, zone) => {
-        const drif = drifs.find((candidate) => String(candidate.id) === String(payload.id));
+        const drif = findCatalogTemplate(drifs, payload.id);
         if (!drif) return false;
         const sizeIndex = SIZE_INDEX[drif.size?.toUpperCase()] ?? -1;
         if (!selectedItem || maxDrifs === 0 || sizeIndex < 0 || sizeIndex > maxDrifIndex)
@@ -84,13 +85,13 @@ export const useGearSlotDragDrop = ({
         if (!Number.isInteger(index) || index < 0 || index >= maxDrifs) return false;
         const hasDuplicateType = selectedDrifs.slice(0, maxDrifs).some((id, position) => {
             if (position === index || !id) return false;
-            const selected = drifs.find((candidate) => String(candidate.id) === String(id));
+            const selected = findCatalogTemplate(drifs, id);
             return selected?.bonusType === drif.bonusType;
         });
         if (hasDuplicateType) return false;
         const hasOtherElemental = selectedDrifs.slice(0, maxDrifs).some((id, position) => {
             if (position === index || !id) return false;
-            const selected = drifs.find((candidate) => String(candidate.id) === String(id));
+            const selected = findCatalogTemplate(drifs, id);
             return elementalTypes.includes(selected?.bonusType);
         });
         if (
@@ -132,7 +133,7 @@ export const useGearSlotDragDrop = ({
     };
     const applyDrif = (payload, zone) => {
         if (!canDropDrif(payload, zone)) return;
-        const drif = drifs.find((candidate) => String(candidate.id) === String(payload.id));
+        const drif = findCatalogTemplate(drifs, payload.id);
         const index = Number(zone.slice("drif-".length));
         setDrifTypes((previous) => ({
             ...previous,

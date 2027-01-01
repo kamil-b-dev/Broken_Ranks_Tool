@@ -7,13 +7,15 @@ import {
     getDrifPenaltyMultiplier,
 } from "./optimizerDomain";
 import {
-    buildOptimizationConfig,
     createOptimizerConfigPayload,
-    findInvalidPercentageTarget,
-    findInvalidSizeConstraint,
     mergeOptimizerSettings,
     parseOptimizerConfigPayload,
 } from "./optimizerConfiguration";
+import {
+    buildOptimizationConfig,
+    findInvalidPercentageTarget,
+    findInvalidSizeConstraint,
+} from "./optimizerRequest";
 import { useOptimizerPriorities } from "./useOptimizerPriorities";
 import { useOptimizationRun } from "./useOptimizationRun";
 import { useOptimizerConfigFiles } from "./useOptimizerConfigFiles";
@@ -25,11 +27,9 @@ import { useWorkingDraftSave } from "../../app/storage/useWorkingDraftSave";
 import { equipmentRequestIdentity } from "../../shared/domain/equipment/equipmentRequestIdentity";
 import { useOptimizerLabels } from "./useOptimizerLabels";
 import { reorganizationPreflight } from "./reorganization/reorganizationPreflight";
-import { useProfession } from "../../shared/state/ProfessionContext";
 
 /** Shared optimizer workflow; presentation changes never remount the current run. */
 export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsChange }) => {
-    const sharedProfession = useProfession()?.resolvedProfession;
     const {
         gameRules,
         drifCategories,
@@ -96,6 +96,7 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
     }, [invalidateDrifOptimization, resetRunReport]);
     const [notice, setNotice] = useState(null);
     const draftRestoredRef = useRef(false);
+    const pendingMigrationNotice = useRef(null);
     const [draftReady, setDraftReady] = useState(false);
     useEffect(() => {
         if (!gameRules?.bonusTranslations) return;
@@ -107,20 +108,10 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
                 try {
                     const imported = parseOptimizerConfigPayload(savedDraft, gameRules);
                     replaceConfiguration(imported);
-                    onOptimizerSettingsChange((previous) => {
-                        const merged = mergeOptimizerSettings(previous, imported);
-                        // Opening an old optimizer draft must not undo a newer choice in the builder.
-                        return sharedProfession
-                            ? {
-                                  ...merged,
-                                  simpleProfile: previous.simpleProfile,
-                                  simpleOptions:
-                                      imported.simpleProfile === previous.simpleProfile
-                                          ? merged.simpleOptions
-                                          : previous.simpleOptions,
-                              }
-                            : merged;
-                    });
+                    onOptimizerSettingsChange((previous) =>
+                        mergeOptimizerSettings(previous, imported)
+                    );
+                    pendingMigrationNotice.current = imported.migrationNotice;
                 } catch {
                     // Ignore drafts from obsolete or malformed application versions.
                 }
@@ -128,12 +119,17 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
         }
         // Let the imported priorities and parent settings commit before automatic saving.
         queueMicrotask(() => {
-            if (active) setDraftReady(true);
+            if (!active) return;
+            if (pendingMigrationNotice.current) {
+                setNotice({ type: "warning", message: pendingMigrationNotice.current });
+                pendingMigrationNotice.current = null;
+            }
+            setDraftReady(true);
         });
         return () => {
             active = false;
         };
-    }, [gameRules, onOptimizerSettingsChange, replaceConfiguration, sharedProfession]);
+    }, [gameRules, onOptimizerSettingsChange, replaceConfiguration]);
     const workingDraft = useMemo(
         () => createOptimizerConfigPayload(prioritizedBonuses, optimizerSettings),
         [optimizerSettings, prioritizedBonuses]
@@ -146,7 +142,6 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
             optimizerSettings.configurationMode,
             optimizerSettings.reorganization,
             optimizerSettings.advisorExclusions,
-            optimizerSettings.simpleProfile,
             optimizerSettings.advisorProfession,
             resetOptimization,
         ]
@@ -286,14 +281,8 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
             }
             return;
         }
-        const simple =
-            optimizerSettings.mode === "BUILD_FROM_SCRATCH" &&
-            optimizerSettings.configurationMode === "SIMPLE";
-        if (!simple && prioritizedBonuses.length === 0) return;
-        const advanced = !simple;
-        const invalidPercentageTarget = advanced
-            ? findInvalidPercentageTarget(prioritizedBonuses)
-            : null;
+        if (prioritizedBonuses.length === 0) return;
+        const invalidPercentageTarget = findInvalidPercentageTarget(prioritizedBonuses);
         if (invalidPercentageTarget) {
             setNotice({
                 type: "error",
@@ -301,9 +290,7 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
             });
             return;
         }
-        const invalidSizeConstraint = advanced
-            ? findInvalidSizeConstraint(prioritizedBonuses)
-            : null;
+        const invalidSizeConstraint = findInvalidSizeConstraint(prioritizedBonuses);
         if (invalidSizeConstraint) {
             setNotice({
                 type: "error",
@@ -311,7 +298,10 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
             });
             return;
         }
-        const configuration = buildOptimizationConfig(prioritizedBonuses, optimizerSettings);
+        const configuration = buildOptimizationConfig(prioritizedBonuses, {
+            ...optimizerSettings,
+            configurationMode: "ADVANCED",
+        });
         await runOptimization(configuration);
     };
 

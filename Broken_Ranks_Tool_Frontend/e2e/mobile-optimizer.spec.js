@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { mobileDevice } from "./mobile-device";
 import AxeBuilder from "@axe-core/playwright";
@@ -48,7 +49,7 @@ const accessible = async (page) => {
     expect(scan.violations).toEqual([]);
 };
 
-test("simple optimization keeps its run between sections and shows unmet target values", async ({
+test("optimization keeps its run between sections and shows unmet target values", async ({
     page,
 }) => {
     let request;
@@ -61,13 +62,13 @@ test("simple optimization keeps its run between sections and shows unmet target 
         await route.fulfill({ json: optimizerResponse() });
     });
     await page.goto("/optimizer");
-    await page.getByLabel("Profil prostego optymalizatora").selectOption("DRUID");
-    await page.getByLabel("Styl buildu").selectOption("DEFENSIVE");
+    await page.getByRole("button", { name: "＋ Dodaj cel" }).tap();
+    await page.getByRole("button", { name: "Szansa na krytyk", exact: true }).tap();
     await page.setViewportSize({ width: 320, height: 740 });
     await noOverflow(page);
     await accessible(page);
     await page.getByRole("button", { name: "Uruchom optymalizację" }).tap();
-    await expect.poll(() => request?.configurationMode).toBe("SIMPLE");
+    await expect.poll(() => request?.configurationMode).toBe("ADVANCED");
     await section(page, "Blokady").tap();
     await expect(page.getByRole("button", { name: /Analiza trwa/ })).toBeDisabled();
     finish();
@@ -89,7 +90,7 @@ test("advanced goals are searchable and all constraints stay editable at phone w
     page,
 }) => {
     await page.goto("/optimizer");
-    await page.getByLabel("Tryb optymalizatora").selectOption("ADVANCED");
+    await selectOptimizerMode(page, "ADVANCED");
     await page.getByRole("button", { name: "＋ Dodaj cel" }).tap();
     await page.getByRole("searchbox", { name: "Szukaj bonusu" }).fill("brak");
     await expect(page.getByRole("status")).toContainText("Brak pasujących");
@@ -150,7 +151,7 @@ test("advisor preserves settings, cancels from another section and rejects a sta
         finish();
     });
     await page.goto("/optimizer");
-    await page.getByLabel("Tryb optymalizatora").selectOption("ADVISOR");
+    await selectOptimizerMode(page, "ADVISOR");
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     await page.getByLabel("Oczekiwany efekt").selectOption("VALUE");
     await page.getByLabel("Wartość celu (%)").fill("60");
@@ -161,20 +162,22 @@ test("advisor preserves settings, cancels from another section and rejects a sta
     await accessible(page);
     await section(page, "Dozwolone zmiany").tap();
     await page.getByLabel("Ulepszanie drifów").check();
-    await page.getByLabel("Maksymalna liczba działań w planie").selectOption("10");
-    await page.getByLabel("Budżet czasu analizy").selectOption("6000");
+    await page.getByLabel("Maksymalna ilość działań").selectOption("10");
+    await expect(page.getByText("Budżet czasu analizy")).toHaveCount(0);
     await page.getByRole("button", { name: "Analizuj build" }).tap();
     await expect.poll(() => request?.advisor?.maxActions).toBe(10);
     expect(request.advisor).toMatchObject({
         strategy: "BEST_RESULT",
-        timeBudgetMs: 6000,
+        timeBudgetMs: 4000,
         allowedChanges: { drifUpgrades: true },
     });
     await section(page, "Build i blokady").tap();
     await page.getByRole("button", { name: "Zatrzymaj i pokaż znalezione plany" }).tap();
     await expect.poll(() => cancellation).toBe(request.advisor.cancellationToken);
     await section(page, "Porady").tap();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    await expect(page.getByLabel("Plan zmian")).toContainText(
+        "Przenieś SUBDRIF Szansa na krytyk 6"
+    );
     await page.getByText("Szczegóły obliczeń", { exact: true }).tap();
     await expect(page.locator(".optimizer-status-details")).toContainText(
         "Wyszukiwanie zostało anulowane."

@@ -134,7 +134,9 @@ test("analyzes the current build once, displays a plan and applies it explicitly
                     plans: [
                         {
                             kind: "MOVES",
-                            actions: ["Przenieś SUBDRIF Band 6 z hełmu do butów, gniazdo 1"],
+                            actions: [
+                                "Przenieś SUBDRIF Szansa na krytyk 6 z hełmu do butów, gniazdo 1",
+                            ],
                             upgrades: 0,
                             drifCounts: { CRITICAL_CHANCE: 1 },
                         },
@@ -169,13 +171,15 @@ test("analyzes the current build once, displays a plan and applies it explicitly
     await page.getByLabel("Główny cel").selectOption("CRITICAL_CHANCE");
     await expect(page.getByRole("option", { name: /Obrażenia magiczne.*0%/ })).toBeAttached();
     await page.getByRole("button", { name: /Analizuj build/i }).click();
-    await expect(page.getByLabel("Plan zmian")).toContainText("Przenieś SUBDRIF Band 6");
+    await expect(page.getByLabel("Plan zmian")).toContainText(
+        "Przenieś SUBDRIF Szansa na krytyk 6"
+    );
     expect(requests).toHaveLength(1);
     expect(requests[0].originalSlots.helmet.drifIds.filter(Boolean).map(Number)).toEqual([10]);
     expect(requests[0].advisor).toMatchObject({
         goal: "CRITICAL_CHANCE",
         allowedChanges: { drifs: false },
-        timeBudgetMs: 3000,
+        timeBudgetMs: 4000,
     });
     expect(requests[0].advisor.runId).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu

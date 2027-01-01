@@ -153,7 +153,9 @@ test.describe("dedicated mobile builder", () => {
             }
             const drifPicker = page.getByLabel("Drif 1 z plecaka");
             if (backpack.length) {
-                await expect(drifPicker.getByRole("option", { name: /Band/ })).toBeEnabled();
+                await expect(
+                    drifPicker.getByRole("option", { name: /Szansa na krytyk/ })
+                ).toBeEnabled();
                 await drifPicker.selectOption("owned-drif");
                 await expect
                     .poll(async () =>

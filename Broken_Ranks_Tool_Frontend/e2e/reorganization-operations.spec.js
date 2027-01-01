@@ -143,8 +143,35 @@ for (const layout of ["desktop", "mobile"])
                     })
                 ).toHaveAttribute("aria-pressed", "true");
                 await expect(page.getByText("Pula drifów", { exact: true })).toHaveCount(0);
-                const form = page.locator(".reorganization-goals");
+                const form = page.getByRole("group", { name: "Reorganizacja drifów", exact: true });
                 await expect(form).toHaveCSS("font-family", /Inter/);
+                const material = /hammered-black-iron-texture/;
+                await expect(form).toHaveAttribute("data-reorganization-task", task);
+                await expect(form).toHaveCSS("background-image", material);
+                expect(
+                    await form.evaluate((el) =>
+                        getComputedStyle(el).getPropertyValue("--reorg-accent").trim()
+                    )
+                ).toBe("#d3a25a");
+                await expect(
+                    page.getByRole("button", {
+                        name: task === "INSERT" ? "Wstaw drif" : "Zwolnij miejsce",
+                        exact: true,
+                    })
+                ).toHaveCSS("background-image", material);
+                if (layout === "desktop") {
+                    await expect(
+                        page.getByRole("group", { name: "Ustawienia i ograniczenia", exact: true })
+                    ).toHaveCSS("font-family", /Inter/);
+                    const rows = page.locator(
+                        ".reorganization-constraints .reorganization-protections tbody tr"
+                    );
+                    await expect(rows.first()).toBeVisible();
+                    const heights = await rows.evaluateAll((elements) =>
+                        elements.map((row) => row.getBoundingClientRect().height)
+                    );
+                    expect(Math.max(...heights)).toBeLessThanOrEqual(48);
+                }
                 await expect(page.getByLabel("Dołącz zaznaczone drify z plecaka")).toHaveCount(0);
                 await page.screenshot({
                     path: "../tmp/reorganization-" + task.toLowerCase() + "-" + layout + ".png",

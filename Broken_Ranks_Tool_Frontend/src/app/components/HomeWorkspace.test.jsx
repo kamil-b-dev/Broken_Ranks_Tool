@@ -48,3 +48,18 @@ it("offers creation without a draft and disables catalog-dependent actions durin
     expect(screen.getByRole("button", { name: "Importuj build" })).toBeDisabled();
     expect(screen.getByText("Nie masz jeszcze zapisanych buildów.")).toBeVisible();
 });
+
+it("exposes a clear direct path to each tool without starting a calculation", () => {
+    const onOpenOptimizer = vi.fn(),
+        onOpenProgression = vi.fn();
+    render(
+        <HomeWorkspace onOpenOptimizer={onOpenOptimizer} onOpenProgression={onOpenProgression} />
+    );
+    expect(screen.getByRole("heading", { name: "Co chcesz zrobić?" })).toBeVisible();
+    const optimizer = screen.getByRole("button", { name: "Optymalizuj drify" });
+    expect(optimizer).toHaveAccessibleDescription("Dobierz kamienie do swoich celów.");
+    fireEvent.click(optimizer);
+    fireEvent.click(screen.getByRole("button", { name: "Zaplanuj rozwój" }));
+    expect(onOpenOptimizer).toHaveBeenCalledOnce();
+    expect(onOpenProgression).toHaveBeenCalledOnce();
+});

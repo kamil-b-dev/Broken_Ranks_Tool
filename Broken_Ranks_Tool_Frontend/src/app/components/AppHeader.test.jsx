@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import AppHeader from "./AppHeader";
+import { MAX_SAVED_BUILDS } from "../../features/builds/buildLibraryStorage";
 import { HelpContext } from "../../features/help/HelpContext";
 
 const renderHeader = (overrides = {}, help = null) => {
@@ -73,7 +74,11 @@ describe("AppHeader", () => {
 
     it("blocks protected actions while disabled and a full library cannot be saved", async () => {
         const user = userEvent.setup();
-        const props = renderHeader({ activeView: "builder", buildCount: 10, disabled: true });
+        const props = renderHeader({
+            activeView: "builder",
+            buildCount: MAX_SAVED_BUILDS,
+            disabled: true,
+        });
 
         expect(screen.getByText("Kreator ekwipunku").closest("a")).toHaveAttribute(
             "aria-current",
@@ -88,4 +93,10 @@ describe("AppHeader", () => {
         expect(screen.getByTitle("Biblioteka lokalna jest pełna")).toBeDisabled();
         expect(screen.getByRole("button", { name: /Wczytaj build/ })).toBeDisabled();
     });
+});
+
+it("uses the same saved-build capacity as the library in desktop navigation", () => {
+    renderHeader({ buildCount: 11 });
+    expect(screen.getByText(`11/${MAX_SAVED_BUILDS}`)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Zapisz lokalnie" })).toBeEnabled();
 });

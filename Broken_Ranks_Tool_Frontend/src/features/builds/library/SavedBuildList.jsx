@@ -17,6 +17,7 @@ const formatSavedAt = (value, locale) => {
 
 const SavedBuildList = ({
     builds,
+    filtered = false,
     selectedIds,
     onToggleComparison,
     onLoad,
@@ -43,7 +44,16 @@ const SavedBuildList = ({
     if (builds.length === 0)
         return (
             <div className="build-library-empty">
-                <strong>{t("Brak lokalnych buildów")}</strong>
+                <strong>
+                    {t(filtered ? "Brak pasujących buildów" : "Brak lokalnych buildów")}
+                </strong>
+                <p>
+                    {t(
+                        filtered
+                            ? "Zmień lub wyczyść wyszukiwanie."
+                            : "Zapisz build w kreatorze, aby pojawił się tutaj."
+                    )}
+                </p>
             </div>
         );
 
@@ -72,24 +82,29 @@ const SavedBuildList = ({
                         </span>
                         <div className="saved-build-copy">
                             <strong>{build.name}</strong>
-                            <small>
-                                {t("Poziom ")}
-                                {t(summary.level)} · {t(summary.equipped)}
-                                {t("/12 przedmiotów")}
-                            </small>
-                            <span>
-                                {t(summary.drifs)}
-                                {t(" drifów · ")}
-                                {t(summary.orbs)}
-                                {t(" orbów ·")}
-                                {t(" ")}
-                                {t(summary.hasStats ? "statystyki zapisane" : "bez statystyk")}
-                            </span>
+                            <div className="saved-build-meta">
+                                <small>
+                                    {t("Poziom ")}
+                                    {t(summary.level)} · {t(summary.equipped)}
+                                    {t("/12 przedmiotów")}
+                                </small>
+                                <span>
+                                    {t(summary.drifs)}
+                                    {t(" drifów · ")}
+                                    {t(summary.orbs)}
+                                    {t(" orbów ·")}
+                                    {t(" ")}
+                                    {t(summary.hasStats ? "statystyki zapisane" : "bez statystyk")}
+                                </span>
+                            </div>
                         </div>
                         <time dateTime={build.updatedAt || build.savedAt}>
                             {t(formatSavedAt(build.updatedAt || build.savedAt, locale))}
                         </time>
-                        <div className="saved-build-actions">
+                        <div
+                            className="saved-build-actions"
+                            data-confirming={pendingAction?.endsWith(`:${build.id}`) || undefined}
+                        >
                             <button
                                 type="button"
                                 className="is-primary"
@@ -123,6 +138,11 @@ const SavedBuildList = ({
                                         : "Usuń"
                                 )}
                             </button>
+                            {pendingAction?.endsWith(`:${build.id}`) && (
+                                <button type="button" onClick={() => setPendingAction(null)}>
+                                    {t("Anuluj")}
+                                </button>
+                            )}
                         </div>
                         {renderTools?.(build)}
                     </article>

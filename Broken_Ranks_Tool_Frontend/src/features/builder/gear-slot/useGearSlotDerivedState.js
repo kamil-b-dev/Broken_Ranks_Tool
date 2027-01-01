@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { useMemo } from "react";
 import { ROMAN_TO_INT } from "../../../shared/domain/equipment/equipmentRules";
 import {
@@ -36,7 +37,7 @@ export const useGearSlotDerivedState = ({
     } = gameRules || {};
 
     const fullSelectedItem = useMemo(
-        () => items.find((item) => String(item.id) === String(selectedItem)),
+        () => findCatalogTemplate(items, selectedItem),
         [items, selectedItem]
     );
     const tier = fullSelectedItem ? ROMAN_TO_INT[fullSelectedItem.tier] || 0 : 0;

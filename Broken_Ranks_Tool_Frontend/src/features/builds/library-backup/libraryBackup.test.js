@@ -84,6 +84,14 @@ describe("whole-library backups", () => {
             mergeLibraryBackup(existing, incoming, { one: "replace:one", two: "replace:one" })
         ).toThrow("tego samego zapisu");
     });
+    it("avoids case-insensitive collisions when choosing copy suffixes", () => {
+        expect(
+            mergeLibraryBackup(
+                [record("one", "Mage"), record("two", "Mage (2)")],
+                [record("new", "mage")]
+            ).at(-1).name
+        ).toBe("mage (3)");
+    });
     it("round trips 100 builds and enforces the import limit without discarding records", () => {
         const existing = Array.from({ length: MAX_SAVED_BUILDS }, (_, index) =>
             record(String(index), String(index))

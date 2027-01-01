@@ -19,6 +19,15 @@ const button = (name) => screen.getByRole("button", { name, exact: true });
 const click = (name) => fireEvent.click(button(name));
 const change = (name, value) =>
     fireEvent.change(screen.getByLabelText(name), { target: { value } });
+const pickMode = (mode) => {
+    const task = {
+        ADVANCED: "Od zera",
+        ADVISOR: "Doradca",
+        REORGANIZE: "Reorganizacja",
+    }[mode];
+    const navigation = screen.getByRole("navigation", { name: "Tryb optymalizatora" });
+    fireEvent.click(within(navigation).getByRole("button", { name: task, exact: true }));
+};
 const section = (name) =>
     fireEvent.click(
         within(screen.getByRole("navigation", { name: "Sekcje optymalizatora" })).getByRole(
@@ -26,17 +35,12 @@ const section = (name) =>
             { name, exact: true }
         )
     );
-const back = vi.fn();
 
 function Workspace({ initialSettings }) {
     const { loading } = useEquipment();
     const [settings, setSettings] = useState({ ...DEFAULT_OPTIMIZER_SETTINGS, ...initialSettings });
     return loading ? null : (
-        <MobileOptimizerWorkspace
-            settings={settings}
-            onSettingsChange={setSettings}
-            onBackToBuilder={back}
-        />
+        <MobileOptimizerWorkspace settings={settings} onSettingsChange={setSettings} />
     );
 }
 const mount = (initialSettings = {}) =>
@@ -52,7 +56,6 @@ describe("mobile optimizer integration", () => {
         writeEquipmentDraft(optimizerBuild);
         window.history.replaceState(null, "", "/optimizer?ui=mobile");
         vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-        back.mockClear();
         HTMLDialogElement.prototype.showModal = vi.fn(function () {
             this.open = true;
         });
@@ -75,6 +78,26 @@ describe("mobile optimizer integration", () => {
         delete HTMLDialogElement.prototype.close;
     });
 
+    it("shows the source build and the active mode's application behavior on the phone", async () => {
+        mount();
+        await screen.findByRole("heading", { name: "Optymalizator" });
+        const source = screen.getByRole("region", { name: "Konfiguracja źródłowa optymalizatora" });
+        expect(within(source).getByText("Aktualny build")).toBeVisible();
+        expect(within(source).getByText("Drify")).toBeVisible();
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /Dodaj przynajmniej jeden cel/
+        );
+        pickMode("ADVANCED");
+        expect(button("Uruchom optymalizację")).toHaveAccessibleDescription(
+            /Dodaj przynajmniej jeden cel/
+        );
+        pickMode("ADVISOR");
+        expect(button("Analizuj build")).toHaveAccessibleDescription(/nie zmienia buildu/);
+        expect(
+            within(source).queryByRole("button", { name: /Edytuj ekwipunek/ })
+        ).not.toBeInTheDocument();
+    });
+
     it("keeps advanced goals and options across sections and sends their normalized values", async () => {
         let requestBody;
         server.use(
@@ -85,7 +108,7 @@ describe("mobile optimizer integration", () => {
         );
         mount();
         await screen.findByRole("heading", { name: "Optymalizator" });
-        change("Tryb optymalizatora", "ADVANCED");
+        pickMode("ADVANCED");
         expect(button("Uruchom optymalizację")).toBeDisabled();
         click("＋ Dodaj cel");
         change("Szukaj bonusu", "brak");
@@ -127,7 +150,7 @@ describe("mobile optimizer integration", () => {
             screen.queryByRole("region", { name: "Wynik optymalizacji" })
         ).not.toBeInTheDocument();
         click("Pokaż wynik →");
-        expect(screen.getByText("Cel", { selector: "small" })).toBeInTheDocument();
+        expect(screen.getByRole("columnheader", { name: "Cel / Kara" })).toBeInTheDocument();
         expect(
             screen.getByText("60%", { selector: ".optimizer-goal-target span" })
         ).toBeInTheDocument();
@@ -141,15 +164,14 @@ describe("mobile optimizer integration", () => {
     it("offers owned drifs in advanced mode and hides incompatible variants across sections", async () => {
         mount({ generateVariants: true });
         await screen.findByRole("heading", { name: "Optymalizator" });
-        expect(screen.queryByLabelText("Wyłącznie zawartość plecaka")).not.toBeInTheDocument();
-        change("Tryb optymalizatora", "ADVANCED");
+        pickMode("ADVANCED");
         fireEvent.click(screen.getByText("Opcje i warianty"));
         fireEvent.click(screen.getByLabelText("Wyłącznie zawartość plecaka"));
         expect(screen.queryByLabelText("Obliczaj dodatkowe warianty")).not.toBeInTheDocument();
         section("Blokady");
         section("Cele");
         expect(screen.getByLabelText("Wyłącznie zawartość plecaka")).toBeChecked();
-        fireEvent.click(screen.getByText("Opcje i warianty"));
+        expect(screen.getByText("Opcje i warianty").closest("details")).toHaveAttribute("open");
         fireEvent.click(screen.getByLabelText("Wyłącznie zawartość plecaka"));
         expect(screen.getByLabelText("Obliczaj dodatkowe warianty")).not.toBeChecked();
     });
@@ -175,7 +197,7 @@ describe("mobile optimizer integration", () => {
         );
         mount();
         await screen.findByRole("heading", { name: "Optymalizator" });
-        change("Tryb optymalizatora", "ADVISOR");
+        pickMode("ADVISOR");
         expect(screen.queryByText("Wykluczenia Doradcy")).not.toBeInTheDocument();
         section("Build i blokady");
         const locks = screen.getByRole("region", { name: "Blokady buildu" });
@@ -189,9 +211,7 @@ describe("mobile optimizer integration", () => {
         fireEvent.click(within(locks).getByRole("button", { name: "Wykluczenia Doradcy" }));
         expect(within(locks).getAllByRole("button", { name: "Usuń wykluczenie" })).toHaveLength(2);
         section("Porady");
-        expect(
-            screen.getByText("Uruchom analizę, aby zobaczyć propozycje zmian buildu.")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
         section("Cel i ochrony");
         await waitFor(() => expect(button("Analizuj build")).toBeEnabled());
         change("Główny cel", "CRITICAL_CHANCE");
@@ -201,14 +221,18 @@ describe("mobile optimizer integration", () => {
         section("Dozwolone zmiany");
         change("Profil buildu", "MAGICAL");
         fireEvent.click(screen.getByLabelText("Ulepszanie drifów"));
-        change("Maksymalna liczba działań w planie", "10");
+        change("Maksymalna ilość działań", "10");
         click("Analizuj build");
         await waitFor(() => expect(requestBody?.advisor?.maxActions).toBe(10));
         expect(requestBody.advisor.profession).toBe("MAGICAL");
         expect(requestBody.advisor.excludedItemIds).toEqual([2]);
         expect(requestBody.advisor.excludedPurchaseBonusTypes).toEqual(["MANA_USAGE_REDUCTION"]);
         section("Build i blokady");
-        expect(screen.getByLabelText("Tryb optymalizatora")).toBeDisabled();
+        expect(
+            within(screen.getByRole("navigation", { name: "Tryb optymalizatora" }))
+                .getAllByRole("button")
+                .every((choice) => choice.disabled)
+        ).toBe(true);
         click("Zatrzymaj i pokaż znalezione plany");
         await screen.findByText("Obliczenia zakończone.");
         expect(cancellationToken).toBe(requestBody.advisor.cancellationToken);
@@ -219,7 +243,9 @@ describe("mobile optimizer integration", () => {
         fireEvent.click(within(helmet).getByRole("button", { name: "Zablokuj cały slot" }));
         section("Porady");
         expect(screen.getByText(/Wyszukiwanie zostało anulowane/)).toBeInTheDocument();
-        expect(screen.getByLabelText("Plan zmian")).toHaveTextContent("Przenieś SUBDRIF Band 6");
+        expect(screen.getByLabelText("Plan zmian")).toHaveTextContent(
+            "Przenieś SUBDRIF Szansa na krytyk 6"
+        );
         click("Zastosuj wybrany wariant");
         expect(screen.getByRole("alert")).toHaveTextContent("Build zmienił się od analizy");
         section("Build i blokady");
@@ -232,7 +258,7 @@ describe("mobile optimizer integration", () => {
         );
     });
 
-    it("closes a directly linked picker, handles browser Back and keeps simple profile settings", async () => {
+    it("closes a directly linked picker, handles browser Back and keeps goal settings", async () => {
         window.history.replaceState(null, "", "/optimizer?section=invalid&pick=bonus");
         mount({ configurationMode: "ADVANCED" });
         await screen.findByRole("dialog");
@@ -247,16 +273,12 @@ describe("mobile optimizer integration", () => {
         await user.click(button("＋ Dodaj cel"));
         fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-        change("Tryb optymalizatora", "SIMPLE");
-        change("Profil prostego optymalizatora", "DRUID");
-        change("Styl buildu", "DEFENSIVE");
+        click("＋ Dodaj cel");
+        click("Szansa na krytyk");
+        change("Waga priorytetu dla Szansa na krytyk", "25");
         section("Wynik");
-        expect(
-            screen.getByText("Uruchom optymalizację, aby zobaczyć wynik i realizację celów.")
-        ).toBeInTheDocument();
-        section("Profil");
-        expect(screen.getByLabelText("Styl buildu")).toHaveValue("DEFENSIVE");
-        click("← Edytuj ekwipunek");
-        expect(back).toHaveBeenCalledOnce();
+        expect(screen.getByText("Brak wyniku")).toBeInTheDocument();
+        section("Cele");
+        expect(screen.getByLabelText("Waga priorytetu dla Szansa na krytyk")).toHaveValue("25");
     });
 });

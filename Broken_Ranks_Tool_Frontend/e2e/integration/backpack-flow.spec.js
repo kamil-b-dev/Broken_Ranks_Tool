@@ -134,6 +134,7 @@ function createScenario(catalog) {
 
 async function importScenario(page, scenario, mobile = false) {
     await page.goto(mobile ? "/builder" : "/builder?ui=desktop");
+    await page.getByLabel("Nazwy modów", { exact: true }).selectOption("DRIFS");
     const calculated = page.waitForResponse(isCalculation);
     if (mobile) {
         await page.locator(".mobile-build-actions > summary").click();
@@ -185,7 +186,7 @@ async function calculateAndCompare(page, request, scenario, expectedSlot, mobile
     const stats = mobile
         ? page.getByRole("region", { name: "Statystyki buildu" })
         : page.locator(".builder-stats-panel");
-    const criticalLabel = scenario.catalog.gameRules.bonusTranslations.CRITICAL_CHANCE;
+    const criticalLabel = scenario.critical.name;
     await expect(stats.getByText(criticalLabel, { exact: true }).locator("..")).toContainText(
         displayValue(result.stats.CRITICAL_CHANCE)
     );

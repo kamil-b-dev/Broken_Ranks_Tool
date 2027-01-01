@@ -66,10 +66,11 @@ class AdvisorOptionsValidatorTests {
 
     @Test
     void acceptsBoundaryBudgetsActionsAndZeroTargets() {
-        for (int budget : new int[] {3000, 6000})
+        for (int budget : new int[] {3000, 4000, 6000})
             for (int actions : new int[] {1, 10}) {
                 var options = options();
                 options.setTimeBudgetMs(budget);
+                assertEquals(AdvisorOptions.TIME_BUDGET_MS, options.getTimeBudgetMs());
                 options.setMaxActions(actions);
                 options.setTargetValue(0.0);
                 options.setRunId(UUID.randomUUID());

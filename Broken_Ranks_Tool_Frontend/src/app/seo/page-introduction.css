@@ -2,7 +2,7 @@
     max-width: 54rem;
     margin: 0 auto;
     padding: 2rem 1.25rem;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: var(--ui-font);
     line-height: 1.65;
 }
 

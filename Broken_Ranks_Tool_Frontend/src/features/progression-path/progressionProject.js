@@ -17,7 +17,7 @@ export const stageFromPayload = (payload, data, id = "target", name = "Cel") => 
         id,
         name: String(name).slice(0, 64),
         payload: createBuildPayload(build),
-        characterLevel: build.characterConfig?.level ?? 140,
+        characterLevel: build.characterConfig?.level ?? (id === "start" ? null : 140),
     };
 };
 export const newProject = () => ({
@@ -93,9 +93,10 @@ export const parseProject = (payload, data) => {
     if (payload.version >= 3 && project.startingPoint != null) {
         const source = project.startingPoint;
         if (
-            !Number.isInteger(source.characterLevel) ||
-            source.characterLevel < 1 ||
-            source.characterLevel > (target?.characterLevel ?? 140)
+            source.characterLevel !== null &&
+            (!Number.isInteger(source.characterLevel) ||
+                source.characterLevel < 1 ||
+                source.characterLevel > (target?.characterLevel ?? 140))
         )
             throw new Error("Poziom początkowy musi mieścić się między 1 a poziomem celu.");
         startingPoint = stageFromPayload(source.payload, data, "start", source.name || "Początek");
@@ -153,6 +154,17 @@ export const readProjectDraft = (data) => {
 export const planningRequest = (project, data) => {
     if (!project.target) throw new Error("Wybierz build docelowy.");
     const validated = parseProject(projectPayload(project), data);
+    if (validated.startingPoint) {
+        const { characterLevel, payload } = validated.startingPoint;
+        if (characterLevel == null) throw new Error("Podaj poziom początkowy postaci.");
+        for (const slot of Object.values(payload.build.requestData.slots)) {
+            const item = data.items.find(
+                (candidate) => String(candidate.id) === String(slot.itemId)
+            );
+            if (item?.reqLevel > characterLevel)
+                throw new Error("Poziom początkowy jest niższy niż wymagany przez wyposażenie.");
+        }
+    }
     const equipment = clone(parseBuildPayload(validated.target.payload, data).requestData);
     for (const key of validated.resSlots)
         equipment.slots[key] = {

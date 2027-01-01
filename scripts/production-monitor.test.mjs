@@ -163,15 +163,15 @@ test("adds recovery information and closes an open incident; healthy checks crea
       { ...failure, healthy: true },
       {
         ...settings,
-        request: async (_, options) => {
+        request: async (url, options) => {
           methods.push(options.method);
-          return Response.json(options.method === "GET" ? [existing] : {});
+          return Response.json(options.method === "GET" ? (url.includes("/comments?") ? [] : [existing]) : {});
         },
       },
     ),
     "resolved",
   );
-  assert.deepEqual(methods, ["GET", "POST", "PATCH"]);
+  assert.deepEqual(methods, ["GET", "GET", "POST", "PATCH"]);
   assert.equal(
     await reconcileIncident(
       { ...failure, healthy: true },
@@ -195,4 +195,87 @@ test("fails visibly if GitHub cannot deliver an incident", async () => {
     }),
     /HTTP 403/,
   );
+});
+
+test("retries transient GET failures with bounded pauses, never retries permission errors", async () => {
+  let attempts = 0;
+  const pauses = [];
+  assert.equal(await reconcileIncident(failure, {
+    ...settings,
+    pause: async (ms) => pauses.push(ms),
+    request: async (_, opts) => {
+      assert.equal(opts.method, "GET");
+      if (++attempts === 1) return new Response(null, { status: 503 });
+      if (attempts === 2) throw new Error("network reset");
+      return Response.json([existing]);
+    },
+  }), "already-open");
+  assert.equal(attempts, 3);
+  assert.deepEqual(pauses, [1000, 2000]);
+  attempts = 0;
+  await assert.rejects(reconcileIncident(failure, {
+    ...settings,
+    pause: async () => {},
+    request: async () => {
+      attempts++;
+      return new Response(null, { status: 503 });
+    },
+  }), /HTTP 503/);
+  assert.equal(attempts, 3);
+  attempts = 0;
+  await assert.rejects(reconcileIncident(failure, {
+    ...settings,
+    pause: () => assert.fail("Must not retry 403"),
+    request: async () => {
+      attempts++;
+      return new Response(null, { status: 403 });
+    },
+  }), /HTTP 403/);
+  assert.equal(attempts, 1);
+});
+
+test("reconciles an uncertain incident creation without sending duplicate POSTs", async () => {
+  for (const wasCreated of [true, false]) {
+    const methods = [];
+    let created = false;
+    const run = reconcileIncident(failure, {
+      ...settings,
+      request: async (_, options) => {
+        methods.push(options.method);
+        if (options.method === "POST") {
+          created = wasCreated;
+          return new Response(null, { status: 503 });
+        }
+        return Response.json(created ? [existing] : []);
+      },
+    });
+    if (wasCreated) assert.equal(await run, "already-open");
+    else await assert.rejects(run, /HTTP 503/);
+    assert.deepEqual(methods, ["GET", "POST", "GET"]);
+  }
+});
+
+test("checks recovery marker before posting and confirms ambiguous comment writes", async () => {
+  for (const alreadyCommented of [true, false]) {
+    const methods = [];
+    let posted = alreadyCommented;
+    const recovery = { user: { login: "github-actions[bot]" }, body: "<!-- broken-ranks-production-monitor-recovery -->" };
+    assert.equal(await reconcileIncident({ ...failure, healthy: true }, {
+      ...settings,
+      pause: async () => {},
+      request: async (url, options) => {
+        methods.push(options.method);
+        if (options.method === "GET") return Response.json(url.includes("/comments?") ? (posted ? [recovery] : []) : [existing]);
+        if (options.method === "POST") {
+          posted = true;
+          throw new Error("lost response after commit");
+        }
+        if (methods.filter((method) => method === "PATCH").length === 1) return new Response(null, { status: 503 });
+        return Response.json({});
+      },
+    }), "resolved");
+    assert.deepEqual(methods, alreadyCommented
+      ? ["GET", "GET", "PATCH", "PATCH"]
+      : ["GET", "GET", "POST", "GET", "PATCH", "PATCH"]);
+  }
 });

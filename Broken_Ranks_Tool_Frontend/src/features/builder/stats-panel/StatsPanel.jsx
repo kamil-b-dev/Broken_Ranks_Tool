@@ -1,4 +1,5 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import "./stats-panel.css";
 import { memo, useMemo, useState } from "react";
 import { buildStatColumns } from "./statsPanelDomain";
@@ -20,6 +21,7 @@ const StatsPanel = ({
     catalog,
 }) => {
     const { t, locale } = useTranslation();
+    const names = useModifierNames();
 
     const [activeResultView, setActiveResultView] = useState("all");
     const explanation = useStatExplanation(requestData, gameRules, catalog);
@@ -33,8 +35,9 @@ const StatsPanel = ({
                 locale,
                 requestData,
                 catalog,
+                drifName: names?.getName,
             }),
-        [stats, gameRules, statSources, t, locale, requestData, catalog]
+        [stats, gameRules, statSources, t, locale, requestData, catalog, names]
     );
     const visibleColumns = statColumns.filter((column) => {
         if (activeResultView === "all") return true;

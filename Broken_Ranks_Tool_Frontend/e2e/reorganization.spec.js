@@ -1,3 +1,4 @@
+import { selectOptimizerMode } from "./fixtures/optimizerMode.js";
 import { expect, test } from "@playwright/test";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
 
@@ -92,12 +93,12 @@ for (const layout of ["desktop", "mobile"]) {
             });
         });
         await page.goto(`/optimizer?ui=${layout}`);
-        if (layout === "mobile")
-            await page.getByLabel("Tryb optymalizatora").selectOption("REORGANIZE");
+        if (layout === "mobile") await selectOptimizerMode(page, "REORGANIZE");
         else await page.getByRole("button", { name: "Reorganizacja", exact: true }).click();
         await page.getByRole("button", { name: "Wstaw drif", exact: true }).click();
         await page.getByLabel("Drif z plecaka").selectOption("selected");
-        await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
+        if (layout === "mobile")
+            await page.getByText("Ustawienia zaawansowane", { exact: true }).click();
         await page.getByLabel("Pozwól odkładać założone drify do plecaka").check();
         await expect(
             page.getByRole("checkbox", { name: "Wyłącznie zawartość plecaka" })

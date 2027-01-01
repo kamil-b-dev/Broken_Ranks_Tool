@@ -169,6 +169,50 @@ for (const mobile of [false, true]) {
             expect(new Set(records.map((entry) => entry.id)).size).toBe(2);
         });
 
+        test("progression workspace exposes the simple path and optional settings without overflow", async ({
+            page,
+        }) => {
+            await page.setViewportSize(
+                mobile ? { width: 320, height: 740 } : { width: 1440, height: 900 }
+            );
+            await page.goto(`/progression-path?ui=${mobile ? "mobile" : "desktop"}`);
+            const goal = page.getByRole("combobox", { name: "Docelowy build", exact: true });
+            const start = page.getByRole("combobox", { name: "Początek ścieżki", exact: true });
+            const settings = page.getByText("Dodatkowe ustawienia", { exact: true });
+            const balance = page.getByLabel("Równomierny rozwój statystyk", { exact: true });
+            await expect(goal).toBeVisible();
+            await expect(start).toBeVisible();
+            await expect(balance).toBeHidden();
+            await expect(page.getByText("Domyślne ustawienia")).toBeVisible();
+            for (const control of [goal, start])
+                expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+            await goal.selectOption("current");
+            await settings.click();
+            await expect(balance).toBeVisible();
+            await balance.check();
+            await expect(page.getByText("Własne ustawienia")).toBeVisible();
+            await settings.click();
+            await expect(balance).toBeHidden();
+            const request = page.waitForRequest(
+                (request) =>
+                    request.url().endsWith("/api/progression-path/plan") &&
+                    request.method() === "POST"
+            );
+            await page.getByRole("button", { name: "Zaplanuj ścieżkę", exact: true }).click();
+            expect((await request).postDataJSON().balanceStats).toBe(true);
+            await expect(
+                page.getByRole("heading", { name: "Plan rozwoju", exact: true })
+            ).toBeVisible();
+            await expect(page.getByRole("region", { name: "Co zrobić teraz?" })).toBeVisible();
+            await expect(page.getByText("Najbliższe 3 etapy", { exact: true })).toBeVisible();
+            await page.getByRole("button", { name: "Najbliższy etap: poziom 20" }).click();
+            await expect(page.locator('[data-level="20"] .progression-stage-toggle')).toBeFocused();
+            await expect(page.getByRole("heading", { name: "Pełna oś czasu" })).toBeVisible();
+            expect(
+                await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+            ).toBe(true);
+        });
+
         test("restores progression marks on reload and requires review after changing assumptions", async ({
             page,
         }) => {
@@ -189,6 +233,7 @@ for (const mobile of [false, true]) {
                 page.getByRole("checkbox", { name: "Poziom 20 wykonany", exact: true })
             ).toBeChecked();
             await expect(page.getByLabel("Twój poziom", { exact: true })).toHaveValue("42");
+            await page.getByText("Dodatkowe ustawienia", { exact: true }).click();
             await page.getByLabel("Równomierny rozwój statystyk", { exact: true }).check();
             await page.getByRole("button", { name: "Zaplanuj ścieżkę", exact: true }).click();
             await expect(

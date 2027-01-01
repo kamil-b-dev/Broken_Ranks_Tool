@@ -90,4 +90,30 @@ describe("ItemSection", () => {
         expect(handleDragLeave).toHaveBeenCalled();
         expect(handleDrop).toHaveBeenCalledWith(expect.anything(), "item");
     });
+
+    it("keeps the direct selector without a duplicate desktop search dialog", async () => {
+        const hookData = createHookData();
+        const item = { id: 7, name: "Korona", tier: "VII", rarity: "EPIC" };
+        render(
+            <ItemSection
+                slotKey="helmet"
+                label="Hełm"
+                items={[item]}
+                hookData={hookData}
+                dragOverZone={null}
+                handleDragOver={vi.fn()}
+                handleDragLeave={vi.fn()}
+                handleDrop={vi.fn()}
+            />
+        );
+        expect(
+            screen.queryByRole("button", { name: "Szukaj i porównaj przedmioty" })
+        ).not.toBeInTheDocument();
+        await userEvent.selectOptions(
+            screen.getByLabelText("Wybierz przedmiot dla slotu Hełm"),
+            "7"
+        );
+        expect(hookData.setSelectedItem).toHaveBeenCalledWith("7");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
 });

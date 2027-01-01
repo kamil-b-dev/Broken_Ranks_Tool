@@ -75,13 +75,11 @@
         grid-template-columns: 1fr;
     }
 
-    .build-library-list-panel {
+    .build-library-layout > .build-library-list-panel {
+        position: static;
+        height: auto;
         min-height: 28rem;
         max-height: 38rem;
-    }
-
-    .build-comparison-panel {
-        min-height: 42rem;
     }
 }
 
@@ -100,18 +98,6 @@
     .build-library-save-form select {
         border-right: 1px solid rgba(126, 87, 44, 0.7);
         border-bottom: 0;
-    }
-
-    .saved-build-card {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .saved-build-card time {
-        display: none;
-    }
-
-    .saved-build-actions {
-        grid-column: 1 / -1;
     }
 
     .build-comparison-summary {
@@ -142,15 +128,6 @@
 
     .build-comparison-toolbar button {
         white-space: nowrap;
-    }
-
-    .build-drif-unique-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .build-drif-unique-grid article {
-        border-right: 0;
-        border-bottom: 1px solid rgba(76, 57, 41, 0.52);
     }
 }
 

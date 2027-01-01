@@ -27,6 +27,8 @@ import { useBackpackEquipmentTransfer } from "../features/builder/backpack/useBa
 import { normalizeBackpack } from "../features/builder/backpack/backpackSerialization";
 import { useEquipmentHistory } from "../features/equipment/useEquipmentHistory";
 import ProfessionProvider from "./ProfessionProvider";
+import { useOptimizerLabels } from "../features/optimizer/useOptimizerLabels";
+import { ModifierNamesContext } from "../shared/state/ModifierNamesContext";
 
 /**
  * Provides application state for equipment, character stats, and optimization.
@@ -55,6 +57,7 @@ export const EquipmentProvider = ({ children }) => {
         loading,
         initialDataError,
     } = useEquipmentCatalog({ deferHome: true });
+    const modifierNames = useOptimizerLabels(gameRules, data.drifs);
 
     const [requestData, setRequestData] = useState({ slots: {}, characterStats: {} });
     const [draftRestored, setDraftRestored] = useState(!initialDraft);
@@ -469,7 +472,11 @@ export const EquipmentProvider = ({ children }) => {
                                                 slots={requestData.slots}
                                                 items={data.items}
                                             >
-                                                {children}
+                                                <ModifierNamesContext.Provider
+                                                    value={modifierNames}
+                                                >
+                                                    {children}
+                                                </ModifierNamesContext.Provider>
                                             </ProfessionProvider>
                                         </EquipmentContext.Provider>
                                     </EquipmentCalculationContext.Provider>

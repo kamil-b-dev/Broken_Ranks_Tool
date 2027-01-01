@@ -68,20 +68,6 @@
     border: 1px solid rgba(142, 57, 52, 0.66);
 }
 
-.optimizer-status-empty,
-.optimizer-report-empty {
-    border: 1px solid rgba(70, 63, 57, 0.48);
-    background:
-        radial-gradient(circle at center, rgba(25, 20, 17, 0.68), rgba(3, 4, 5, 0.94) 74%),
-        url("../../../assets/ui/dark-basalt-texture.webp") center / 24rem;
-    background-blend-mode: normal, soft-light;
-}
-
-.optimizer-report-empty {
-    display: block;
-    padding: 0.65rem;
-}
-
 .optimizer-column-heading,
 .optimizer-subcolumn-heading,
 .optimizer-priority-toolbar,
@@ -104,7 +90,7 @@
     gap: 0.45rem;
     padding: 0.48rem;
     border: 1px solid rgba(77, 61, 47, 0.72);
-    color: #a9a198;
+    color: var(--ui-text-muted);
     text-align: left;
     background:
         linear-gradient(105deg, rgba(19, 14, 11, 0.74), rgba(2, 3, 3, 0.92)),
@@ -144,7 +130,7 @@
 .optimizer-variant-copy strong,
 .optimizer-variant-score strong {
     overflow: hidden;
-    color: #c5bdb4;
+    color: var(--ui-text-muted);
     font-size: 0.6rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -153,7 +139,7 @@
 .optimizer-variant-copy small,
 .optimizer-variant-score small {
     margin-top: 0.12rem;
-    color: #756d67;
+    color: var(--ui-text-dim);
     font-size: 0.48rem;
 }
 
@@ -171,7 +157,7 @@
     margin-top: 0.55rem;
     padding: 0.65rem;
     border: 1px solid rgba(197, 48, 62, 0.96);
-    color: #ebd3bc;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.62rem;
     font-weight: 700;
@@ -223,7 +209,7 @@
 
 .optimizer-change-item small {
     overflow: hidden;
-    color: #746d67;
+    color: var(--ui-text-dim);
     font-size: 0.48rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -238,7 +224,7 @@
 
 .optimizer-change-placement > span {
     overflow: hidden;
-    color: #736b65;
+    color: var(--ui-text-dim);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -332,10 +318,6 @@
         border-top: 1px solid rgba(124, 83, 39, 0.72);
     }
 
-    .optimizer-run-meta {
-        display: none;
-    }
-
     .optimizer-run-inner {
         grid-template-columns: 1fr;
     }
@@ -404,10 +386,6 @@
         grid-column: 1 / -1;
     }
 
-    .optimizer-back-action {
-        min-width: 0;
-    }
-
     .optimizer-priority-toolbar {
         align-items: flex-start;
         flex-direction: column;
@@ -464,10 +442,29 @@
 .advisor-action-list {
     list-style: decimal;
     padding-left: 1.4rem;
-    color: #d4cbc1;
+    color: var(--ui-text);
     font-size: 0.8rem;
     line-height: 1.65;
 }
 .advisor-action-list li {
     padding: 0.35rem 0;
+}
+
+/* Keep placements readable in the narrow desktop result panel. */
+@container (max-width: 24rem) {
+    .optimizer-console .optimizer-flow-result .optimizer-change-row {
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+    }
+
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement > span,
+    .optimizer-console .optimizer-flow-result .optimizer-change-placement strong {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }

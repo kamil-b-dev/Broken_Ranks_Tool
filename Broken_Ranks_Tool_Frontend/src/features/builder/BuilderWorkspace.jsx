@@ -1,4 +1,5 @@
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../shared/state/ModifierNamesContext";
 import "./styles/builder-layout.css";
 import "./styles/equipment-figure.css";
 import "./styles/builder-controls.css";
@@ -47,6 +48,7 @@ const BuilderWorkspace = ({
     backpackImportRevision,
 }) => {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const [resourceSource, setResourceSource] = useState("database");
     const [equipmentView, setEquipmentView] = useState("character");
@@ -65,6 +67,7 @@ const BuilderWorkspace = ({
             ...data,
             gameRules: gameRules || {},
             kind,
+            getDrifName: names?.getDrifName,
         });
         Object.entries(updates).forEach(([key, slot]) => onSlotUpdate(key, slot));
         setLevelWarnings(warnings);
@@ -107,6 +110,55 @@ const BuilderWorkspace = ({
                 level={characterConfig?.level}
             />
             <div className="builder-workspace-grid">
+                <BuilderEquipmentWorkbench
+                    model={model}
+                    data={data}
+                    requestData={requestData}
+                    gameRules={gameRules}
+                    onOverviewItemDrop={handleOverviewItemDrop}
+                    getBackpackEquipWarning={getBackpackEquipWarning}
+                    onMaximizeLevels={maximizeLevels}
+                    equipmentRemoval={equipmentRemoval}
+                    levelWarnings={levelWarnings}
+                    equipmentView={equipmentView}
+                    onEquipmentViewChange={setEquipmentView}
+                    backpackContent={
+                        <BackpackGrid
+                            entries={backpack}
+                            data={data}
+                            gameRules={gameRules || {}}
+                            model={backpackModel}
+                        />
+                    }
+                >
+                    {backpackEquipNotice && (
+                        <p className="backpack-warning" role="alert">
+                            {t(backpackEquipNotice)}
+                        </p>
+                    )}
+                </BuilderEquipmentWorkbench>
+                <aside className="builder-slot-editor-column">
+                    {equipmentView === "backpack" ? (
+                        <BackpackEditor
+                            model={backpackModel}
+                            data={data}
+                            gameRules={gameRules || {}}
+                            syncTrigger={optimizationTrigger}
+                        />
+                    ) : (
+                        <SelectedSlotEditor
+                            model={model}
+                            data={data}
+                            requestData={requestData}
+                            gameRules={gameRules}
+                            optimizationTrigger={slotEditorSyncTrigger}
+                            onSlotUpdate={onSlotUpdate}
+                            onBackpackEquip={equipBackpackEntry}
+                            getBackpackEquipWarning={getBackpackEquipWarning}
+                            equipmentRemoval={equipmentRemoval}
+                        />
+                    )}
+                </aside>
                 <aside className="builder-database-column">
                     <div className="builder-resource-panel">
                         <div
@@ -151,65 +203,20 @@ const BuilderWorkspace = ({
                         )}
                     </div>
                 </aside>
-                <BuilderEquipmentWorkbench
-                    model={model}
-                    data={data}
-                    requestData={requestData}
-                    gameRules={gameRules}
-                    onOverviewItemDrop={handleOverviewItemDrop}
-                    getBackpackEquipWarning={getBackpackEquipWarning}
-                    onMaximizeLevels={maximizeLevels}
-                    equipmentRemoval={equipmentRemoval}
-                    levelWarnings={levelWarnings}
-                    equipmentView={equipmentView}
-                    onEquipmentViewChange={setEquipmentView}
-                    backpackContent={
-                        <BackpackGrid
-                            entries={backpack}
-                            data={data}
-                            gameRules={gameRules || {}}
-                            model={backpackModel}
-                        />
-                    }
-                >
-                    {backpackEquipNotice && (
-                        <p className="backpack-warning" role="alert">
-                            {t(backpackEquipNotice)}
-                        </p>
-                    )}
-                    <StatsPanel
-                        compact
-                        requestData={requestData}
-                        catalog={data}
-                        stats={stats}
-                        onCalculate={onCalculateStats}
-                        isCalculating={isCalculatingStats}
-                        gameRules={gameRules}
-                        statSources={statSources}
-                    />
-                </BuilderEquipmentWorkbench>
-                <aside className="builder-slot-editor-column">
-                    {equipmentView === "backpack" ? (
-                        <BackpackEditor
-                            model={backpackModel}
-                            data={data}
-                            gameRules={gameRules || {}}
-                            syncTrigger={optimizationTrigger}
-                        />
-                    ) : (
-                        <SelectedSlotEditor
-                            model={model}
-                            data={data}
+                {equipmentView === "character" && (
+                    <div className="builder-stats-region">
+                        <StatsPanel
+                            compact
                             requestData={requestData}
+                            catalog={data}
+                            stats={stats}
+                            onCalculate={onCalculateStats}
+                            isCalculating={isCalculatingStats}
                             gameRules={gameRules}
-                            optimizationTrigger={slotEditorSyncTrigger}
-                            onSlotUpdate={onSlotUpdate}
-                            onBackpackEquip={equipBackpackEntry}
-                            getBackpackEquipWarning={getBackpackEquipWarning}
-                            equipmentRemoval={equipmentRemoval}
+                            statSources={statSources}
                         />
-                    )}
-                </aside>
+                    </div>
+                )}
             </div>
         </main>
     );

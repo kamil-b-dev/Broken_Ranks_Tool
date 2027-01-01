@@ -1,4 +1,6 @@
+import { stoneModifierAttrs } from "../../../shared/ui/modifierPresentation";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
 import { useCallback, useMemo, useState } from "react";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 import { getDrifMaxLevel, getOrbMaxLevel } from "../../../shared/domain/equipment/equipmentRules";
@@ -53,6 +55,7 @@ function ItemPicker({ data, onSelect }) {
 
 function StoneEditor({ kind, entry, data, onCreate, onUpdate }) {
     const { t } = useTranslation();
+    const names = useModifierNames();
 
     const stones = kind === "ORB" ? data.orbs : data.drifs;
     const groups = useMemo(() => groupGearOptionsByType(stones), [stones]);
@@ -84,6 +87,7 @@ function StoneEditor({ kind, entry, data, onCreate, onUpdate }) {
                 {t(kind === "ORB" ? "orba" : "drifa")}
                 <select
                     value={type}
+                    {...stoneModifierAttrs(template || options[0], kind)}
                     onChange={(event) => {
                         setPendingType(event.target.value);
                         if (entry) choose(String(groups[event.target.value][0].id));
@@ -95,8 +99,16 @@ function StoneEditor({ kind, entry, data, onCreate, onUpdate }) {
                     {Object.keys(groups)
                         .sort((a, b) => a.localeCompare(b, "pl"))
                         .map((name) => (
-                            <option key={name} value={name}>
-                                {t(name)}
+                            <option
+                                key={name}
+                                value={name}
+                                {...stoneModifierAttrs(groups[name]?.[0], kind)}
+                            >
+                                {t(
+                                    kind === "DRIF" && names
+                                        ? names.getDrifName(groups[name]?.[0], name)
+                                        : name
+                                )}
                             </option>
                         ))}
                 </select>
@@ -206,7 +218,13 @@ export default function BackpackEditor({ model, data, gameRules, syncTrigger }) 
         <section className="selected-slot-editor backpack-editor" aria-label={t("Edytor plecaka")}>
             <div className="selected-slot-editor-heading">
                 <p className="section-kicker">{t("Plecak")}</p>
-                <h3>{model.creatingKind ? "Nowy obiekt" : template?.name || "Wybierz obiekt"}</h3>
+                <h3
+                    {...(kind
+                        ? stoneModifierAttrs(template, kind, gameRules.drifBonusCategories)
+                        : {})}
+                >
+                    {model.creatingKind ? "Nowy obiekt" : template?.name || "Wybierz obiekt"}
+                </h3>
             </div>
             <div className="selected-slot-editor-content">
                 {warning && (

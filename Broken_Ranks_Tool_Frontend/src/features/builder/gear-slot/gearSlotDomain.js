@@ -1,3 +1,4 @@
+import { findCatalogTemplate } from "../../../shared/domain/equipment/catalogLookup";
 import { getEffectiveDrifMultiplier } from "../../../shared/domain/equipment/equipmentRules";
 export {
     getEffectiveDrifMultiplier,
@@ -24,7 +25,7 @@ export const groupGearOptionsByType = (items) => {
 export const calculateUsedDrifPower = ({ selectedDrifs, drifs, basePowers, levels }) =>
     selectedDrifs.reduce((total, drifId, index) => {
         if (!drifId) return total;
-        const drif = drifs.find((candidate) => String(candidate.id) === String(drifId));
+        const drif = findCatalogTemplate(drifs, drifId);
         if (!drif) return total;
         const basePower = basePowers[drif.bonusType] || 0;
         return total + basePower * getEffectiveDrifMultiplier(levels[index]);
@@ -50,7 +51,7 @@ export const createImportedGearSlotState = (slot, orbs, drifs, builtInDrifCount 
     const orbLevels = slot.orbLevels || [];
     const toOrbState = (index) => {
         const id = orbIds[index];
-        const orb = id ? orbs.find((candidate) => String(candidate.id) === String(id)) : null;
+        const orb = id ? findCatalogTemplate(orbs, id) : null;
         return {
             id: id == null ? "" : String(id),
             level: id == null ? "" : String(orbLevels[index] || 1),
@@ -67,7 +68,7 @@ export const createImportedGearSlotState = (slot, orbs, drifs, builtInDrifCount 
             return;
         }
         selectedDrifs[index] = String(id);
-        const drif = drifs.find((candidate) => String(candidate.id) === String(id));
+        const drif = findCatalogTemplate(drifs, id);
         if (drif) drifTypes[index] = drif.name || drif.description || drif.bonusType;
         drifLevels[index] = slot.drifLevels?.[index] ? Number.parseInt(slot.drifLevels[index]) : 1;
     });
@@ -160,7 +161,7 @@ export const collectUsedOrbTypes = (allSlots, currentSlotKey, orbs) =>
         .filter(([slotKey, slot]) => slotKey !== currentSlotKey && slot?.orbIds)
         .flatMap(([, slot]) => slot.orbIds)
         .filter(Boolean)
-        .map((orbId) => orbs.find((orb) => String(orb.id) === String(orbId))?.bonusType)
+        .map((orbId) => findCatalogTemplate(orbs, orbId)?.bonusType)
         .filter(Boolean);
 
 export const getAvailablePrimaryOrbs = ({
@@ -198,7 +199,7 @@ export const getAvailableSecondaryOrbs = ({
     primaryOrbId,
 }) => {
     if (!isLegendary) return [];
-    const primaryType = orbs.find((orb) => String(orb.id) === String(primaryOrbId))?.bonusType;
+    const primaryType = findCatalogTemplate(orbs, primaryOrbId)?.bonusType;
     return orbs.filter((orb) => {
         const orbSizeIndex = ORB_SIZE_INDEX[String(orb.size).toUpperCase()] ?? -1;
         return (

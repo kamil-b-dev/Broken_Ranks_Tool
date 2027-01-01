@@ -25,7 +25,7 @@
         linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.72)),
         url("../../../assets/ui/hammered-black-iron-texture.webp") center / 15rem;
     background-blend-mode: normal, soft-light;
-    color: #9b958d;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.66rem;
     font-weight: 700;
@@ -171,7 +171,7 @@
 .character-stat-control span,
 .character-points-summary span,
 .character-points-summary small {
-    color: #807a73;
+    color: var(--ui-text-dim);
     font-family: var(--ui-font);
     font-size: 0.58rem;
     letter-spacing: 0.08em;
@@ -180,7 +180,7 @@
 
 .character-stat-control strong,
 .character-points-summary strong {
-    color: #ddd6ca;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 1rem;
 }
@@ -197,7 +197,7 @@
     height: 1.45rem;
     place-items: center;
     border: 1px solid rgba(91, 75, 65, 0.8);
-    color: #c9c1b7;
+    color: var(--ui-text-muted);
     background:
         linear-gradient(rgba(0, 0, 0, 0.61), rgba(0, 0, 0, 0.73)),
         url("../../../assets/ui/hammered-black-iron-texture.webp") center / 13rem;
@@ -230,7 +230,7 @@
     padding: 0.3rem 0.5rem;
     border: 1px solid rgba(134, 85, 35, 0.62);
     background: rgba(0, 0, 0, 0.5);
-    color: #ddd6ca;
+    color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 0.65rem;
 }

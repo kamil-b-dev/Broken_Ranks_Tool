@@ -59,4 +59,38 @@ describe("MobileItemPicker", () => {
         expect(results()).toHaveLength(40);
         expect(results()[0]).toHaveTextContent("Hełm 01");
     });
+
+    it("filters by tier and required level, restores results and only selects on explicit confirmation", () => {
+        const onSelect = vi.fn();
+        const choices = [
+            { id: 1, name: "Hełm skórzany", tier: "I", reqLevel: 20, capacity: 4 },
+            { id: 2, name: "Hełm ciężki", tier: "II", reqLevel: 70, capacity: 8 },
+            { id: 3, name: "Hełm straży", tier: "II", reqLevel: 40, capacity: 6 },
+        ];
+        render(
+            <MobileItemPicker
+                items={choices}
+                currentItem={choices[0]}
+                slotLabel="Hełm"
+                onSelect={onSelect}
+                onClose={vi.fn()}
+            />
+        );
+        fireEvent.change(screen.getByLabelText("Tier"), { target: { value: "II" } });
+        fireEvent.change(screen.getByLabelText("Poziom maksymalny"), { target: { value: "40" } });
+        expect(screen.getByText("1 przedmiotów")).toBeInTheDocument();
+        const result = screen.getByRole("button", { name: /Hełm straży/ });
+        fireEvent.click(result);
+        expect(screen.getByText("Hełm skórzany")).toBeInTheDocument();
+        expect(screen.getByText("Wymagany poziom")).toBeInTheDocument();
+        expect(onSelect).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole("button", { name: /Wyniki wyszukiwania/ }));
+        expect(screen.getByRole("button", { name: /Hełm straży/ })).toHaveFocus();
+        fireEvent.click(screen.getByRole("button", { name: "Zresetuj filtry" }));
+        expect(screen.getByText("3 przedmiotów")).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: /Hełm ciężki/ }));
+        fireEvent.click(screen.getByRole("button", { name: "Wybierz przedmiot" }));
+        expect(onSelect).toHaveBeenCalledOnce();
+        expect(onSelect).toHaveBeenCalledWith(choices[1]);
+    });
 });
