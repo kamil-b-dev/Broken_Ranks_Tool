@@ -225,8 +225,6 @@ for (const layout of ["desktop", "mobile"]) {
             await page.getByRole("button", { name: "Blokady", exact: true }).click();
         else {
             const locks = page.getByRole("button", { name: /Blokady opcjonalne/ });
-            await expect(locks).toHaveAttribute("aria-expanded", "false");
-            await locks.click();
             await expect(locks).toHaveAttribute("aria-expanded", "true");
         }
         await page.getByTitle("Zablokuj drif").first().click();

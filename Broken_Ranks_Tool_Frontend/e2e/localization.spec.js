@@ -38,8 +38,8 @@ test("changes all desktop workspaces and persists English without changing chara
     await expect(page.locator('[data-stat="Siła"] strong')).toHaveText("11");
     await page.getByRole("button", { name: "EN — English" }).click();
     await page.getByRole("link", { name: "Drif optimizer", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Advanced", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Advanced", exact: true }).click();
+    await expect(page.getByRole("button", { name: "From scratch", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "From scratch", exact: true }).click();
     await page.getByRole("textbox", { name: "Search stat to optimize" }).fill("critical");
     await expect(page.getByRole("button", { name: /Critical hit chance/ }).first()).toBeVisible();
     await page.getByRole("link", { name: /Local builds/ }).click();

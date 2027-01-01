@@ -9,16 +9,10 @@ import {
 test.use(mobileDevice);
 
 const luminance = (color) => {
-    const channels = color
-        .match(/[\d.]+/g)
-        .slice(0, 3)
-        .map(Number)
-        .map((value) => {
-            const normalized = value / 255;
-            return normalized <= 0.04045
-                ? normalized / 12.92
-                : ((normalized + 0.055) / 1.055) ** 2.4;
-        });
+    const channels = color.slice(0, 3).map((value) => {
+        const normalized = value / 255;
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
     return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 };
 
@@ -68,11 +62,21 @@ test("mobile dropdown options stay readable and selectable in every optimizer mo
             .locator(".mobile-header select option, .mobile-optimizer select option")
             .evaluateAll((elements) =>
                 elements.map((element) => {
+                    // Computed colors may be RGB or modern CSS colors such as OKLCH.
+                    const canvas = document.createElement("canvas");
+                    canvas.width = canvas.height = 1;
+                    const context = canvas.getContext("2d", { willReadFrequently: true });
+                    const rgba = (color) => {
+                        context.clearRect(0, 0, 1, 1);
+                        context.fillStyle = color;
+                        context.fillRect(0, 0, 1, 1);
+                        return Array.from(context.getImageData(0, 0, 1, 1).data);
+                    };
                     const style = getComputedStyle(element);
                     return {
                         label: element.textContent,
-                        color: style.color,
-                        background: style.backgroundColor,
+                        color: rgba(style.color),
+                        background: rgba(style.backgroundColor),
                     };
                 })
             );
@@ -81,9 +85,9 @@ test("mobile dropdown options stay readable and selectable in every optimizer mo
         expect(options.length).toBeGreaterThan(2);
         for (const option of options) {
             expect(
-                option.background,
+                option.background[3],
                 `${value}: ${option.label} must have an opaque background`
-            ).not.toMatch(/rgba\(.+, 0\)$/);
+            ).toBe(255);
             const foreground = luminance(option.color);
             const background = luminance(option.background);
             const contrast =

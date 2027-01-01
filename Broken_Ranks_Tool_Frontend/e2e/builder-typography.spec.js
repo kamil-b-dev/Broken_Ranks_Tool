@@ -1,4 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures/test.js";
+import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
+
+test.beforeEach(async ({ page }) => {
+    await page.route("**/api/initial-data", (route) => route.fulfill({ json: builderCatalog }));
+    await page.route("**/api/calculator/calculate", (route) =>
+        route.fulfill({ json: { stats: {} } })
+    );
+});
 
 const typography = async (locator) => {
     await expect(locator).toBeVisible();
