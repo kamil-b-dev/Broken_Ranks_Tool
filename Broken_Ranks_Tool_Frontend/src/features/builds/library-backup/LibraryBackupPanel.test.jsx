@@ -66,6 +66,22 @@ it("keeps the library unchanged when a file is invalid, canceled or replaced by 
     expect(library.importLibrary).not.toHaveBeenCalled();
 });
 
+it("removes the old preview when a newly selected backup is invalid", async () => {
+    const library = { builds: [], importLibrary: vi.fn(), exportLibrary: vi.fn() };
+    render(<LibraryBackupPanel library={library} data={data} />);
+    const input = screen.getByLabelText("Plik kopii biblioteki");
+    fireEvent.change(input, { target: { files: [upload([record()])] } });
+    await screen.findByLabelText("Import buildu: Mage");
+    fireEvent.change(input, {
+        target: { files: [{ size: 1, text: async () => "{broken" }] },
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("JSON");
+    expect(
+        screen.queryByRole("button", { name: "Importuj wybrane buildy" })
+    ).not.toBeInTheDocument();
+    expect(library.importLibrary).not.toHaveBeenCalled();
+});
+
 it("blocks the import action when keeping copies would exceed capacity", async () => {
     const library = {
         builds: Array.from({ length: MAX_SAVED_BUILDS }, (_, i) => ({

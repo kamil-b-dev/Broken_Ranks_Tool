@@ -39,13 +39,15 @@ export default function LibraryBackupPanel({ library, data }) {
         if (!file) return;
         const version = ++revision.current;
         const existing = structuredClone(library.builds);
+        // A newly selected file must never leave the previous file available to import.
+        setPending(null);
+        setDecisions({});
         setBusy(true);
         setNotice(null);
         try {
             const incoming = await readLibraryBackup(file, data);
             if (version !== revision.current) return;
             setPending({ incoming, existing, expected: librarySnapshotIdentity(existing), data });
-            setDecisions({});
         } catch (error) {
             if (version === revision.current) setNotice({ type: "error", message: error.message });
         } finally {
