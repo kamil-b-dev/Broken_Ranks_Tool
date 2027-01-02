@@ -115,11 +115,16 @@ describe("App", () => {
 
         await home();
         await user.click(screen.getByRole("button", { name: "Otwórz bibliotekę" }));
-        expect(await screen.findByRole("heading", { name: "Buildy lokalne" })).toBeVisible();
+        // The library and planner are lazy routes; coverage runs can delay their imports.
+        expect(
+            await screen.findByRole("heading", { name: "Buildy lokalne" }, { timeout: 5000 })
+        ).toBeVisible();
         await home();
         await user.click(screen.getByRole("button", { name: "Zaplanuj rozwój" }));
-        expect(await screen.findByRole("heading", { name: "Ścieżka rozwoju" })).toBeVisible();
-    });
+        expect(
+            await screen.findByRole("heading", { name: "Ścieżka rozwoju" }, { timeout: 5000 })
+        ).toBeVisible();
+    }, 20000);
 
     it("starts the builder and imports a build through the home shortcuts", async () => {
         window.history.replaceState(null, "", "/");
