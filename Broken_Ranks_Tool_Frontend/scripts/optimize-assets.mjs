@@ -78,5 +78,11 @@ if (lossyResults[0]) {
         .toFile(path.join(projectRoot, "public", "favicon.webp"));
 }
 
+// Google Search supports PNG favicons, but does not list WebP as supported.
+// Keep the published PNG visually identical to the existing WebP icon.
+await sharp(path.join(projectRoot, "public", "favicon.webp"))
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(projectRoot, "public", "favicon.png"));
+
 const optimizedCount = [...lossyResults, ...detailResults].filter(Boolean).length;
 console.log(`Optimized ${optimizedCount} assets.`);

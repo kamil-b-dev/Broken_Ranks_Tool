@@ -1,6 +1,26 @@
+import { Buffer } from "node:buffer";
 import { devices, expect, test } from "@playwright/test";
 import { SITE_PAGES } from "../src/app/seo/pages.js";
 import { builderCatalog } from "../src/test/fixtures/equipment/builderCatalog.js";
+
+test("serves a crawlable, square PNG favicon on public pages", async ({ request }) => {
+    for (const entry of SITE_PAGES) {
+        const page = await request.get(entry.path);
+        expect(page.status()).toBe(200);
+        const html = await page.text();
+        expect(html).toContain(
+            '<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />'
+        );
+    }
+
+    const icon = await request.get("/favicon.png");
+    expect(icon.status()).toBe(200);
+    expect(icon.headers()["content-type"]).toContain("image/png");
+    const bytes = await icon.body();
+    expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(bytes.readUInt32BE(16)).toBe(96);
+    expect(bytes.readUInt32BE(20)).toBe(96);
+});
 
 test("serves unique titles, canonicals and useful content without executing JavaScript", async ({
     browser,
