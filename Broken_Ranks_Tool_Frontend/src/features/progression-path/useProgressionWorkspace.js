@@ -59,7 +59,8 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
         project,
         initial.warning,
         persistAllowed,
-        initial.preservePrevious
+        initial.preservePrevious,
+        initial.raw
     );
     const [runningData, setRunningData] = useState(null);
     const running = runningData?.data === data && runningData.inputKey === inputKey;

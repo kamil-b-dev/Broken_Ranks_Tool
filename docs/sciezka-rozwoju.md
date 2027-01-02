@@ -217,7 +217,11 @@ przedmioty pośrednie, bez historycznego raportu. Starszy
 v2 bez tych opcji zachowuje odpowiednio `false` i 0. Import starszego projektu v1 jawnie
 przyjmuje ostatni ręczny etap jako cel; wcześniejsze etapy są generowane ponownie.
 Starszy lokalny zapis v1 pozostaje dostępny. Błędny zapis nie jest nadpisywany
-przed jawną edycją lub importem.
+przed jawną edycją lub importem. Przed zastąpieniem nieczytelnego zapisu v3
+aplikacja zachowuje jego kopię odzyskiwania. Jeśli projekt został zapisany
+w innej karcie, starsza karta nie nadpisuje go: można pobrać własny projekt
+lub odświeżyć stronę. Web Locks porządkuje równoczesne zapisy w obsługiwanych
+przeglądarkach.
 
 Eksport etapu tworzy zwykły plik buildu z faktycznym wyposażeniem i statystykami,
 pustym plecakiem i bez blokad. Nie przenosi pełnych punktów celu na wczesny etap.

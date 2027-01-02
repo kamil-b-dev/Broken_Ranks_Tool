@@ -733,6 +733,7 @@
     "Etapy według poziomu": "Stages by level",
     "Pozostałe wolne drify (": "Remaining unequipped drifs (",
     "Nie udało się zapisać projektu lokalnie. Możesz pobrać go do pliku.": "Unable to save the project locally. You can download it as a file.",
+    "Projekt zmienił się w innej karcie. Pobierz projekt lub odśwież stronę, aby wczytać nowszy zapis.": "The project changed in another tab. Download your project or refresh to load the newer save.",
     "Wybrany build nie istnieje już w bibliotece.": "The selected build is no longer in the library.",
     "Plik projektu jest zbyt duży.": "The project file is too large.",
     "Ze starszego projektu przyjęto ostatni etap jako cel. Etapy wcześniejsze zostaną wygenerowane ponownie.": "The final stage of the older project was used as the target. Earlier stages will be regenerated.",

@@ -130,14 +130,17 @@ export const parseProject = (payload, data) => {
 };
 
 export const readProjectDraft = (data) => {
+    let raw;
     try {
+        raw = localStorage.getItem(PROJECT_STORAGE_KEY);
         const saved =
-            localStorage.getItem(PROJECT_STORAGE_KEY) ??
+            raw ??
             localStorage.getItem(VERSION_TWO_STORAGE_KEY) ??
             localStorage.getItem(LEGACY_STORAGE_KEY);
         const project = saved != null ? parseProject(JSON.parse(saved), data) : newProject();
         return {
             project,
+            raw,
             warning: project.legacyMigration
                 ? "Ze starszego projektu przyjęto ostatni etap jako cel. Etapy wcześniejsze zostaną wygenerowane ponownie; oryginalny projekt v1 pozostaje zapisany."
                 : null,
@@ -145,6 +148,7 @@ export const readProjectDraft = (data) => {
     } catch {
         return {
             project: newProject(),
+            raw,
             preservePrevious: true,
             warning:
                 "Nie udało się odczytać lokalnego projektu. Poprzedni szkic pozostaje zapisany; edycja lub import nowego projektu zastąpi ten zapis.",
@@ -172,6 +176,7 @@ export function writeProjectDraft(project, preservePrevious, storage = globalThi
         }
     }
     storage.setItem(PROJECT_STORAGE_KEY, serialized);
+    return serialized;
 }
 
 export const planningRequest = (project, data) => {
