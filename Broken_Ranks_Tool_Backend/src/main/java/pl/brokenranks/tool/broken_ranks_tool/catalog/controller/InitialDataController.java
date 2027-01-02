@@ -23,7 +23,7 @@ public class InitialDataController {
      * @return HTTP 200 with item, orb, drif, rule, and dictionary data.
      */
     @GetMapping("/initial-data")
-    @Cacheable("initialData")
+    @Cacheable(value = "initialData", sync = true)
     public ResponseEntity<InitialDataDto> getInitialData() {
         return ok(initialDataService.getInitialData());
     }
