@@ -29,6 +29,7 @@ export default function ProgressionWorkspace({
         initialProgress,
         inputKey,
         progressError,
+        progressConflict,
         importedPendingSave,
         report,
         error,
@@ -95,15 +96,19 @@ export default function ProgressionWorkspace({
                         )}
                     </p>
                     {progressError && <p role="alert">{t(progressError)}</p>}
-                    <button onClick={persistRestoredProgress}>
-                        {t("Zapisz przywrócony postęp")}
-                    </button>
+                    {!progressConflict && (
+                        <button onClick={persistRestoredProgress}>
+                            {t("Zapisz przywrócony postęp")}
+                        </button>
+                    )}
                 </div>
             )}
             {progressError && report && !importedPendingSave && (
                 <div role="alert">
                     <p>{t(progressError)}</p>
-                    <button onClick={retryProgressSave}>{t("Ponów zapis")}</button>
+                    {!progressConflict && (
+                        <button onClick={retryProgressSave}>{t("Ponów zapis")}</button>
+                    )}
                 </div>
             )}
             <div className="progression-sources">

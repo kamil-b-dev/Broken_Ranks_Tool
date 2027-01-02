@@ -46,10 +46,12 @@ it("restores the level and checklist after reopening and replanning, without tru
     await user.click(await screen.findByRole("checkbox", { name: "Poziom 20 wykonany" }));
     fireEvent.change(screen.getByLabelText("Twój poziom"), { target: { value: "42" } });
     fireEvent.blur(screen.getByLabelText("Twój poziom"));
-    expect(JSON.parse(localStorage.getItem(PROGRESSION_PROGRESS_KEY))).toMatchObject({
-        playerLevel: 42,
-        completed: [20],
-    });
+    await waitFor(() =>
+        expect(JSON.parse(localStorage.getItem(PROGRESSION_PROGRESS_KEY))).toMatchObject({
+            playerLevel: 42,
+            completed: [20],
+        })
+    );
     unmount();
     render(<ProgressionWorkspace {...props} />);
     expect(screen.queryByRole("heading", { name: "Plan rozwoju" })).not.toBeInTheDocument();
@@ -95,6 +97,28 @@ it("shows a save failure, keeps marks in memory and retries the pending checkpoi
     await user.click(screen.getByRole("button", { name: "Ponów zapis" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).completed).toEqual([20]);
+});
+
+it("keeps marks in this tab when another tab has saved a newer checkpoint", async () => {
+    const user = userEvent.setup();
+    render(<ProgressionWorkspace data={data} createSnapshot={createSnapshot} />);
+    await user.selectOptions(screen.getByLabelText("Docelowy build"), "current");
+    await user.click(screen.getByRole("button", { name: "Zaplanuj ścieżkę" }));
+    const mark = await screen.findByRole("checkbox", { name: "Poziom 20 wykonany" });
+    const other = JSON.stringify({
+        version: 1,
+        inputKey: "other",
+        planKey: "a".repeat(64),
+        playerLevel: 42,
+        completed: [40],
+    });
+    localStorage.setItem(PROGRESSION_PROGRESS_KEY, other);
+
+    await user.click(mark);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Postęp zmienił się w innej karcie");
+    expect(mark).toBeChecked();
+    expect(localStorage.getItem(PROGRESSION_PROGRESS_KEY)).toBe(other);
+    expect(screen.queryByRole("button", { name: "Ponów zapis" })).not.toBeInTheDocument();
 });
 
 it("imports a checkpoint only after recomputation and saves it only with explicit action", async () => {

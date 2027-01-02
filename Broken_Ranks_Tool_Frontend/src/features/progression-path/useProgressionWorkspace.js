@@ -8,19 +8,22 @@ import {
     downloadProjectBackup,
     matchingCheckpoint,
     parseProjectBackup,
-    persistImportedProgress,
 } from "./progressionProjectBackup";
+import { createProgressionProgressStore } from "./progressionProgressStore";
 import useProgressionProjectStorage from "./useProgressionProjectStorage";
 import {
     progressionInputKey,
     progressionPlanKey,
     readProgressionProgress,
     restoreProgressionProgress,
-    writeProgressionProgress,
 } from "./progressionProgress";
 
 // Leave time for the server's 30-second search budget and the response to arrive.
 const PLANNING_REQUEST_TIMEOUT_MS = 60_000;
+const PROGRESS_SAVE_ERROR =
+    "Nie udało się zapisać postępu. Oznaczenia pozostają dostępne tylko w tej karcie.";
+const PROGRESS_CONFLICT =
+    "Postęp zmienił się w innej karcie. Pobierz projekt lub odśwież stronę przed zapisem.";
 
 /** Owns project edits, cancellation, report identity and local progress persistence. */
 export default function useProgressionWorkspace({ builds, templates, gameRules, createSnapshot }) {
@@ -41,6 +44,8 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
         [storedProject, profession]
     );
     const [initialProgress] = useState(readProgressionProgress);
+    const [progressStore] = useState(createProgressionProgressStore);
+    const progressWriteRevision = useRef(0);
     const hasAdvancedSettings = Boolean(
         project.minItemLevelGap ||
         project.balanceStats ||
@@ -80,6 +85,7 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
         () => () => {
             revision.current++;
             importRevision.current++;
+            progressWriteRevision.current++;
             transport.current?.abort();
         },
         []
@@ -100,6 +106,7 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
     }, [report]);
 
     const update = (change) => {
+        progressWriteRevision.current++;
         setProgressError(null);
         pendingProgress.current = null;
         importedCheckpoint.current = null;
@@ -200,8 +207,9 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
                 { signal: controller.signal, timeout: PLANNING_REQUEST_TIMEOUT_MS }
             );
             const planKey = await progressionPlanKey(response.data);
+            if (version !== revision.current) return;
+            const local = await progressStore.refresh();
             if (version === revision.current) {
-                const local = readProgressionProgress();
                 const imported = matchingCheckpoint(project, importedCheckpoint.current);
                 const saved = imported ? { progress: imported, warning: null } : local;
                 const levels = [
@@ -247,18 +255,32 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
             if (version === revision.current) setRunning(false);
         }
     };
+    const writeProgress = (record, preservePrevious = false) => {
+        const version = ++progressWriteRevision.current;
+        void progressStore.save(record, { preservePrevious }).then((result) => {
+            if (version !== progressWriteRevision.current) return;
+            setProgressError(
+                result === "saved"
+                    ? null
+                    : result === "conflict"
+                      ? PROGRESS_CONFLICT
+                      : PROGRESS_SAVE_ERROR
+            );
+            if (result === "saved" && preservePrevious) {
+                importedCheckpoint.current = null;
+                setImportedPendingSave(false);
+            }
+        });
+    };
     const saveProgress = (progress) => {
         const record = { version: 1, ...report.progressIdentity, ...progress };
         pendingProgress.current = record;
         if (importedPendingSave) {
+            progressWriteRevision.current++;
             importedCheckpoint.current = record;
             return;
         }
-        setProgressError(
-            writeProgressionProgress(record)
-                ? null
-                : "Nie udało się zapisać postępu. Oznaczenia pozostają dostępne tylko w tej karcie."
-        );
+        writeProgress(record);
     };
 
     const exportProject = () =>
@@ -268,19 +290,8 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
                 matchingCheckpoint(project, importedCheckpoint.current) ??
                 readProgressionProgress().progress
         );
-    const persistRestoredProgress = () => {
-        if (persistImportedProgress(pendingProgress.current)) {
-            importedCheckpoint.current = null;
-            setImportedPendingSave(false);
-            setProgressError(null);
-        } else {
-            setProgressError(
-                "Nie udało się zapisać postępu. Oznaczenia pozostają dostępne tylko w tej karcie."
-            );
-        }
-    };
-    const retryProgressSave = () =>
-        setProgressError(writeProgressionProgress(pendingProgress.current) ? null : progressError);
+    const persistRestoredProgress = () => writeProgress(pendingProgress.current, true);
+    const retryProgressSave = () => writeProgress(pendingProgress.current);
 
     return {
         data,
@@ -289,6 +300,7 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
         initialProgress,
         inputKey,
         progressError,
+        progressConflict: progressError === PROGRESS_CONFLICT,
         importedPendingSave,
         report,
         error,
