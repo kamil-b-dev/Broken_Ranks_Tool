@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useOptimizerWorkspace } from "./useOptimizerWorkspace";
 import { useEquipment } from "../../shared/state/EquipmentContext";
 import { downloadOptimizerConfiguration } from "./optimizerConfigFiles";
-import { readOptimizerDraft } from "../../app/storage/workingDraftStorage";
+import {
+    OPTIMIZER_DRAFT_STORAGE_KEY,
+    readOptimizerDraft,
+} from "../../app/storage/workingDraftStorage";
 
 vi.mock("../../shared/state/EquipmentContext", () => ({ useEquipment: vi.fn() }));
 vi.mock("./optimizerConfigFiles", () => ({
@@ -46,6 +49,57 @@ describe("optimizer report and run invalidation", () => {
             }),
         };
         useEquipment.mockReturnValue(equipment);
+    });
+    it.each([
+        JSON.stringify({ version: 1, value: { format: "future", version: 99 } }),
+        JSON.stringify({ version: 99, value: { priorities: [] } }),
+        "{broken",
+    ])("preserves an unsupported optimizer draft before autosaving defaults", async (raw) => {
+        localStorage.setItem(OPTIMIZER_DRAFT_STORAGE_KEY, raw);
+        const { result } = renderHook(() =>
+            useOptimizerWorkspace({
+                optimizerSettings: settings,
+                onOptimizerSettingsChange: vi.fn(),
+            })
+        );
+        await waitFor(() => {
+            const backup = Object.keys(localStorage).find((key) =>
+                key.startsWith(`${OPTIMIZER_DRAFT_STORAGE_KEY}.recovery`)
+            );
+            expect(localStorage.getItem(backup)).toBe(raw);
+        });
+        expect(result.current.draftRecoveryRaw).toBe(raw);
+    });
+    it("does not overwrite an unsupported draft when its recovery copy cannot be saved", async () => {
+        const raw = JSON.stringify({ version: 1, value: { format: "future", version: 99 } });
+        localStorage.setItem(OPTIMIZER_DRAFT_STORAGE_KEY, raw);
+        const setItem = Storage.prototype.setItem;
+        const spy = vi
+            .spyOn(Storage.prototype, "setItem")
+            .mockImplementation(function (key, value) {
+                if (key.startsWith(`${OPTIMIZER_DRAFT_STORAGE_KEY}.recovery`))
+                    throw new Error("quota");
+                return setItem.call(this, key, value);
+            });
+        try {
+            const { result } = renderHook(() =>
+                useOptimizerWorkspace({
+                    optimizerSettings: settings,
+                    onOptimizerSettingsChange: vi.fn(),
+                })
+            );
+            await waitFor(() => expect(result.current.draftSave.saveFailed).toBe(true));
+            expect(result.current.draftRecoveryRaw).toBe(raw);
+            expect(localStorage.getItem(OPTIMIZER_DRAFT_STORAGE_KEY)).toBe(raw);
+            spy.mockRestore();
+            act(() => expect(result.current.draftSave.retrySave()).toBe(true));
+            const backup = Object.keys(localStorage).find((key) =>
+                key.startsWith(`${OPTIMIZER_DRAFT_STORAGE_KEY}.recovery`)
+            );
+            expect(localStorage.getItem(backup)).toBe(raw);
+        } finally {
+            spy.mockRestore();
+        }
     });
     it("calculates repetition penalty from the selected report variant", async () => {
         const { result } = renderHook(() =>

@@ -9,6 +9,7 @@ import { useCalculationCooldown } from "../../../shared/api/useCalculationCooldo
 import CalculationCooldownNotice from "../../../shared/ui/CalculationCooldownNotice";
 import AppNotice from "../../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../../shared/ui/DraftSaveWarning";
+import OptimizerDraftRecovery from "../OptimizerDraftRecovery";
 import { useOptimizerWorkspace } from "../useOptimizerWorkspace";
 import AdvisorGoalsPanel from "../advisor/AdvisorGoalsPanel";
 import OptimizerLocksColumn from "../OptimizerLocksColumn";
@@ -140,6 +141,10 @@ export default function MobileOptimizerWorkspace({
                     message="Nie udało się automatycznie zapisać ustawień optymalizatora. Ponów zapis lub pobierz konfigurację do pliku."
                     onRetry={model.draftSave?.retrySave}
                     onDownload={model.configFiles.save}
+                />
+                <OptimizerDraftRecovery
+                    raw={model.draftRecoveryRaw}
+                    onDismiss={model.dismissDraftRecovery}
                 />
                 <AppNotice
                     notice={

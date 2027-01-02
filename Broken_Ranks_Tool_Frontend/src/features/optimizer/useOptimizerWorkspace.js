@@ -22,7 +22,12 @@ import { useOptimizerConfigFiles } from "./useOptimizerConfigFiles";
 import { createRecommendationChanges } from "./advisor/optimizerRecommendation";
 import { buildAdvisorConfiguration } from "./advisor/advisorConfiguration";
 import { advisorBuildSignature } from "./advisor/advisorBuildSignature";
-import { readOptimizerDraft, writeOptimizerDraft } from "../../app/storage/workingDraftStorage";
+import {
+    preserveOptimizerDraft,
+    readOptimizerDraft,
+    readOptimizerDraftRaw,
+    writeOptimizerDraft,
+} from "../../app/storage/workingDraftStorage";
 import { useWorkingDraftSave } from "../../app/storage/useWorkingDraftSave";
 import { equipmentRequestIdentity } from "../../shared/domain/equipment/equipmentRequestIdentity";
 import { useOptimizerLabels } from "./useOptimizerLabels";
@@ -96,8 +101,10 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
     }, [invalidateDrifOptimization, resetRunReport]);
     const [notice, setNotice] = useState(null);
     const draftRestoredRef = useRef(false);
+    const rejectedDraft = useRef(null);
     const pendingMigrationNotice = useRef(null);
     const [draftReady, setDraftReady] = useState(false);
+    const [draftRecoveryRaw, setDraftRecoveryRaw] = useState(null);
     useEffect(() => {
         if (!gameRules?.bonusTranslations) return;
         let active = true;
@@ -113,8 +120,12 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
                     );
                     pendingMigrationNotice.current = imported.migrationNotice;
                 } catch {
-                    // Ignore drafts from obsolete or malformed application versions.
+                    // Keep the exact original available before autosaving defaults.
+                    rejectedDraft.current = { raw: readOptimizerDraftRaw() };
                 }
+            } else {
+                const raw = readOptimizerDraftRaw();
+                if (raw != null) rejectedDraft.current = { raw };
             }
         }
         // Let the imported priorities and parent settings commit before automatic saving.
@@ -124,6 +135,7 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
                 setNotice({ type: "warning", message: pendingMigrationNotice.current });
                 pendingMigrationNotice.current = null;
             }
+            if (rejectedDraft.current?.raw != null) setDraftRecoveryRaw(rejectedDraft.current.raw);
             setDraftReady(true);
         });
         return () => {
@@ -134,7 +146,16 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
         () => createOptimizerConfigPayload(prioritizedBonuses, optimizerSettings),
         [optimizerSettings, prioritizedBonuses]
     );
-    const draftSave = useWorkingDraftSave(writeOptimizerDraft, workingDraft, draftReady);
+    const saveDraft = useCallback((value) => {
+        if (rejectedDraft.current) {
+            const { raw } = rejectedDraft.current;
+            if (raw == null || readOptimizerDraftRaw() !== raw || !preserveOptimizerDraft())
+                return false;
+            rejectedDraft.current = null;
+        }
+        return writeOptimizerDraft(value);
+    }, []);
+    const draftSave = useWorkingDraftSave(saveDraft, workingDraft, draftReady);
     useLayoutEffect(
         () => resetOptimization(),
         [
@@ -439,6 +460,8 @@ export const useOptimizerWorkspace = ({ optimizerSettings, onOptimizerSettingsCh
         setNotice,
         configFiles,
         draftSave,
+        draftRecoveryRaw,
+        dismissDraftRecovery: () => setDraftRecoveryRaw(null),
         currentModDetails,
         reportModDetails,
         displayedVariant,

@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures/test.js";
+import { readFile } from "node:fs/promises";
 import {
     optimizerBuild,
     optimizerCatalog,
@@ -10,6 +11,33 @@ for (const [layout, width] of [
     ["desktop", 1440],
     ["mobile", 320],
 ]) {
+    test(`${layout} can recover an unsupported optimizer draft`, async ({ page }) => {
+        const key = "broken-ranks-tool.optimizer-draft.v1";
+        const raw = JSON.stringify({ version: 1, value: { format: "future", version: 99 } });
+        await page.setViewportSize({ width, height: 900 });
+        await page.addInitScript(({ key, raw }) => localStorage.setItem(key, raw), { key, raw });
+        await page.route("**/api/initial-data", (route) =>
+            route.fulfill({ json: optimizerCatalog })
+        );
+        await page.goto(`/optimizer?ui=${layout}`);
+        await expect(
+            page.getByText("Nie udało się odczytać poprzedniego szkicu optymalizatora.")
+        ).toBeVisible();
+        await expect
+            .poll(() =>
+                page.evaluate((key) => {
+                    const backup = Object.keys(localStorage).find((entry) =>
+                        entry.startsWith(`${key}.recovery`)
+                    );
+                    return backup ? localStorage.getItem(backup) : null;
+                }, key)
+            )
+            .toBe(raw);
+        const downloaded = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Pobierz oryginalny szkic optymalizatora" }).click();
+        expect(await readFile(await (await downloaded).path(), "utf8")).toBe(raw);
+    });
+
     test(`${layout} separates tasks from configuration and result, with inline optional controls`, async ({
         page,
     }) => {

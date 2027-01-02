@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import AppNotice from "../../shared/ui/AppNotice";
 import DraftSaveWarning from "../../shared/ui/DraftSaveWarning";
+import OptimizerDraftRecovery from "./OptimizerDraftRecovery";
 import OptimizerMobileNavigation from "./OptimizerMobileNavigation";
 import OptimizerSettingsPanel from "./OptimizerSettingsPanel";
 import AdvisorGoalsPanel from "./advisor/AdvisorGoalsPanel";
@@ -76,6 +77,8 @@ const OptimizerPanel = ({
         setNotice,
         configFiles,
         draftSave,
+        draftRecoveryRaw,
+        dismissDraftRecovery,
         currentModDetails,
         reportModDetails,
         displayedVariant,
@@ -365,6 +368,7 @@ const OptimizerPanel = ({
                     onRetry={draftSave?.retrySave}
                     onDownload={configFiles.save}
                 />
+                <OptimizerDraftRecovery raw={draftRecoveryRaw} onDismiss={dismissDraftRecovery} />
                 <OptimizerMobileNavigation
                     activeColumn={activeMobileColumn}
                     priorityCount={prioritizedBonuses.length}

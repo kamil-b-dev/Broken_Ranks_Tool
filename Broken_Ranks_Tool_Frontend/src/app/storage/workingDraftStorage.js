@@ -164,6 +164,13 @@ export const readOptimizerDraft = (storage) => {
     return isObject(draft) ? cloneJson(draft) : null;
 };
 
+export const readOptimizerDraftRaw = (storage) =>
+    readEquipmentDraftRaw(OPTIMIZER_DRAFT_STORAGE_KEY, storage);
+
+/** Preserve an unsupported optimizer payload before replacing it with defaults. */
+export const preserveOptimizerDraft = (storage) =>
+    preserveEquipmentDraft(storage, OPTIMIZER_DRAFT_STORAGE_KEY);
+
 /** Saves the current optimizer configuration without interrupting the user on storage errors. */
 export const writeOptimizerDraft = (draft, storage) =>
     writeVersionedValue(OPTIMIZER_DRAFT_STORAGE_KEY, draft, storage);
