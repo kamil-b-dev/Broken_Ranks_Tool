@@ -227,4 +227,83 @@ describe("useBuildLibrary", () => {
         expect(readBuildLibrary()).toEqual([]);
         expect(result.current.notice.message).toContain("Web Locks");
     });
+
+    it("does not apply a delayed calculation to a build that was overwritten", async () => {
+        let currentSnapshot = snapshot(1);
+        const { result } = renderHook(() =>
+            useBuildLibrary({ createSnapshot: () => currentSnapshot, applySnapshot: vi.fn() })
+        );
+        let saved;
+        await act(async () => {
+            saved = await result.current.saveCurrent("A");
+        });
+        const expected = JSON.stringify(saved.payload);
+        await act(async () =>
+            expect(
+                await result.current.updateCalculation(saved.id, expected, {
+                    stats: { Atak: 123 },
+                    drifCategories: { offense: 2 },
+                    orbBonusTypes: ["mana"],
+                })
+            ).toBe(true)
+        );
+        expect(result.current.builds[0]).toMatchObject({
+            stats: { Atak: 123 },
+            statSources: { drifCategories: { offense: 2 }, orbBonusTypes: ["mana"] },
+        });
+
+        currentSnapshot = snapshot(2);
+        await act(async () => result.current.overwrite(saved.id));
+        const before = localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY);
+        await act(async () =>
+            expect(await result.current.updateCalculation(saved.id, expected, { stats: {} })).toBe(
+                false
+            )
+        );
+        expect(localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY)).toBe(before);
+        expect(result.current.builds[0].payload).toEqual(currentSnapshot.payload);
+        expect(result.current.notice.message).toContain("podczas przeliczania");
+    });
+
+    it("exports the latest stored library and refuses to export damaged data", async () => {
+        vi.mocked(downloadBuildText).mockClear();
+        const { result } = renderHook(() =>
+            useBuildLibrary({ createSnapshot: () => snapshot(), applySnapshot: vi.fn() })
+        );
+        await act(async () => result.current.saveCurrent("A"));
+        const stored = JSON.parse(localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY));
+        stored.builds[0].name = "Z innej karty";
+        localStorage.setItem(BUILD_LIBRARY_STORAGE_KEY, JSON.stringify(stored));
+
+        await act(async () => expect(await result.current.exportLibrary()).toBe(true));
+        const [json, filename] = vi.mocked(downloadBuildText).mock.calls[0];
+        expect(filename).toBe("broken-ranks-library-backup.json");
+        expect(JSON.parse(json).builds[0].name).toBe("Z innej karty");
+
+        vi.mocked(downloadBuildText).mockClear();
+        localStorage.setItem(BUILD_LIBRARY_STORAGE_KEY, "{damaged");
+        await act(async () => expect(await result.current.exportLibrary()).toBe(false));
+        expect(downloadBuildText).not.toHaveBeenCalled();
+        expect(localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY)).toBe("{damaged");
+    });
+
+    it("preserves the current build when restoring a missing revision or invalid metadata", async () => {
+        const { result } = renderHook(() =>
+            useBuildLibrary({ createSnapshot: () => snapshot(), applySnapshot: vi.fn() })
+        );
+        let saved;
+        await act(async () => {
+            saved = await result.current.saveCurrent("A");
+        });
+        const before = localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY);
+        await act(async () => {
+            expect(await result.current.restoreVersion(saved.id, 0)).toBe(false);
+            expect(await result.current.updateMetadata(saved.id, { notes: "x".repeat(2001) })).toBe(
+                false
+            );
+            expect(await result.current.updateMetadata("missing", { notes: "x" })).toBe(false);
+        });
+        expect(localStorage.getItem(BUILD_LIBRARY_STORAGE_KEY)).toBe(before);
+        expect(result.current.builds[0]).toEqual(saved);
+    });
 });

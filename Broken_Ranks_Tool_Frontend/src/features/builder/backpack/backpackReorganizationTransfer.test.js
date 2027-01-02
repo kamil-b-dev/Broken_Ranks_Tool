@@ -34,6 +34,58 @@ const input = () => ({
 });
 
 describe("reorganization inventory transfer", () => {
+    it("rejects malformed source lists and move limits before touching inventory", () => {
+        const missing = input();
+        delete missing.reorganizationDrifUsages;
+        const original = structuredClone(missing);
+        expect(() => applyReorganization(missing)).toThrow(/nie zawiera źródeł/);
+        expect(missing).toEqual(original);
+
+        for (const maxMoves of [0, 51, 1.5, "2", NaN]) {
+            const source = input();
+            source.reorganizationOptions = { task: "RESERVE", maxMoves };
+            const snapshot = structuredClone(source);
+            expect(() => applyReorganization(source)).toThrow(/Limit przełożeń/);
+            expect(source).toEqual(snapshot);
+        }
+    });
+
+    it("rejects absent upgrades and duplicate insertion selections", () => {
+        const noUpgrade = input();
+        noUpgrade.reorganizationOptions = { task: "UPGRADE", upgrades: [] };
+        expect(() => applyReorganization(noUpgrade)).toThrow(/Brak kamieni/);
+
+        for (const insertions of [
+            [{ entryId: "" }],
+            [{ entryId: "selected" }, { entryId: "selected" }],
+        ]) {
+            const source = input();
+            source.reorganizationOptions = { task: "INSERT", insertions };
+            const snapshot = structuredClone(source);
+            expect(() => applyReorganization(source)).toThrow(/różne konkretne/);
+            expect(source).toEqual(snapshot);
+        }
+    });
+
+    it("rejects a selected upgrade that the result silently omits", () => {
+        const source = input();
+        source.nextSlots.helmet = slot(1);
+        source.reorganizationDrifUsages = [];
+        source.reorganizationOptions = {
+            task: "UPGRADE",
+            allowUnequip: true,
+            upgrade: {
+                sourceSlotKey: "helmet",
+                sourceDrifIndex: 0,
+                targetTemplateId: 60,
+                targetLevel: 6,
+            },
+        };
+        const snapshot = structuredClone(source);
+        expect(() => applyReorganization(source)).toThrow(/pomija wskazany drif/);
+        expect(source).toEqual(snapshot);
+    });
+
     it("validates every targeted insertion and combines it with an authorized equipped upgrade atomically", () => {
         const source = input();
         source.previousSlots.armor = slot(2);
