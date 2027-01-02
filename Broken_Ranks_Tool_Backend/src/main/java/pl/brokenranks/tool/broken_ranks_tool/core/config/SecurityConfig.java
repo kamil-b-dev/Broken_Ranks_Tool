@@ -49,7 +49,10 @@ public class SecurityConfig {
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         requests ->
-                                requests.requestMatchers("/actuator/health", "/actuator/health/**")
+                                requests.requestMatchers(
+                                                HttpMethod.GET,
+                                                "/actuator/health/readiness",
+                                                "/actuator/health/liveness")
                                         .permitAll()
                                         .requestMatchers("/actuator/**")
                                         .denyAll()

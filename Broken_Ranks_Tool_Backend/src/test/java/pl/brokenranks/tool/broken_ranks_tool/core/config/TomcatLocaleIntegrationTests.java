@@ -34,7 +34,9 @@ class TomcatLocaleIntegrationTests {
             })
     void acceptsBrowserLanguageListsUpToTheConfiguredLimit(String acceptLanguage) throws Exception {
         HttpRequest request =
-                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/actuator/health"))
+                HttpRequest.newBuilder(
+                                URI.create(
+                                        "http://127.0.0.1:" + port + "/actuator/health/readiness"))
                         .timeout(Duration.ofSeconds(10))
                         .header("Accept-Language", acceptLanguage)
                         .GET()
@@ -45,5 +47,29 @@ class TomcatLocaleIntegrationTests {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("\"status\":\"UP\"");
+    }
+
+    @org.junit.jupiter.api.Test
+    void exposesOnlyProbeHealthEndpoints() throws Exception {
+        for (String path :
+                new String[] {"/actuator/health/readiness", "/actuator/health/liveness"}) {
+            var response =
+                    httpClient.send(
+                            HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                                    .timeout(Duration.ofSeconds(10))
+                                    .GET()
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).isEqualTo(200);
+        }
+        var aggregate =
+                httpClient.send(
+                        HttpRequest.newBuilder(
+                                        URI.create("http://127.0.0.1:" + port + "/actuator/health"))
+                                .timeout(Duration.ofSeconds(10))
+                                .GET()
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+        assertThat(aggregate.statusCode()).isEqualTo(403);
     }
 }

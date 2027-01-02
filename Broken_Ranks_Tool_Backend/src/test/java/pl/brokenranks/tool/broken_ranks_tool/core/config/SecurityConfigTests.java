@@ -102,6 +102,16 @@ class SecurityConfigTests {
     }
 
     @Test
+    void keepsAggregateHealthAndOtherActuatorEndpointsPrivate() throws Exception {
+        for (String path :
+                new String[] {"/actuator/health", "/actuator/health/db", "/actuator/metrics"}) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        }
+    }
+
+    @Test
     void keepsActuatorMetricsPrivate() throws Exception {
         mockMvc.perform(get("/actuator/metrics"))
                 .andExpect(status().isForbidden())

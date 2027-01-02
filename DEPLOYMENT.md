@@ -275,6 +275,8 @@ Every response contains `X-Request-ID`. Error responses repeat that value as `re
 be used to find the corresponding Railway log entry. Production console logs use structured
 Logstash JSON; MDC fields place the same `requestId` in a searchable top-level field.
 
+Only the readiness and liveness probes are public. The aggregate health endpoint and other actuator endpoints remain private; use the readiness URL above for deployment checks.
+
 Spring Security keeps actuator metrics private on the public service. Inspect optimizer metrics
 from an authenticated Railway shell or export them to a dedicated monitoring backend before they
 need to be queried outside the application process.
