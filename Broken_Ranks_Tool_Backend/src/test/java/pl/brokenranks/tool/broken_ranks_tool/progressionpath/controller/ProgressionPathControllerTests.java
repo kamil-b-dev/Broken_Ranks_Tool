@@ -20,6 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.brokenranks.tool.broken_ranks_tool.core.config.*;
 import pl.brokenranks.tool.broken_ranks_tool.core.execution.HeavyCalculationGate;
 import pl.brokenranks.tool.broken_ranks_tool.core.ratelimit.ValidatedCalculationRateLimiter;
+import pl.brokenranks.tool.broken_ranks_tool.core.web.error.ApiErrorCode;
+import pl.brokenranks.tool.broken_ranks_tool.core.web.error.ApiException;
 import pl.brokenranks.tool.broken_ranks_tool.progressionpath.dto.ProgressionPlanResponse;
 import pl.brokenranks.tool.broken_ranks_tool.progressionpath.dto.ProgressionTargetRequest;
 import pl.brokenranks.tool.broken_ranks_tool.progressionpath.service.ProgressionTargetPlanningService;
@@ -146,6 +148,24 @@ class ProgressionPathControllerTests {
                                 .content(INPUT))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Błędny etap."));
+        assertTrue(gate.tryAcquire());
+        gate.release();
+    }
+
+    @Test
+    void reportsPlanningLimitAsServiceUnavailableAndReleasesTheWorker() throws Exception {
+        when(service.plan(any()))
+                .thenThrow(
+                        new ApiException(
+                                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                                ApiErrorCode.PLANNING_LIMIT_EXCEEDED,
+                                "Przekroczono limit obliczeń."));
+        mvc.perform(
+                        post("/api/progression-path/plan")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(INPUT))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("PLANNING_LIMIT_EXCEEDED"));
         assertTrue(gate.tryAcquire());
         gate.release();
     }

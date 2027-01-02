@@ -37,12 +37,15 @@ public class ProgressionTargetPlanningService {
     @Transactional(readOnly = true)
     public ProgressionPlanResponse plan(ProgressionTargetRequest input) {
         long started = System.nanoTime();
+        var budget = new ProgressionSearchBudget();
         var reserved = validateTargetRequest(input);
+        budget.checkTime();
         var context = loadCatalog();
         var target = new ProgressionStage("target", input.targetLevel(), input.targetEquipment());
         validateTarget(input, target, context);
         var sequence = new ProgressionEquipmentSequence(context, placement);
         validateStartingPoint(input, context);
+        budget.checkTime();
         var frames = sequence.generate(input);
         var transitions = new ProgressionTransition(context, replay);
         var numeric =
@@ -72,13 +75,6 @@ public class ProgressionTargetPlanningService {
                                 ceilings)
                         : null;
         var orbCeilings = orbPlanner.equipped(target.equipment());
-        int[] attempts = {0};
-        Runnable checkBudget =
-                () -> {
-                    if (++attempts[0] > 100_000 || Thread.currentThread().isInterrupted())
-                        throw new IllegalArgumentException(
-                                "Przekroczono zakres generowania ścieżki.");
-                };
         var planned =
                 projectStages(
                         input,
@@ -88,10 +84,12 @@ public class ProgressionTargetPlanningService {
                         orbPlanner,
                         ceilings,
                         orbCeilings,
-                        checkBudget);
+                        budget::attempt);
+        budget.checkTime();
         var compact = compactStages(input, target, planned);
         var verified =
                 evaluation.evaluate(new ProgressionPath(input.characterClass(), compact), context);
+        budget.checkTime();
         var replayed =
                 replayStages(
                         input,
@@ -103,6 +101,7 @@ public class ProgressionTargetPlanningService {
                         orbPlanner,
                         startingInventory,
                         verified);
+        budget.checkTime();
         var warnings = new ArrayList<String>();
         warnings.add("Plan nie wycenia zakupów ani ulepszeń. Zwykłe przedmioty są pominięte.");
         if (input.balanceStats())
@@ -119,7 +118,7 @@ public class ProgressionTargetPlanningService {
                         input.balanceStats()
                                 ? "BALANCED_BACKWARD_PROJECTION"
                                 : "BACKWARD_PROJECTION",
-                        attempts[0],
+                        budget.attempts(),
                         1,
                         (System.nanoTime() - started) / 1_000_000,
                         false),

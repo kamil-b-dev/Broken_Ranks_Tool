@@ -36,7 +36,11 @@ paths:
         "429":
           $ref: "#/components/responses/RateLimited"
         "503":
-          $ref: "#/components/responses/ApiFailure"
+          description: The planner exceeded its cooperative time or candidate limit (PLANNING_LIMIT_EXCEEDED), or resources are unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /api/initial-data:
     get:
       operationId: getInitialData
