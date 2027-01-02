@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.DRIF_BONUS_TYPE;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.ORB_BONUS_TYPE;
-import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.enums.RARITY;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.DrifPowerRules;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.domain.rules.EquipmentRulesRegistry;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.dto.EquipmentRequest;
@@ -48,7 +47,7 @@ public final class OptimizationInputValidator {
                 context.slots().stream()
                         .collect(java.util.stream.Collectors.toMap(SlotContext::key, slot -> slot));
 
-        String lockError = validateLockKeys(request, validSlots);
+        String lockError = OptimizationLockInputValidator.validate(request, validSlots);
         if (lockError != null) return lockError;
         if (request.getOriginalSlots().keySet().stream().anyMatch(java.util.Objects::isNull)) {
             return "Konfiguracja zawiera pustą nazwę slotu.";
@@ -127,7 +126,9 @@ public final class OptimizationInputValidator {
 
         SlotContext slot = validSlots.get(key);
         if (slot == null) return "Slot " + key + ": nie można przygotować go do optymalizacji.";
-        String orbError = validateOrbs(key, data, item, orbs, usedOrbBonuses);
+        String orbError =
+                OptimizationOrbInputValidator.validate(
+                        placementRules, key, data, item, orbs, usedOrbBonuses);
         if (orbError != null) return orbError;
         Set<Integer> preserved = preservedIndexes(key, data, slot, context.request());
         if (context.request().getMode() == OptimizationMode.REORGANIZE
@@ -165,57 +166,6 @@ public final class OptimizationInputValidator {
                         && data.getOrbIds().stream().anyMatch(java.util.Objects::nonNull)
                 || data.getDrifLevels() != null && !data.getDrifLevels().isEmpty()
                 || data.getOrbLevels() != null && !data.getOrbLevels().isEmpty();
-    }
-
-    private String validateOrbs(
-            String key,
-            EquipmentRequest.SlotData data,
-            ItemTemplate item,
-            Map<Long, OrbTemplate> orbs,
-            Set<ORB_BONUS_TYPE> usedBonuses) {
-        List<Long> ids = data.getOrbIds() != null ? data.getOrbIds() : List.of();
-        int limit = item.getRarity() == RARITY.LEGENDARY ? 2 : 1;
-        if (ids.size() > limit) return "Slot " + key + ": przekroczono liczbę orbów.";
-        boolean gap = false;
-        Set<ORB_BONUS_TYPE> local = new HashSet<>();
-        for (int index = 0; index < ids.size(); index++) {
-            Long id = ids.get(index);
-            if (id == null) {
-                if (data.getOrbLevels() != null && index < data.getOrbLevels().size()) {
-                    return "Slot " + key + ": podano poziom dla nieistniejącego orba.";
-                }
-                gap = true;
-                continue;
-            }
-            if (gap) return "Slot " + key + ": orby nie mogą zawierać pustej pozycji.";
-            OrbTemplate orb = orbs.get(id);
-            if (orb == null || orb.getBonusType() == null || orb.getSize() == null) {
-                return "Slot " + key + ": nie znaleziono poprawnego orba o ID " + id + ".";
-            }
-            if (!placementRules.isValidOrb(orb, key, item, index > 0)) {
-                return "Slot " + key + ": orb nie pasuje do tego slotu lub pozycji.";
-            }
-            if (!placementRules.isValidOrbSizeForTier(orb, item)) {
-                return "Slot " + key + ": rozmiar orba przekracza tier przedmiotu.";
-            }
-            Integer level =
-                    data.getOrbLevels() != null && index < data.getOrbLevels().size()
-                            ? data.getOrbLevels().get(index)
-                            : Integer.valueOf(1);
-            if (level == null || level < 1 || level > orb.getSize().getMaxLevel()) {
-                return "Slot " + key + ": poziom orba jest poza dozwolonym zakresem.";
-            }
-            if (!local.add(orb.getBonusType())) {
-                return "Slot " + key + ": orby powtarzają ten sam typ bonusu.";
-            }
-            if (!usedBonuses.add(orb.getBonusType())) {
-                return "Bonus orba " + orb.getBonusType().name() + " powtarza się w zestawie.";
-            }
-        }
-        if (data.getOrbLevels() != null && data.getOrbLevels().size() > ids.size()) {
-            return "Slot " + key + ": podano poziom dla nieistniejącego orba.";
-        }
-        return null;
     }
 
     private String validateBuiltInDrifs(
@@ -341,54 +291,5 @@ public final class OptimizationInputValidator {
         return invalid.isEmpty()
                 ? null
                 : "Slot " + key + ": mapa poziomów zawiera nieprawidłowy indeks drifa.";
-    }
-
-    private String validateLockKeys(
-            OptimizationRequest request, Map<String, SlotContext> validSlots) {
-        if (request.getLockedSlots() != null) {
-            if (request.getLockedSlots().stream().anyMatch(java.util.Objects::isNull)) {
-                return "Blokada slotu ma pustą nazwę.";
-            }
-            for (String key : request.getLockedSlots().stream().sorted().toList()) {
-                if (!validSlots.containsKey(key)) {
-                    return "Blokada slotu " + key + " nie wskazuje wyposażonego, poprawnego slotu.";
-                }
-            }
-        }
-        if (request.getLockedDrifs() != null) {
-            if (request.getLockedDrifs().keySet().stream().anyMatch(java.util.Objects::isNull)) {
-                return "Blokada drifa ma pustą nazwę slotu.";
-            }
-            for (String key : request.getLockedDrifs().keySet().stream().sorted().toList()) {
-                if (!validSlots.containsKey(key)) {
-                    return "Blokada drifa w slocie "
-                            + key
-                            + " nie wskazuje wyposażonego, poprawnego slotu.";
-                }
-                if (request.getLockedDrifs().get(key) == null) {
-                    return "Blokada drifa w slocie " + key + " ma pustą listę indeksów.";
-                }
-                SlotContext slot = validSlots.get(key);
-                List<Long> ids =
-                        slot.original().getDrifIds() != null
-                                ? slot.original().getDrifIds()
-                                : List.of();
-                for (Integer index : request.getLockedDrifs().get(key)) {
-                    if (index == null)
-                        return "Slot " + key + ": blokada drifa zawiera nieprawidłowy indeks.";
-                    if (index < 0 || index >= ids.size() || ids.get(index) == null) {
-                        return "Slot "
-                                + key
-                                + ": blokada drifa wskazuje pustą lub nieistniejącą pozycję.";
-                    }
-                    if (!slot.special() && index >= slot.maxDrifs()) {
-                        return "Slot "
-                                + key
-                                + ": blokada drifa przekracza liczbę dostępnych gniazd.";
-                    }
-                }
-            }
-        }
-        return null;
     }
 }

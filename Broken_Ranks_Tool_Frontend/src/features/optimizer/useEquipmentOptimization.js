@@ -30,6 +30,51 @@ const inputSignature = (requestData, lockedSlots, lockedDrifs) =>
 const inventorySignature = (requestData, backpack, lockedSlots, lockedDrifs) =>
     JSON.stringify([inputSignature(requestData, lockedSlots, lockedDrifs), backpack]);
 
+const constraintsSignature = (request, lockedSlots, lockedDrifs) =>
+    JSON.stringify({
+        characterStats: request.characterStats || {},
+        lockedSlots,
+        lockedDrifs,
+    });
+
+const advisorResult = (summary, advisorReport, slots, request, lockedSlots, lockedDrifs) => ({
+    ...summary,
+    ...(advisorReport
+        ? {
+              advisorReport,
+              baselineSignature: advisorBuildSignature(slots),
+              baselineConstraintsSignature: constraintsSignature(request, lockedSlots, lockedDrifs),
+              nextVariants: (summary.nextVariants || []).map((variant, index) => {
+                  const plan = advisorReport.plans?.[index];
+                  return {
+                      ...variant,
+                      advisorGain: variant.gain,
+                      advisorActions: plan?.actions || [],
+                      advisorActionDetails: plan?.actionDetails || [],
+                      advisorKind: plan?.kind,
+                      advisorCounts: plan?.drifCounts,
+                      targetReached: plan?.targetReached,
+                  };
+              }),
+          }
+        : {}),
+    applied: false,
+});
+
+const backpackTargets = (usages, optimizedSetup, data) =>
+    (usages || []).map(({ entryId, slotKey, drifIndex }) => {
+        const slot = optimizedSetup.slots[slotKey];
+        const id = slot.drifIds[drifIndex];
+        const template = data?.drifs?.find((drif) => String(drif.id) === String(id));
+        return {
+            entryId,
+            slotLabel: SLOTS.find((entry) => entry.key === slotKey)?.label || slotKey,
+            drifName: template?.name || String(id),
+            size: template?.size,
+            level: Number(slot.drifLevels?.[drifIndex] ?? 1),
+        };
+    });
+
 /** Owns a single optimizer request and explicit application of advisor recommendations. */
 export const useEquipmentOptimization = ({
     requestData,
@@ -63,10 +108,7 @@ export const useEquipmentOptimization = ({
     useLayoutEffect(() => {
         currentInputSignature.current = {
             standard: inputSignature(requestData, lockedSlots, lockedDrifs),
-            inventory: JSON.stringify([
-                inputSignature(requestData, lockedSlots, lockedDrifs),
-                backpack,
-            ]),
+            inventory: inventorySignature(requestData, backpack, lockedSlots, lockedDrifs),
         };
     }, [requestData, lockedSlots, lockedDrifs, backpack]);
     const markEquipmentChanged = useCallback(
@@ -181,7 +223,7 @@ export const useEquipmentOptimization = ({
                     configuration.backpackOnly === true);
             const signatureKey = inventory ? "inventory" : "standard";
             const baselineInputSignature = inventory
-                ? JSON.stringify([inputSignature(requestData, lockedSlots, lockedDrifs), backpack])
+                ? inventorySignature(requestData, backpack, lockedSlots, lockedDrifs)
                 : inputSignature(requestData, lockedSlots, lockedDrifs);
             if (!slots || Object.values(slots).every((slot) => !slot?.itemId)) {
                 return failure(
@@ -264,35 +306,14 @@ export const useEquipmentOptimization = ({
                     };
                 }
                 if (advisory) {
-                    return {
-                        ...summary,
-                        ...(advisorReport
-                            ? {
-                                  advisorReport,
-                                  baselineSignature: advisorBuildSignature(slots),
-                                  baselineConstraintsSignature: JSON.stringify({
-                                      characterStats: request.characterStats || {},
-                                      lockedSlots,
-                                      lockedDrifs,
-                                  }),
-                                  nextVariants: (summary.nextVariants || []).map(
-                                      (variant, index) => ({
-                                          ...variant,
-                                          advisorGain: variant.gain,
-                                          advisorActions:
-                                              advisorReport.plans?.[index]?.actions || [],
-                                          advisorActionDetails:
-                                              advisorReport.plans?.[index]?.actionDetails || [],
-                                          advisorKind: advisorReport.plans?.[index]?.kind,
-                                          advisorCounts: advisorReport.plans?.[index]?.drifCounts,
-                                          targetReached:
-                                              advisorReport.plans?.[index]?.targetReached,
-                                      })
-                                  ),
-                              }
-                            : {}),
-                        applied: false,
-                    };
+                    return advisorResult(
+                        summary,
+                        advisorReport,
+                        slots,
+                        request,
+                        lockedSlots,
+                        lockedDrifs
+                    );
                 }
                 const hasEquipment = Object.values(optimizedSetup?.slots || {}).some(
                     (slot) => slot?.itemId != null
@@ -355,33 +376,19 @@ export const useEquipmentOptimization = ({
                         ? {
                               backpackDrifUsages,
                               optimizedSetup,
-                              backpackDrifTargets: (backpackDrifUsages || []).map(
-                                  ({ entryId, slotKey, drifIndex }) => {
-                                      const current = optimizedSetup.slots[slotKey];
-                                      const template = data?.drifs?.find(
-                                          (drif) =>
-                                              String(drif.id) === String(current.drifIds[drifIndex])
-                                      );
-                                      return {
-                                          entryId,
-                                          slotLabel:
-                                              SLOTS.find((slot) => slot.key === slotKey)?.label ||
-                                              slotKey,
-                                          drifName:
-                                              template?.name || String(current.drifIds[drifIndex]),
-                                          size: template?.size,
-                                          level: Number(current.drifLevels?.[drifIndex] ?? 1),
-                                      };
-                                  }
+                              backpackDrifTargets: backpackTargets(
+                                  backpackDrifUsages,
+                                  optimizedSetup,
+                                  data
                               ),
                           }
                         : {}),
                     baselineSignature: advisorBuildSignature(slots),
-                    baselineConstraintsSignature: JSON.stringify({
-                        characterStats: request.characterStats || {},
+                    baselineConstraintsSignature: constraintsSignature(
+                        request,
                         lockedSlots,
-                        lockedDrifs,
-                    }),
+                        lockedDrifs
+                    ),
                     appliedSignature: applied ? advisorBuildSignature(optimizedSetup.slots) : null,
                     applied,
                 };

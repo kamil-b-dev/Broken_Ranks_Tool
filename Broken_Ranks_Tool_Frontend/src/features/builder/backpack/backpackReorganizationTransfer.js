@@ -15,15 +15,7 @@ const drifIdentity = (slot) =>
         )
     );
 
-/** Validates every source and destination before publishing either inventory. */
-export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
-    if (!Array.isArray(reorganizationDrifUsages))
-        throw new Error("Wynik reorganizacji nie zawiera źródeł drifów.");
-    const backpack = normalizeBackpack(input.backpack);
-    const fixed = (key, index) =>
-        input.builtInSlots.includes(key) ||
-        input.lockedSlots.includes(key) ||
-        (input.lockedDrifs?.[key] || []).includes(index);
+const collectEquipped = (input, fixed) => {
     const equipped = new Map();
     for (const [key, slot] of Object.entries(input.previousSlots)) {
         (slot?.drifIds || []).forEach((id, index) => {
@@ -34,12 +26,17 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
                 });
         });
     }
-    const usedEquipped = new Set();
-    const options = input.reorganizationOptions;
-    const operational = ["UPGRADE", "INSERT", "RESERVE"].includes(options?.task);
+    return equipped;
+};
+
+const validateMoveLimit = (options, operational) => {
     const maxMoves = options?.maxMoves ?? 50;
     if (operational && (!Number.isInteger(maxMoves) || maxMoves < 1 || maxMoves > 50))
         throw new Error("Limit przełożeń musi być liczbą całkowitą od 1 do 50.");
+    return maxMoves;
+};
+
+const validateUpgradeTargets = (input, options, equipped) => {
     const upgrades = ["UPGRADE", "INSERT"].includes(options?.task)
         ? options.upgrades || (options.upgrade ? [options.upgrade] : [])
         : [];
@@ -72,8 +69,10 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
     }
     if (options?.task === "UPGRADE" && !upgrades.length)
         throw new Error("Brak kamieni do ulepszenia.");
-    const destinations = new Set();
-    const backpackUsages = [];
+    return upgradeMap;
+};
+
+const selectedInsertions = (options) => {
     const insertions =
         options?.insertions || (options?.insertEntryId ? [{ entryId: options.insertEntryId }] : []);
     const inserted = new Map();
@@ -82,6 +81,17 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
             throw new Error("Wybierz różne konkretne osobne drify z plecaka.");
         inserted.set(row.entryId, row);
     }
+    return { insertions, inserted };
+};
+
+const validateUsages = (
+    input,
+    reorganizationDrifUsages,
+    { options, fixed, equipped, upgradeMap, inserted }
+) => {
+    const usedEquipped = new Set();
+    const destinations = new Set();
+    const backpackUsages = [];
     for (const usage of reorganizationDrifUsages) {
         const { entryId, sourceSlotKey, sourceDrifIndex, slotKey, drifIndex } = usage || {};
         const position = `${slotKey}:${drifIndex}`;
@@ -139,6 +149,22 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
             usedEquipped.add(sourceKey);
         }
     }
+    return { usedEquipped, destinations, backpackUsages };
+};
+
+const validateSelectedMoves = (
+    reorganizationDrifUsages,
+    {
+        options,
+        operational,
+        maxMoves,
+        equipped,
+        upgradeMap,
+        insertions,
+        usedEquipped,
+        backpackUsages,
+    }
+) => {
     const movedEquipped = reorganizationDrifUsages.filter(
         (usage) =>
             usage.entryId == null &&
@@ -157,6 +183,9 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
             ))
     )
         throw new Error("Wynik pomija wybrany drif z plecaka.");
+};
+
+const validateReservation = (input, options) => {
     if (options?.task === "RESERVE") {
         const reservation = options.reservation;
         const slot = input.nextSlots[reservation?.slotKey];
@@ -186,6 +215,9 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
         )
             throw new Error("Wynik nie zostawia wymaganego miejsca w przedmiocie.");
     }
+};
+
+const validateDestinations = (input, options, fixed, equipped, usedEquipped, destinations) => {
     if (options && !options.allowUnequip && usedEquipped.size !== equipped.size)
         throw new Error("Wynik odkłada założone drify bez zgody użytkownika.");
     for (const [key, slot] of Object.entries(input.nextSlots)) {
@@ -199,10 +231,11 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
                 throw new Error("Reorganizacja zmienia wbudowane drify.");
         }
     }
-    // Reuse domain, item, orb, lock and explicit backpack-occurrence validation.
-    // Remove moved equipped sources from the return list so they cannot be duplicated.
-    const previousSlots = Object.fromEntries(
-        Object.entries(input.previousSlots).map(([key, slot]) => {
+};
+
+const withoutUsedEquipped = (slots, usedEquipped) => {
+    return Object.fromEntries(
+        Object.entries(slots).map(([key, slot]) => {
             const drifIds = [...(slot.drifIds || [])];
             const drifLevels = { ...(slot.drifLevels || {}) };
             drifIds.forEach((id, index) => {
@@ -214,6 +247,46 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
             return [key, { ...slot, drifIds, drifLevels }];
         })
     );
+};
+
+/** Validates every source and destination before publishing either inventory. */
+export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
+    if (!Array.isArray(reorganizationDrifUsages))
+        throw new Error("Wynik reorganizacji nie zawiera źródeł drifów.");
+    const backpack = normalizeBackpack(input.backpack);
+    const fixed = (key, index) =>
+        input.builtInSlots.includes(key) ||
+        input.lockedSlots.includes(key) ||
+        (input.lockedDrifs?.[key] || []).includes(index);
+    const options = input.reorganizationOptions;
+    const operational = ["UPGRADE", "INSERT", "RESERVE"].includes(options?.task);
+    const maxMoves = validateMoveLimit(options, operational);
+    const equipped = collectEquipped(input, fixed);
+    const upgradeMap = validateUpgradeTargets(input, options, equipped);
+    const { insertions, inserted } = selectedInsertions(options);
+    const { usedEquipped, destinations, backpackUsages } = validateUsages(
+        input,
+        reorganizationDrifUsages,
+        {
+            options,
+            fixed,
+            equipped,
+            upgradeMap,
+            inserted,
+        }
+    );
+    validateSelectedMoves(reorganizationDrifUsages, {
+        options,
+        operational,
+        maxMoves,
+        equipped,
+        upgradeMap,
+        insertions,
+        usedEquipped,
+        backpackUsages,
+    });
+    validateReservation(input, options);
+    validateDestinations(input, options, fixed, equipped, usedEquipped, destinations);
     const next = applyBackpackOptimization({
         ...input,
         backpack: backpack.map((entry) =>
@@ -221,7 +294,7 @@ export const applyReorganization = ({ reorganizationDrifUsages, ...input }) => {
                 ? { ...entry, sendToBackend: true }
                 : entry
         ),
-        previousSlots,
+        previousSlots: withoutUsedEquipped(input.previousSlots, usedEquipped),
         backpackDrifUsages: backpackUsages,
         validatedEquippedPositions: reorganizationDrifUsages
             .filter((usage) => usage.entryId == null)

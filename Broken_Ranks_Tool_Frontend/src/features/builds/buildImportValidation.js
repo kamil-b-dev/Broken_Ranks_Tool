@@ -202,7 +202,7 @@ const validateUniqueOrbTypes = ({ orbIds, orbsById, usedOrbTypes }) => {
 const validateSlot = (
     slotKey,
     slot,
-    { knownItems, knownOrbs, knownDrifs, itemsById, orbsById, drifsById, usedOrbTypes, gameRules }
+    { itemsById, orbsById, drifsById, usedOrbTypes, gameRules }
 ) => {
     const slotDefinition = SLOT_BY_KEY.get(slotKey);
     if (!slotDefinition) throw new Error(`Build zawiera nieznany slot ${slotKey}.`);
@@ -211,7 +211,7 @@ const validateSlot = (
         validateSynergeticSlot(slotKey, slot);
         return;
     }
-    if (slot.itemId != null && !knownItems.has(String(slot.itemId))) {
+    if (slot.itemId != null && !itemsById.has(String(slot.itemId))) {
         throw new Error(`Build odwołuje się do nieznanego przedmiotu w slocie ${slotKey}.`);
     }
     const item = slot.itemId == null ? null : itemsById.get(String(slot.itemId));
@@ -232,15 +232,14 @@ const validateSlot = (
         throw new Error(`Za dużo pozycji drifów w slocie ${slotKey}.`);
     if (Array.isArray(slot.orbIds) && slot.orbIds.length > 2)
         throw new Error(`Niepoprawne rozmieszczenie orbów w slocie ${slotKey}.`);
-    validateKnownIds(slot.orbIds, knownOrbs, `Build zawiera nieznane orby w slocie ${slotKey}.`);
-    validateKnownIds(slot.drifIds, knownDrifs, `Build zawiera nieznane drify w slocie ${slotKey}.`);
+    validateKnownIds(slot.orbIds, orbsById, `Build zawiera nieznane orby w slocie ${slotKey}.`);
+    validateKnownIds(slot.drifIds, drifsById, `Build zawiera nieznane drify w slocie ${slotKey}.`);
     const orbIds = slot.orbIds || [];
     const drifIds = slot.drifIds || [];
-    if (drifIds.length > 8) throw new Error(`Za dużo pozycji drifów w slocie ${slotKey}.`);
     const stars = slot.itemStars ?? 1;
     const tier = ROMAN_TO_INT[String(item?.tier).toUpperCase()] || 0;
     const rarity = String(item?.rarity).toUpperCase();
-    const maximumOrbCount = String(item?.rarity).toUpperCase() === "LEGENDARY" ? 2 : 1;
+    const maximumOrbCount = rarity === "LEGENDARY" ? 2 : 1;
     if (orbIds.length > maximumOrbCount || orbIds.some((id, index) => !id && orbIds[index + 1])) {
         throw new Error(`Niepoprawne rozmieszczenie orbów w slocie ${slotKey}.`);
     }
@@ -308,18 +307,12 @@ export const validateImportedBuild = (
         throw new Error("Plik nie zawiera poprawnej konfiguracji slotów.");
     }
 
-    const knownItems = new Set(items.map((item) => String(item.id)));
-    const knownOrbs = new Set(orbs.map((orb) => String(orb.id)));
-    const knownDrifs = new Set(drifs.map((drif) => String(drif.id)));
     const itemsById = new Map(items.map((item) => [String(item.id), item]));
     const orbsById = new Map(orbs.map((orb) => [String(orb.id), orb]));
     const drifsById = new Map(drifs.map((drif) => [String(drif.id), drif]));
     const usedOrbTypes = new Set();
 
     const catalog = {
-        knownItems,
-        knownOrbs,
-        knownDrifs,
         itemsById,
         orbsById,
         drifsById,

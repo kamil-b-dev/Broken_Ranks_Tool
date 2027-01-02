@@ -25,14 +25,36 @@ public final class ProgressionEquipmentSequence {
         var target =
                 new ProgressionStage("target", input.targetLevel(), input.targetEquipment())
                         .equipment();
-        var routes = new TreeMap<String, NavigableMap<Integer, ItemTemplate>>();
-        var milestones = new TreeSet<Integer>();
         int firstLevel = input.startingPoint() == null ? 1 : input.startingPoint().characterLevel();
         if (firstLevel > input.targetLevel())
             throw new IllegalArgumentException(
                     "Poziom początkowy nie może przekraczać poziomu celu.");
+
+        var routes = planRoutes(input, target, firstLevel);
+        var milestones = new TreeSet<Integer>();
         milestones.add(firstLevel);
         milestones.add(input.targetLevel());
+        routes.values().forEach(route -> milestones.addAll(route.keySet()));
+
+        var result = new ArrayList<ProgressionStage>();
+        if (input.startingPoint() != null)
+            result.add(
+                    new ProgressionStage(
+                            "starting-point", firstLevel, input.startingPoint().equipment()));
+        EquipmentRequest previous = null;
+        for (int level : milestones) {
+            if (level < firstLevel || level > input.targetLevel()) continue;
+            var equipment = equipmentAtLevel(input, target, routes, firstLevel, level);
+            previous = appendStage(result, previous, equipment, level);
+        }
+        // Never project away a supplied target stone, level, star or character statistic.
+        add(result, input.targetLevel(), target);
+        return List.copyOf(result);
+    }
+
+    private Map<String, NavigableMap<Integer, ItemTemplate>> planRoutes(
+            ProgressionTargetRequest input, EquipmentRequest target, int firstLevel) {
+        var routes = new TreeMap<String, NavigableMap<Integer, ItemTemplate>>();
         for (var entry : target.getSlots().entrySet()) {
             if (entry.getValue().getItemId() == null) continue;
             var goal = context.items().get(entry.getValue().getItemId());
@@ -73,119 +95,150 @@ public final class ProgressionEquipmentSequence {
                 route.put(required.characterLevel(), pinned);
             }
             routes.put(entry.getKey(), route);
-            milestones.addAll(route.keySet());
         }
         if (input.requiredItems().stream()
                 .anyMatch(required -> !routes.containsKey(required.slot())))
             throw new IllegalArgumentException(
                     "Obowiązkowy przedmiot musi wskazywać slot obecny w celu i nieoznaczony res.");
-        var result = new ArrayList<ProgressionStage>();
-        if (input.startingPoint() != null)
-            result.add(
-                    new ProgressionStage(
-                            "starting-point", firstLevel, input.startingPoint().equipment()));
-        EquipmentRequest previous = null;
-        for (int level : milestones) {
-            if (level < firstLevel || level > input.targetLevel()) continue;
-            var equipment = new EquipmentRequest();
-            equipment.setSlots(new LinkedHashMap<>());
-            equipment.setCharacterStats(
-                    characterStats(target.getCharacterStats(), input.targetLevel(), level));
-            for (var entry : target.getSlots().entrySet()) {
-                var data = emptySlot();
-                if (input.resSlots() != null && input.resSlots().contains(entry.getKey())) {
-                    equipment.getSlots().put(entry.getKey(), data);
-                    continue;
-                }
-                var route = routes.get(entry.getKey());
-                var selected = route == null ? null : route.floorEntry(level);
-                var owned =
-                        input.startingPoint() == null
-                                ? null
-                                : input.startingPoint().equipment().getSlots().get(entry.getKey());
-                var ownedItem = owned == null ? null : context.items().get(owned.getItemId());
-                if (ownedItem != null
-                        && (selected == null
-                                || selected.getValue().getReqLevel() < ownedItem.getReqLevel()
-                                        && !Objects.equals(
-                                                selected.getValue().getId(),
-                                                entry.getValue().getItemId()))
+        return routes;
+    }
+
+    private EquipmentRequest equipmentAtLevel(
+            ProgressionTargetRequest input,
+            EquipmentRequest target,
+            Map<String, NavigableMap<Integer, ItemTemplate>> routes,
+            int firstLevel,
+            int level) {
+        var equipment = new EquipmentRequest();
+        equipment.setSlots(new LinkedHashMap<>());
+        equipment.setCharacterStats(
+                characterStats(target.getCharacterStats(), input.targetLevel(), level));
+        for (var entry : target.getSlots().entrySet()) {
+            String key = entry.getKey();
+            equipment
+                    .getSlots()
+                    .put(
+                            key,
+                            stageSlot(
+                                    input,
+                                    key,
+                                    entry.getValue(),
+                                    routes.get(key),
+                                    firstLevel,
+                                    level));
+        }
+        return equipment;
+    }
+
+    private EquipmentRequest.SlotData stageSlot(
+            ProgressionTargetRequest input,
+            String key,
+            EquipmentRequest.SlotData target,
+            NavigableMap<Integer, ItemTemplate> route,
+            int firstLevel,
+            int level) {
+        var result = emptySlot();
+        if (input.resSlots() != null && input.resSlots().contains(key)) return result;
+
+        var owned =
+                input.startingPoint() == null
+                        ? null
+                        : input.startingPoint().equipment().getSlots().get(key);
+        var selected = selectItem(input, key, target, route, owned, firstLevel, level);
+        if (selected == null) {
+            if (owned != null && owned.getSynergetic() != null)
+                result.setSynergetic(owned.getSynergetic());
+            return result;
+        }
+
+        var item = selected.getValue();
+        boolean finalItem = Objects.equals(item.getId(), target.getItemId());
+        result.setItemId(item.getId());
+        boolean endgame = isEndgameItem(key, item, input.characterClass());
+        boolean epicWeapon = key.equals("weapon") && item.getRarity() == RARITY.EPIC;
+        // The epic weapon is acquired at nine stars. Other intermediate items use one star.
+        int plannedStars =
+                epicWeapon
+                        ? (finalItem ? stars(target) : 9)
+                        : (finalItem && endgame ? stars(target) : 1);
+        result.setItemStars(plannedStars);
+        if (owned != null && Objects.equals(item.getId(), owned.getItemId()))
+            result.setItemStars(Math.max(stars(result), stars(owned)));
+
+        builtIns(item, result);
+        if (finalItem && (item.getRarity() == RARITY.EPIC || item.getRarity() == RARITY.SET)) {
+            result.setDrifIds(
+                    target.getDrifIds() == null
+                            ? new ArrayList<>()
+                            : new ArrayList<>(target.getDrifIds()));
+            result.setDrifLevels(
+                    target.getDrifLevels() == null
+                            ? new LinkedHashMap<>()
+                            : new LinkedHashMap<>(target.getDrifLevels()));
+        }
+        return result;
+    }
+
+    private Map.Entry<Integer, ItemTemplate> selectItem(
+            ProgressionTargetRequest input,
+            String key,
+            EquipmentRequest.SlotData target,
+            NavigableMap<Integer, ItemTemplate> route,
+            EquipmentRequest.SlotData owned,
+            int firstLevel,
+            int level) {
+        var selected = route == null ? null : route.floorEntry(level);
+        var ownedItem = owned == null ? null : context.items().get(owned.getItemId());
+        if (ownedItem == null) return selected;
+
+        boolean ownedIsNewer =
+                selected == null
+                        || selected.getValue().getReqLevel() < ownedItem.getReqLevel()
+                                && !Objects.equals(selected.getValue().getId(), target.getItemId());
+        boolean requiredItemSelected =
+                selected != null
                         && input.requiredItems().stream()
-                                .noneMatch(
+                                .anyMatch(
                                         required ->
-                                                required.slot().equals(entry.getKey())
+                                                required.slot().equals(key)
                                                         && required.characterLevel() <= level
-                                                        && route.floorEntry(level) != null
                                                         && required.itemId()
                                                                 .equals(
-                                                                        route.floorEntry(level)
-                                                                                .getValue()
-                                                                                .getId())))
-                    selected = Map.entry(firstLevel, ownedItem);
-                if (selected != null) {
-                    var item = selected.getValue();
-                    data.setItemId(item.getId());
-                    // Only the final catalog successor gets planned stars. Exact target stars
-                    // are restored at the last milestone, including atypical user builds.
-                    boolean finalItem = Objects.equals(item.getId(), entry.getValue().getItemId());
-                    boolean endgame =
-                            context.items().values().stream()
-                                    .noneMatch(
-                                            other ->
-                                                    available(other, input.characterClass())
-                                                            && placement.isValidItem(
-                                                                    other, entry.getKey())
-                                                            && matchesProfile(
-                                                                    other,
-                                                                    item,
-                                                                    input.characterClass())
-                                                            && other.getReqLevel()
-                                                                    > item.getReqLevel()
-                                                            && dominates(other, item));
-                    boolean epicWeapon =
-                            entry.getKey().equals("weapon") && item.getRarity() == RARITY.EPIC;
-                    data.setItemStars(
-                            epicWeapon
-                                    ? finalItem ? stars(entry.getValue()) : 9
-                                    : finalItem && endgame ? stars(entry.getValue()) : 1);
-                    if (owned != null && Objects.equals(item.getId(), owned.getItemId()))
-                        data.setItemStars(Math.max(stars(data), stars(owned)));
-                    builtIns(item, data);
-                    if (finalItem
-                            && (item.getRarity() == RARITY.EPIC
-                                    || item.getRarity() == RARITY.SET)) {
-                        data.setDrifIds(
-                                entry.getValue().getDrifIds() == null
-                                        ? new ArrayList<>()
-                                        : new ArrayList<>(entry.getValue().getDrifIds()));
-                        data.setDrifLevels(
-                                entry.getValue().getDrifLevels() == null
-                                        ? new LinkedHashMap<>()
-                                        : new LinkedHashMap<>(entry.getValue().getDrifLevels()));
-                    }
-                }
-                if (selected == null && owned != null && owned.getSynergetic() != null)
-                    data.setSynergetic(owned.getSynergetic());
-                equipment.getSlots().put(entry.getKey(), data);
-            }
-            var oldWeapon = previous == null ? null : previous.getSlots().get("weapon");
-            var newWeapon = equipment.getSlots().get("weapon");
-            if (isLegendUpgrade(oldWeapon, newWeapon)) {
-                // The epic already has nine stars from acquisition; the legend resets to one.
-                int desiredStars = stars(newWeapon);
-                newWeapon.setItemStars(1);
-                add(result, level, equipment);
-                equipment = copy(equipment, level);
-                equipment.getSlots().get("weapon").setItemStars(desiredStars);
-                if (desiredStars != 1) add(result, level, equipment);
-            } else {
-                add(result, level, equipment);
-            }
-            previous = equipment;
+                                                                        selected.getValue()
+                                                                                .getId()));
+        return ownedIsNewer && !requiredItemSelected ? Map.entry(firstLevel, ownedItem) : selected;
+    }
+
+    private boolean isEndgameItem(String key, ItemTemplate item, CHARACTER_CLASS characterClass) {
+        return context.items().values().stream()
+                .noneMatch(
+                        other ->
+                                available(other, characterClass)
+                                        && placement.isValidItem(other, key)
+                                        && matchesProfile(other, item, characterClass)
+                                        && other.getReqLevel() > item.getReqLevel()
+                                        && dominates(other, item));
+    }
+
+    private EquipmentRequest appendStage(
+            List<ProgressionStage> result,
+            EquipmentRequest previous,
+            EquipmentRequest equipment,
+            int level) {
+        var oldWeapon = previous == null ? null : previous.getSlots().get("weapon");
+        var newWeapon = equipment.getSlots().get("weapon");
+        if (isLegendUpgrade(oldWeapon, newWeapon)) {
+            // The epic already has nine stars from acquisition; the legend resets to one.
+            int desiredStars = stars(newWeapon);
+            newWeapon.setItemStars(1);
+            add(result, level, equipment);
+            equipment = copy(equipment, level);
+            equipment.getSlots().get("weapon").setItemStars(desiredStars);
+            if (desiredStars != 1) add(result, level, equipment);
+        } else {
+            add(result, level, equipment);
         }
-        // Never project away a supplied target stone, level, star or character statistic.
-        add(result, input.targetLevel(), target);
-        return List.copyOf(result);
+        return equipment;
     }
 
     private NavigableMap<Integer, ItemTemplate> route(
