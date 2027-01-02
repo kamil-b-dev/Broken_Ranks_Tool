@@ -17,6 +17,11 @@ const mockCatalog = async (page) => {
             },
         })
     );
+    await page.route("**/api/calculator/maximize-levels", (route) => {
+        const { kind } = route.request().postDataJSON();
+        const patch = kind === "DRIFS" ? { drifLevels: { 0: 6 } } : { orbLevels: [1] };
+        return route.fulfill({ json: { updates: { helmet: patch }, warnings: [] } });
+    });
 };
 
 const equip = async (page, label) => {

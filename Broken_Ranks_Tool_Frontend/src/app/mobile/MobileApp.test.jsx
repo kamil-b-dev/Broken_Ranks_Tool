@@ -73,6 +73,13 @@ describe("mobile application integration", () => {
         });
         server.use(http.get("*/api/initial-data", () => HttpResponse.json(builderCatalog)));
         server.use(
+            http.post("*/api/calculator/maximize-levels", async ({ request }) => {
+                const { kind } = await request.json();
+                const patch = kind === "DRIFS" ? { drifLevels: { 0: 6 } } : { orbLevels: [1] };
+                return HttpResponse.json({ updates: { helmet: patch }, warnings: [] });
+            })
+        );
+        server.use(
             http.post("*/api/calculator/calculate", () =>
                 HttpResponse.json({ stats: {}, drifCategories: {}, orbBonusTypes: [] })
             )

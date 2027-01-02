@@ -196,6 +196,30 @@ paths:
           $ref: "#/components/responses/ApiFailure"
         "429":
           $ref: "#/components/responses/RateLimited"
+  /api/calculator/maximize-levels:
+    post:
+      operationId: maximizeStoneLevels
+      summary: Maximize the levels of existing stones in socket order.
+      description: Returns level patches only; selected items and stones are not changed. Warnings identify capacity-limited drifs by socket index.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaximizeStoneLevelsRequest"
+      responses:
+        "200":
+          description: Level patches and capacity warnings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaximizeStoneLevelsResult"
+        "400":
+          $ref: "#/components/responses/ApiFailure"
+        "413":
+          $ref: "#/components/responses/RequestTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /api/optimizer/drifs:
     post:
       operationId: optimizeDrifs
@@ -572,6 +596,49 @@ components:
             $ref: "#/components/schemas/SlotData"
         characterStats:
           $ref: "#/components/schemas/CharacterStats"
+    MaximizeStoneLevelsRequest:
+      type: object
+      additionalProperties: false
+      required: [kind, slots]
+      properties:
+        kind: {type: string, enum: [DRIFS, ORBS]}
+        slots:
+          type: object
+          maxProperties: 12
+          additionalProperties:
+            $ref: "#/components/schemas/SlotData"
+    MaximizeStoneLevelsResult:
+      type: object
+      required: [updates, warnings]
+      properties:
+        updates:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              drifLevels:
+                type: object
+                additionalProperties: {type: integer}
+              orbLevels:
+                type: array
+                items: {type: [integer, "null"]}
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [slot, insufficientCapacity, limited]
+            properties:
+              slot: {type: string}
+              insufficientCapacity: {type: boolean}
+              limited:
+                type: array
+                items:
+                  type: object
+                  required: [index, level, maximum]
+                  properties:
+                    index: {type: integer, minimum: 0}
+                    level: {type: integer, minimum: 1}
+                    maximum: {type: integer, minimum: 1}
     CalculationResult:
       type: object
       required:

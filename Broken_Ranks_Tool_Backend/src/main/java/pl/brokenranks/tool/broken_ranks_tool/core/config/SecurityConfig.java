@@ -36,6 +36,7 @@ public class SecurityConfig {
                         csrf ->
                                 csrf.ignoringRequestMatchers(
                                         "/api/calculator/calculate",
+                                        "/api/calculator/maximize-levels",
                                         "/api/optimizer/drifs",
                                         "/api/progression-path/plan",
                                         "/api/optimizer/advisor/*/cancel"))
@@ -57,6 +58,7 @@ public class SecurityConfig {
                                         .requestMatchers(
                                                 HttpMethod.POST,
                                                 "/api/calculator/calculate",
+                                                "/api/calculator/maximize-levels",
                                                 "/api/optimizer/drifs",
                                                 "/api/progression-path/plan",
                                                 "/api/optimizer/advisor/*/cancel")

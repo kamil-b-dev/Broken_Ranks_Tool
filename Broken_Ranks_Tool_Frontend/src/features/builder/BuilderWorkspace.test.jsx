@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BuilderWorkspace from "./BuilderWorkspace";
 import { useBuilderWorkspace } from "./useBuilderWorkspace";
+import { maximizeEquipmentStoneLevels } from "../../shared/api/equipmentApi";
 
+vi.mock("../../shared/api/equipmentApi", () => ({ maximizeEquipmentStoneLevels: vi.fn() }));
 vi.mock("./useBuilderWorkspace", () => ({ useBuilderWorkspace: vi.fn() }));
 vi.mock("./character/CharacterPanel", () => ({ default: () => <div>Postać</div> }));
 vi.mock("./item-database/ItemDatabase", () => ({ default: () => <div>Baza</div> }));
@@ -64,7 +66,7 @@ describe("BuilderWorkspace", () => {
         expect(screen.getByRole("main")).toHaveAttribute("id", "workspace-content");
     });
 
-    it("applies bulk levels and shows capacity warnings", () => {
+    it("applies backend level patches and shows capacity warnings", async () => {
         const slot = {
             itemId: 7,
             itemStars: 1,
@@ -88,17 +90,42 @@ describe("BuilderWorkspace", () => {
                 gameRules={{ drifBasePowers: { HP: 1, MP: 1 } }}
             />
         );
+        maximizeEquipmentStoneLevels
+            .mockResolvedValueOnce({
+                updates: { helmet: { drifLevels: { 0: 6, 1: 6 } } },
+                warnings: [
+                    {
+                        slot: "helmet",
+                        insufficientCapacity: false,
+                        limited: [
+                            { index: 0, level: 6, maximum: 21 },
+                            { index: 1, level: 6, maximum: 21 },
+                        ],
+                    },
+                ],
+            })
+            .mockResolvedValueOnce({ updates: { helmet: { orbLevels: [3] } }, warnings: [] });
         fireEvent.click(screen.getByRole("button", { name: "max lvl drify" }));
-        expect(props.onSlotUpdate).toHaveBeenCalledWith("helmet", {
-            ...slot,
-            drifLevels: { 0: 6, 1: 6 },
-        });
+        await waitFor(() => expect(props.onSlotUpdate).toHaveBeenCalled());
+        const [key, updateDrifs] = props.onSlotUpdate.mock.calls.at(-1);
+        expect(key).toBe("helmet");
+        expect(updateDrifs(slot)).toEqual({ ...slot, drifLevels: { 0: 6, 1: 6 } });
         expect(screen.getByRole("status")).toHaveTextContent(
             "Hełm: Pierwszy (6/21), Drugi (6/21)."
         );
         fireEvent.click(screen.getByRole("button", { name: "max lvl orby" }));
-        expect(props.onSlotUpdate).toHaveBeenLastCalledWith("helmet", { ...slot, orbLevels: [3] });
+        await waitFor(() => expect(props.onSlotUpdate).toHaveBeenCalledTimes(2));
+        const [orbKey, updateOrbs] = props.onSlotUpdate.mock.calls.at(-1);
+        expect(orbKey).toBe("helmet");
+        expect(updateOrbs(slot)).toEqual({ ...slot, orbLevels: [3] });
         expect(screen.getByRole("status")).toBeEmptyDOMElement();
+        expect(maximizeEquipmentStoneLevels).toHaveBeenCalledWith(
+            {
+                kind: "DRIFS",
+                slots: { helmet: { itemId: 7, itemStars: 1, drifIds: [1, 2] } },
+            },
+            { signal: expect.any(AbortSignal) }
+        );
     });
 
     it("keeps the result section available without a redundant jump button", () => {

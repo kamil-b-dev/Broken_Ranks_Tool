@@ -17,6 +17,12 @@ export const calculateEquipmentStats = async (requestData, options) => {
     return response.data;
 };
 
+/** Asks the backend to maximize levels without changing the selected stones. */
+export const maximizeEquipmentStoneLevels = async (request, options) => {
+    const response = await apiClient.post("/calculator/maximize-levels", request, options);
+    return response.data;
+};
+
 /** Requests source contributions only when the player opens a statistic. */
 export const explainEquipmentStats = async (requestData, options) => {
     const response = await apiClient.post(

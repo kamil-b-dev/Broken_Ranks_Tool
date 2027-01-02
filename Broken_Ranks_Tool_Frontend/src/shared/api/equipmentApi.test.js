@@ -4,6 +4,7 @@ import {
     calculateEquipmentStats,
     cancelAdvisorOptimization,
     fetchInitialEquipmentData,
+    maximizeEquipmentStoneLevels,
     optimizeEquipmentDrifs,
 } from "./equipmentApi";
 
@@ -44,6 +45,20 @@ describe("equipmentApi", () => {
             "/optimizer/advisor/run%20id%2F1/cancel",
             null,
             { headers: { "X-Advisor-Cancellation-Token": "secret" } }
+        );
+    });
+    it("requests level maximization using the calculator endpoint", async () => {
+        apiClient.post.mockResolvedValueOnce({ data: { updates: {}, warnings: [] } });
+        const request = { kind: "DRIFS", slots: {} };
+        const options = { signal: new AbortController().signal };
+        await expect(maximizeEquipmentStoneLevels(request, options)).resolves.toEqual({
+            updates: {},
+            warnings: [],
+        });
+        expect(apiClient.post).toHaveBeenCalledWith(
+            "/calculator/maximize-levels",
+            request,
+            options
         );
     });
 });

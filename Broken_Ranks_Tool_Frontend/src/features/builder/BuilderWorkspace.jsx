@@ -7,8 +7,8 @@ import "./styles/builder-responsive.css";
 import "./styles/builder-theme.css";
 import "../../shared/styles/equipment-icons.css";
 import "../../shared/styles/workbench.css";
-import { maximizeStoneLevels } from "./maximizeStoneLevels";
-import { useState } from "react";
+import { useMaximizeStoneLevels } from "./useMaximizeStoneLevels";
+import { useCallback, useState } from "react";
 import { useBuilderWorkspace } from "./useBuilderWorkspace";
 import CharacterPanel from "./character/CharacterPanel";
 import ItemDatabase from "./item-database/ItemDatabase";
@@ -60,20 +60,15 @@ const BuilderWorkspace = ({
         importRevision: backpackImportRevision,
     });
     const model = useBuilderWorkspace({ items: data.items, slots: requestData.slots });
-    const [levelWarnings, setLevelWarnings] = useState([]);
-    const maximizeLevels = (kind) => {
-        const { updates, warnings } = maximizeStoneLevels({
-            slots: requestData.slots,
-            ...data,
-            gameRules: gameRules || {},
-            kind,
-            getDrifName: names?.getDrifName,
-        });
-        Object.entries(updates).forEach(([key, slot]) => onSlotUpdate(key, slot));
-        setLevelWarnings(warnings);
-        setSlotDropRevision((revision) => revision + 1);
-    };
     const [slotDropRevision, setSlotDropRevision] = useState(0);
+    const onLevelsApplied = useCallback(() => setSlotDropRevision((revision) => revision + 1), []);
+    const { maximize: maximizeLevels, warnings: levelWarnings } = useMaximizeStoneLevels({
+        slots: requestData.slots,
+        data,
+        getDrifName: names?.getDrifName,
+        onSlotUpdate,
+        onApplied: onLevelsApplied,
+    });
     const handleOverviewItemDrop = (slot, item) => {
         if (item.source === "backpack") {
             if (equipBackpackEntry?.(item.entryId, slot.key)) model.selectSlot(slot);

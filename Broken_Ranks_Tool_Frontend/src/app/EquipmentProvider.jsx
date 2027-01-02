@@ -199,9 +199,12 @@ export const EquipmentProvider = ({ children }) => {
      */
     const handleSlotUpdate = useCallback((slotKey, slotData) => {
         setRequestData((prev) => {
+            const nextSlot =
+                typeof slotData === "function" ? slotData(prev.slots?.[slotKey]) : slotData;
+            if (!nextSlot) return prev;
             if (
                 equipmentRequestIdentity({ slots: { [slotKey]: prev.slots?.[slotKey] } }) ===
-                equipmentRequestIdentity({ slots: { [slotKey]: slotData } })
+                equipmentRequestIdentity({ slots: { [slotKey]: nextSlot } })
             )
                 return prev;
             return {
@@ -209,15 +212,15 @@ export const EquipmentProvider = ({ children }) => {
                 slots: {
                     ...(prev.slots || {}),
                     [slotKey]: {
-                        itemId: slotData.itemId,
-                        ...(slotData.synergetic
-                            ? { synergetic: structuredClone(slotData.synergetic) }
+                        itemId: nextSlot.itemId,
+                        ...(nextSlot.synergetic
+                            ? { synergetic: structuredClone(nextSlot.synergetic) }
                             : {}),
-                        itemStars: slotData.itemStars,
-                        orbIds: slotData.orbIds,
-                        orbLevels: slotData.orbLevels,
-                        drifIds: slotData.drifIds,
-                        drifLevels: slotData.drifLevels,
+                        itemStars: nextSlot.itemStars,
+                        orbIds: nextSlot.orbIds,
+                        orbLevels: nextSlot.orbLevels,
+                        drifIds: nextSlot.drifIds,
+                        drifLevels: nextSlot.drifLevels,
                     },
                 },
             };

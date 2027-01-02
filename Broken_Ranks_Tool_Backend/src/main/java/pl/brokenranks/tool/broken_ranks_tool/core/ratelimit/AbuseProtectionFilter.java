@@ -37,6 +37,9 @@ public class AbuseProtectionFilter extends OncePerRequestFilter {
             PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/progression-path/plan");
     private static final RequestMatcher CALCULATOR_REQUEST =
             PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/calculator/calculate");
+    private static final RequestMatcher MAXIMIZE_LEVELS_REQUEST =
+            PathPatternRequestMatcher.pathPattern(
+                    HttpMethod.POST, "/api/calculator/maximize-levels");
     private static final RequestMatcher CANCELLATION_REQUEST =
             PathPatternRequestMatcher.pathPattern(
                     HttpMethod.POST, "/api/optimizer/advisor/*/cancel");
@@ -80,6 +83,7 @@ public class AbuseProtectionFilter extends OncePerRequestFilter {
                 && !OPTIMIZER_REQUEST.matches(request)
                 && !PROGRESSION_REQUEST.matches(request)
                 && !CALCULATOR_REQUEST.matches(request)
+                && !MAXIMIZE_LEVELS_REQUEST.matches(request)
                 && !CANCELLATION_REQUEST.matches(request);
     }
 
@@ -106,7 +110,8 @@ public class AbuseProtectionFilter extends OncePerRequestFilter {
         } else if (OPTIMIZER_REQUEST.matches(request) || PROGRESSION_REQUEST.matches(request)) {
             policy = RateLimitPolicy.OPTIMIZER;
             limit = properties.optimizerIngress();
-        } else if (CALCULATOR_REQUEST.matches(request)) {
+        } else if (CALCULATOR_REQUEST.matches(request)
+                || MAXIMIZE_LEVELS_REQUEST.matches(request)) {
             policy = RateLimitPolicy.CALCULATOR;
             limit = properties.calculator();
         } else {

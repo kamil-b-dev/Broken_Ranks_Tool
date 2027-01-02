@@ -45,6 +45,19 @@ describe("OpenAPI optimizer contract", () => {
         expect(options.maxActions).toMatchObject({ type: "integer", minimum: 1, maximum: 10 });
     });
 
+    it("documents level maximization patches and supported stone kinds", () => {
+        expect(contract.paths["/api/calculator/maximize-levels"].post.operationId).toBe(
+            "maximizeStoneLevels"
+        );
+        expect(contract.components.schemas.MaximizeStoneLevelsRequest.properties.kind.enum).toEqual(
+            ["DRIFS", "ORBS"]
+        );
+        expect(contract.components.schemas.MaximizeStoneLevelsResult.required).toEqual([
+            "updates",
+            "warnings",
+        ]);
+    });
+
     it("requires cancellation credentials together", () => {
         expect(contract.components.schemas.AdvisorOptions.dependentRequired).toEqual({
             runId: ["cancellationToken"],

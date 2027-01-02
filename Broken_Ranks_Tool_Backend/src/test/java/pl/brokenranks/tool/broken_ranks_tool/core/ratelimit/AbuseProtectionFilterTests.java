@@ -37,9 +37,11 @@ import pl.brokenranks.tool.broken_ranks_tool.core.config.SecurityConfig;
 import pl.brokenranks.tool.broken_ranks_tool.core.execution.HeavyCalculationGate;
 import pl.brokenranks.tool.broken_ranks_tool.core.web.filter.RequestTracingFilter;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.controller.CalculatorController;
+import pl.brokenranks.tool.broken_ranks_tool.equipment.controller.MaximizeStoneLevelsController;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.dto.CalculationResultDto;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.dto.EquipmentRequest;
 import pl.brokenranks.tool.broken_ranks_tool.equipment.service.EquipmentStatsCalculatorService;
+import pl.brokenranks.tool.broken_ranks_tool.equipment.service.levels.MaximizeStoneLevelsService;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.advisor.AdvisorRunRegistry;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.controller.AdvisorCancellationController;
 import pl.brokenranks.tool.broken_ranks_tool.optimization.controller.OptimizationController;
@@ -53,6 +55,7 @@ import tools.jackson.databind.ObjectMapper;
 @WebMvcTest({
     OptimizationController.class,
     CalculatorController.class,
+    MaximizeStoneLevelsController.class,
     AdvisorCancellationController.class,
     ProgressionPathController.class
 })
@@ -105,6 +108,7 @@ class AbuseProtectionFilterTests {
     @MockitoBean private OptimizationExecutionGuard executionGuard;
 
     @MockitoBean private EquipmentStatsCalculatorService calculatorService;
+    @MockitoBean private MaximizeStoneLevelsService maximizeLevels;
 
     @MockitoBean private AdvisorRunRegistry advisorRunRegistry;
     @MockitoBean private ProgressionTargetPlanningService progression;
@@ -269,6 +273,29 @@ class AbuseProtectionFilterTests {
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
 
         verify(calculatorService, times(2)).calculateWithSources(any());
+    }
+
+    @Test
+    void levelMaximizationSharesCalculatorRateAndBodyLimits() throws Exception {
+        for (int request = 0; request < 2; request++) {
+            mockMvc.perform(
+                            post("/api/calculator/maximize-levels")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content("{\"kind\":\"DRIFS\",\"slots\":{}}"))
+                    .andExpect(status().isOk());
+        }
+        mockMvc.perform(
+                        post("/api/calculator/calculate")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"slots\":{}}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        mockMvc.perform(
+                        post("/api/calculator/maximize-levels")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(" ".repeat(257)))
+                .andExpect(status().isPayloadTooLarge());
+        verify(maximizeLevels, times(2)).maximize(any());
     }
 
     @Test

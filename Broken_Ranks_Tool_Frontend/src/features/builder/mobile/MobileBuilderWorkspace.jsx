@@ -1,6 +1,6 @@
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { useModifierNames } from "../../../shared/state/ModifierNamesContext";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     useEquipmentCatalogState,
     useEquipmentSetup,
@@ -8,7 +8,7 @@ import {
 } from "../../../shared/state/EquipmentContext";
 import { SLOTS } from "../../../shared/domain/equipment/equipmentSlots";
 import { useBuilderWorkspace } from "../useBuilderWorkspace";
-import { maximizeStoneLevels } from "../maximizeStoneLevels";
+import { useMaximizeStoneLevels } from "../useMaximizeStoneLevels";
 import { useMobileBuilderRoute } from "./useMobileBuilderRoute";
 import MobileGearSlot from "./MobileGearSlot";
 import MobileCharacterPanel from "./MobileCharacterPanel";
@@ -45,7 +45,6 @@ export default function MobileBuilderWorkspace() {
     const nextSlot = SLOTS[slotIndex + 1];
     const lastSlot = useRef(null);
     const listScrollPosition = useRef(0);
-    const [warnings, setWarnings] = useState([]);
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         if (!route.slot && lastSlot.current && route.section === "equipment") {
@@ -60,18 +59,14 @@ export default function MobileBuilderWorkspace() {
         lastSlot.current = route.slot?.key;
     }, [route.section, route.slot]);
 
-    const maximize = (kind) => {
-        const result = maximizeStoneLevels({
-            slots: requestData.slots,
-            ...data,
-            gameRules,
-            kind,
-            getDrifName: names?.getDrifName,
-        });
-        Object.entries(result.updates).forEach(([key, slot]) => handleSlotUpdate(key, slot));
-        setWarnings(result.warnings);
-        setRevision((value) => value + 1);
-    };
+    const onLevelsApplied = useCallback(() => setRevision((value) => value + 1), []);
+    const { maximize, warnings } = useMaximizeStoneLevels({
+        slots: requestData.slots,
+        data,
+        getDrifName: names?.getDrifName,
+        onSlotUpdate: handleSlotUpdate,
+        onApplied: onLevelsApplied,
+    });
 
     return (
         <main id="workspace-content" className="mobile-builder">
