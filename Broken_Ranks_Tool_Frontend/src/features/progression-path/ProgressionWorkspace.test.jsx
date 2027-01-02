@@ -137,6 +137,12 @@ it("reports server failures and allows retrying without losing the target", asyn
     await user.click(screen.getByText("Zaplanuj ścieżkę"));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     expect(apiClient.post).toHaveBeenCalledTimes(2);
+    // The server can spend 30 seconds searching before returning its limit error.
+    expect(apiClient.post).toHaveBeenLastCalledWith(
+        "/progression-path/plan",
+        expect.any(Object),
+        expect.objectContaining({ signal: expect.any(AbortSignal), timeout: 60000 })
+    );
 });
 
 it("counts down a rate limit beside the planner button without losing the target or automatically retrying", async () => {

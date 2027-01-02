@@ -19,6 +19,9 @@ import {
     writeProgressionProgress,
 } from "./progressionProgress";
 
+// Leave time for the server's 30-second search budget and the response to arrive.
+const PLANNING_REQUEST_TIMEOUT_MS = 60_000;
+
 /** Owns project edits, cancellation, report identity and local progress persistence. */
 export default function useProgressionWorkspace({ builds, templates, gameRules, createSnapshot }) {
     const sharedProfession = useProfession();
@@ -194,7 +197,7 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
             const response = await postCalculation(
                 "/progression-path/plan",
                 planningRequest(project, data),
-                { signal: controller.signal }
+                { signal: controller.signal, timeout: PLANNING_REQUEST_TIMEOUT_MS }
             );
             const planKey = await progressionPlanKey(response.data);
             if (version === revision.current) {
