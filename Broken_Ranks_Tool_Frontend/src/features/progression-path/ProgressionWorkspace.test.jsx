@@ -216,6 +216,20 @@ it("preserves an unreadable draft until an explicit edit", async () => {
     expect(JSON.parse(localStorage.getItem(PROJECT_STORAGE_KEY)).project.target.name).toBe(
         "Aktualny build"
     );
+    expect(localStorage.getItem(`${PROJECT_STORAGE_KEY}.recovery`)).toBe("{broken");
+});
+
+it("treats an empty stored draft as unreadable and preserves it before replacement", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(PROJECT_STORAGE_KEY, "");
+    render(<ProgressionWorkspace data={data} createSnapshot={createSnapshot} />);
+    expect(screen.getByText(/Poprzedni szkic pozostaje zapisany/)).toBeInTheDocument();
+    expect(localStorage.getItem(PROJECT_STORAGE_KEY)).toBe("");
+    await user.selectOptions(screen.getByLabelText("Docelowy build"), "current");
+    expect(localStorage.getItem(`${PROJECT_STORAGE_KEY}.recovery`)).toBe("");
+    expect(JSON.parse(localStorage.getItem(PROJECT_STORAGE_KEY)).project.target.name).toBe(
+        "Aktualny build"
+    );
 });
 
 it("captures the selected source immediately and preserves it when the file dialog is cancelled", async () => {

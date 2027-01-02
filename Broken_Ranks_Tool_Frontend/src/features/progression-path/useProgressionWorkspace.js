@@ -58,7 +58,8 @@ export default function useProgressionWorkspace({ builds, templates, gameRules, 
     const [storageError, setStorageError] = useProgressionProjectStorage(
         project,
         initial.warning,
-        persistAllowed
+        persistAllowed,
+        initial.preservePrevious
     );
     const [runningData, setRunningData] = useState(null);
     const running = runningData?.data === data && runningData.inputKey === inputKey;

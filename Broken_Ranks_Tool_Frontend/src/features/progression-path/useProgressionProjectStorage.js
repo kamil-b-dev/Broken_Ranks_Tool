@@ -1,10 +1,16 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { PROJECT_STORAGE_KEY, projectPayload } from "./progressionProject";
+import { writeProjectDraft } from "./progressionProject";
 
 /** Keeps storage failures observable without copying external state into an Effect update. */
-export default function useProgressionProjectStorage(project, initialWarning, persistAllowed) {
+export default function useProgressionProjectStorage(
+    project,
+    initialWarning,
+    persistAllowed,
+    preservePrevious = false
+) {
     const [storage] = useState(() => {
         let warning = initialWarning;
+        let preserve = preservePrevious;
         const listeners = new Set();
         const publish = (next) => {
             if (warning === next) return;
@@ -20,10 +26,8 @@ export default function useProgressionProjectStorage(project, initialWarning, pe
             publish,
             save: (value) => {
                 try {
-                    localStorage.setItem(
-                        PROJECT_STORAGE_KEY,
-                        JSON.stringify(projectPayload(value))
-                    );
+                    writeProjectDraft(value, preserve);
+                    preserve = false;
                 } catch {
                     publish("Nie udało się zapisać projektu lokalnie. Możesz pobrać go do pliku.");
                 }

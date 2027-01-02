@@ -135,7 +135,7 @@ export const readProjectDraft = (data) => {
             localStorage.getItem(PROJECT_STORAGE_KEY) ??
             localStorage.getItem(VERSION_TWO_STORAGE_KEY) ??
             localStorage.getItem(LEGACY_STORAGE_KEY);
-        const project = saved ? parseProject(JSON.parse(saved), data) : newProject();
+        const project = saved != null ? parseProject(JSON.parse(saved), data) : newProject();
         return {
             project,
             warning: project.legacyMigration
@@ -145,11 +145,34 @@ export const readProjectDraft = (data) => {
     } catch {
         return {
             project: newProject(),
+            preservePrevious: true,
             warning:
                 "Nie udało się odczytać lokalnego projektu. Poprzedni szkic pozostaje zapisany; edycja lub import nowego projektu zastąpi ten zapis.",
         };
     }
 };
+
+/** Preserve unreadable current data before an explicit edit replaces it. */
+export function writeProjectDraft(project, preservePrevious, storage = globalThis.localStorage) {
+    const serialized = JSON.stringify(projectPayload(project));
+    if (preservePrevious) {
+        const previous = storage.getItem(PROJECT_STORAGE_KEY);
+        if (previous != null && previous !== serialized) {
+            const base = `${PROJECT_STORAGE_KEY}.recovery`;
+            let key = base;
+            let suffix = 1;
+            let existing = storage.getItem(key);
+            while (existing != null && existing !== previous) {
+                key = `${base}.${suffix++}`;
+                existing = storage.getItem(key);
+            }
+            if (existing == null) storage.setItem(key, previous);
+            if (storage.getItem(key) !== previous)
+                throw new Error("Nie udało się zachować poprzedniego projektu.");
+        }
+    }
+    storage.setItem(PROJECT_STORAGE_KEY, serialized);
+}
 
 export const planningRequest = (project, data) => {
     if (!project.target) throw new Error("Wybierz build docelowy.");

@@ -7,6 +7,8 @@ import {
     projectPayload,
     planningRequest,
     stageBuildPayload,
+    writeProjectDraft,
+    PROJECT_STORAGE_KEY,
 } from "./progressionProject";
 
 const data = { items: [], orbs: [], drifs: [] };
@@ -20,6 +22,49 @@ const payload = createBuildPayload({
 const project = () => ({
     ...newProject(),
     target: stageFromPayload(payload, data, "target", "Cel"),
+});
+
+describe("project draft recovery", () => {
+    it("keeps earlier recovery copies and reuses an identical one", () => {
+        const values = new Map([
+            [PROJECT_STORAGE_KEY, "{broken"],
+            [`${PROJECT_STORAGE_KEY}.recovery`, "older draft"],
+        ]);
+        const storage = {
+            getItem: (key) => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, value),
+        };
+        writeProjectDraft(newProject(), true, storage);
+        expect(values.get(`${PROJECT_STORAGE_KEY}.recovery`)).toBe("older draft");
+        expect(values.get(`${PROJECT_STORAGE_KEY}.recovery.1`)).toBe("{broken");
+        expect(JSON.parse(values.get(PROJECT_STORAGE_KEY)).version).toBe(3);
+        values.set(PROJECT_STORAGE_KEY, "{broken");
+        writeProjectDraft(newProject(), true, storage);
+        expect(values.has(`${PROJECT_STORAGE_KEY}.recovery.2`)).toBe(false);
+    });
+
+    it("never overwrites the original if creating a recovery copy fails", () => {
+        const values = new Map([[PROJECT_STORAGE_KEY, "{broken"]]);
+        const storage = {
+            getItem: (key) => values.get(key) ?? null,
+            setItem: () => {
+                throw new Error("Quota exceeded");
+            },
+        };
+        expect(() => writeProjectDraft(newProject(), true, storage)).toThrow("Quota exceeded");
+        expect(values.get(PROJECT_STORAGE_KEY)).toBe("{broken");
+    });
+
+    it("does not create recovery copies during ordinary saves", () => {
+        const values = new Map([[PROJECT_STORAGE_KEY, "previous valid draft"]]);
+        const storage = {
+            getItem: (key) => values.get(key) ?? null,
+            setItem: (key, value) => values.set(key, value),
+        };
+        writeProjectDraft(newProject(), false, storage);
+        expect(values.size).toBe(1);
+        expect(JSON.parse(values.get(PROJECT_STORAGE_KEY)).version).toBe(3);
+    });
 });
 
 describe("target progression project", () => {
