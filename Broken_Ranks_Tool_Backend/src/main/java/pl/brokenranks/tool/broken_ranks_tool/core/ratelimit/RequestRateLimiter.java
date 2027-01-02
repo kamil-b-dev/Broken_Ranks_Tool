@@ -13,6 +13,7 @@ public class RequestRateLimiter {
     private final Clock clock;
     private final Map<ClientKey, WindowCounter> clientCounters = new HashMap<>();
     private final Map<RateLimitPolicy, WindowCounter> globalCounters = new HashMap<>();
+    private long clientWindow = Long.MIN_VALUE;
 
     public RequestRateLimiter() {
         this(Clock.systemUTC());
@@ -27,6 +28,12 @@ public class RequestRateLimiter {
             RateLimitPolicy policy, String clientId, AbuseProtectionProperties.Limit limit) {
         long epochSecond = Instant.now(clock).getEpochSecond();
         long window = epochSecond / WINDOW_SECONDS;
+        // All client counters belong to the same fixed window. Clear once at rollover,
+        // rather than scanning every client on each successful request.
+        if (clientWindow != window) {
+            clientCounters.clear();
+            clientWindow = window;
+        }
         WindowCounter global = current(globalCounters, policy, window);
         int retryAfterSeconds = (int) (WINDOW_SECONDS - epochSecond % WINDOW_SECONDS);
 
@@ -41,7 +48,6 @@ public class RequestRateLimiter {
 
         client.count++;
         global.count++;
-        removeExpiredCounters(window);
         return new Decision(true, 0);
     }
 
@@ -52,12 +58,6 @@ public class RequestRateLimiter {
             counters.put(key, counter);
         }
         return counter;
-    }
-
-    private void removeExpiredCounters(long currentWindow) {
-        if (clientCounters.size() > 256) {
-            clientCounters.values().removeIf(counter -> counter.window < currentWindow);
-        }
     }
 
     /** Result returned without exposing mutable counter state. */

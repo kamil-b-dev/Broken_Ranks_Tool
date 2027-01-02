@@ -6,7 +6,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class RequestRateLimiterTests {
 
@@ -58,6 +60,24 @@ class RequestRateLimiterTests {
 
         assertThat(limiter.acquire(RateLimitPolicy.OPTIMIZER, "client-a", LIMIT).allowed())
                 .isTrue();
+    }
+
+    @Test
+    void discardsOldClientCountersAtWindowRolloverEvenForSmallMaps() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-09-12T10:00:59Z"));
+        RequestRateLimiter limiter = new RequestRateLimiter(clock);
+        var limit = new AbuseProtectionProperties.Limit(1, 100);
+        for (int i = 0; i < 20; i++) {
+            assertThat(limiter.acquire(RateLimitPolicy.PUBLIC_DATA, "client-" + i, limit).allowed())
+                    .isTrue();
+        }
+        clock.advanceSeconds(1);
+        assertThat(limiter.acquire(RateLimitPolicy.PUBLIC_DATA, "client-0", limit).allowed())
+                .isTrue();
+        assertThat(limiter.acquire(RateLimitPolicy.PUBLIC_DATA, "client-0", limit).allowed())
+                .isFalse();
+        Map<?, ?> counters = (Map<?, ?>) ReflectionTestUtils.getField(limiter, "clientCounters");
+        assertThat(counters).hasSize(1);
     }
 
     @Test
