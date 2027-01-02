@@ -1,0 +1,121 @@
+/* Broken Ranks theme: visual rules for features/builder/stats-panel/stat-explanation.css. */
+.stat-explanation {
+    --stat-line: var(--theme-edge-gold);
+    --stat-line-soft: rgba(126, 90, 47, 0.45);
+    --stat-gold: var(--theme-gold-bright);
+    --stat-muted: var(--ui-text-muted);
+    font: 400 14px/1.6 var(--ui-font);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ui-text);
+    background:
+        linear-gradient(155deg, rgba(24, 22, 20, 0.96), rgba(5, 6, 7, 0.98) 68%),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
+    border: 1px solid var(--stat-line);
+    border-radius: 0;
+    box-shadow:
+        0 24px 64px #000b,
+        inset 0 0 0 3px var(--theme-ink),
+        inset 0 1px #c59a5633;
+    color-scheme: dark;
+}
+.stat-explanation::backdrop {
+    background: rgb(0 0 0 / 75%);
+}
+.stat-explanation header {
+    background:
+        linear-gradient(110deg, rgba(40, 30, 20, 0.98), rgba(5, 6, 7, 0.99)),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
+    border-bottom: 3px double var(--stat-line);
+}
+.stat-explanation header::before {
+    background: linear-gradient(90deg, transparent, var(--theme-gold-warm), transparent);
+}
+.stat-explanation h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--stat-gold);
+}
+.stat-explanation-total {
+    font-size: 30px;
+    color: #f0d39d;
+    font-variant-numeric: tabular-nums;
+}
+.stat-explanation button {
+    border: 1px solid #99713d;
+    border-radius: 0;
+    background:
+        linear-gradient(rgba(6, 5, 4, 0.67), rgba(2, 3, 4, 0.88)),
+        url("@assets/ui/panel-aged-leather-texture.webp") center / 18rem;
+    color: #ebc991;
+    font: 600 12px/1.4 var(--ui-font);
+}
+.stat-explanation button:hover {
+    border-color: #dfb66a;
+    color: #fff0cf;
+}
+.stat-explanation header button::before {
+    border-left: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+}
+.stat-repeat-summary {
+    border: 1px solid var(--stat-line-soft);
+    background: #0005;
+    font-size: 12px;
+}
+.stat-repeat-summary dt {
+    color: var(--stat-muted);
+}
+.stat-repeat-summary dd {
+    color: var(--stat-gold);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.stat-source-list details {
+    border: 1px solid var(--stat-line-soft);
+    border-radius: 0;
+    background: linear-gradient(135deg, #221b1455, #030405bb);
+    box-shadow: inset 0 1px #c59a5614;
+}
+.stat-source-list details[open] {
+    border-color: var(--stat-line);
+}
+.stat-source-list summary::after {
+    color: var(--stat-gold);
+}
+.stat-source-list summary strong {
+    color: var(--theme-text-warm);
+    font-size: 14px;
+    font-weight: 600;
+}
+.stat-source-list summary small {
+    color: var(--stat-muted);
+    font-size: 12px;
+}
+.stat-source-list summary b {
+    color: #f0d39d;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.stat-source-list dl {
+    border-top: 1px solid var(--stat-line-soft);
+    font-size: 12px;
+}
+.stat-source-list dd {
+    color: var(--theme-text-warm);
+}
+.stat-explain-trigger {
+    font-family: var(--ui-font);
+    background: transparent;
+}
+.stat-explain-trigger:focus-visible,
+.stat-explanation :focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 3px;
+}
+@media (max-width: 767px) {
+    .stat-explanation {
+        border: 0;
+        border-radius: 0;
+    }
+}

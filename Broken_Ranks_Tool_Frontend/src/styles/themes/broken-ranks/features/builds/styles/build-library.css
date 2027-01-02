@@ -1,0 +1,274 @@
+/* Broken Ranks theme: visual rules for features/builds/styles/build-library.css. */
+
+.build-library-theme {
+    color: var(--ui-text);
+}
+
+.build-library-heading h2,
+.build-library-panel-heading h3 {
+    color: var(--ui-text);
+    font-family: var(--display-font);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.build-library-heading h2 {
+    font-size: 1.25rem;
+}
+
+.build-library-heading > div > p:last-child {
+    color: var(--ui-text-dim);
+    font-size: 0.76rem;
+    line-height: 1.55;
+}
+
+.build-library-save-form > label {
+    color: #a77b43;
+    font-family: var(--ui-font);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.build-library-save-form input,
+.build-library-save-form select {
+    border: 1px solid rgba(126, 87, 44, 0.7);
+    border-right: 0;
+    color: var(--ui-text);
+    font-size: 0.76rem;
+    background: rgba(2, 3, 3, 0.82);
+}
+
+.build-library-save-form select {
+    color: var(--ui-text-muted);
+}
+
+.build-library-save-form button {
+    border: 1px solid rgba(179, 108, 39, 0.88);
+    color: #e1b96f;
+    font-family: var(--ui-font);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, rgba(84, 41, 14, 0.88), rgba(20, 10, 5, 0.98));
+}
+
+.build-library-save-form button:hover:not(:disabled) {
+    border-color: #d89a47;
+    color: #ffe0a1;
+}
+
+.build-library-save-form button:disabled {
+    opacity: 0.42;
+}
+
+.build-library-save-form > small {
+    color: var(--ui-text-dim);
+    font-size: 0.56rem;
+}
+
+.build-library-panel-heading {
+    border-bottom: 1px solid rgba(119, 77, 40, 0.62);
+}
+
+.build-library-panel-heading h3 {
+    font-size: 0.86rem;
+}
+
+.build-library-panel-heading > span,
+.build-library-panel-heading > button {
+    color: var(--ui-text-dim);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.build-library-panel-heading > button {
+    border-bottom: 1px solid rgba(153, 104, 49, 0.55);
+    color: #b08753;
+}
+
+.build-library-empty,
+.build-comparison-empty {
+    color: var(--ui-text-dim);
+}
+
+.build-library-empty > span,
+.build-comparison-empty > span {
+    border: 1px solid rgba(145, 97, 43, 0.72);
+    border-radius: 50%;
+    color: #b17a3f;
+    font-size: 1.35rem;
+    box-shadow: 0 0 20px rgba(138, 83, 34, 0.1);
+}
+
+.build-library-empty strong,
+.build-comparison-empty strong {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.build-library-empty p,
+.build-comparison-empty p {
+    font-size: 0.66rem;
+    line-height: 1.55;
+}
+
+.saved-build-card {
+    border: 1px solid rgba(93, 66, 41, 0.72);
+    background:
+        linear-gradient(105deg, rgba(26, 21, 18, 0.82), rgba(4, 5, 5, 0.96)),
+        url("@assets/ui/panel-aged-leather-texture.webp") center / 24rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow: inset 0 1px rgba(255, 239, 210, 0.035);
+}
+
+.saved-build-card.is-selected {
+    border-color: rgba(179, 116, 53, 0.92);
+    box-shadow: inset 3px 0 rgba(201, 130, 53, 0.72);
+}
+
+.saved-build-index {
+    border: 1px solid rgba(144, 91, 43, 0.72);
+    color: #bd8d4e;
+    font: 0.7rem var(--ui-font);
+}
+
+.saved-build-copy strong {
+    color: var(--ui-text);
+    font-size: 0.95rem;
+    line-height: 1.25;
+}
+
+.saved-build-copy :is(small, span),
+.saved-build-card time {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.saved-build-compare {
+    color: var(--ui-text-dim);
+    font-size: 0.72rem;
+}
+
+.saved-build-compare input {
+    appearance: none;
+    border: 1px solid rgba(155, 101, 45, 0.9);
+    background: linear-gradient(145deg, rgba(35, 23, 14, 0.92), rgba(3, 3, 4, 0.98));
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 218, 153, 0.05),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+.saved-build-compare input::before {
+    background: #d19a4e;
+    box-shadow: 0 0 0.45rem rgba(205, 129, 47, 0.55);
+}
+
+.saved-build-compare input:checked {
+    border-color: #d49749;
+    background: linear-gradient(145deg, rgba(84, 43, 17, 0.96), rgba(13, 8, 5, 0.98));
+}
+
+.saved-build-compare input:focus-visible {
+    outline: 1px solid #e4ad60;
+    outline-offset: 2px;
+}
+
+.saved-build-compare input:disabled {
+    opacity: 0.38;
+}
+
+.saved-build-actions button {
+    border: 1px solid rgba(89, 75, 62, 0.68);
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+    background: rgba(3, 3, 4, 0.62);
+}
+
+.saved-build-actions button:hover {
+    border-color: rgba(170, 125, 72, 0.82);
+    color: var(--ui-text);
+}
+
+.saved-build-actions .is-primary {
+    border-color: rgba(161, 97, 40, 0.78);
+    color: #d2a665;
+}
+
+.saved-build-actions .is-danger {
+    color: #9b6565;
+}
+.build-library-heading .build-library-storage {
+    color: #d7ba8c;
+    font-weight: 600;
+}
+
+.build-library-matches,
+.build-library-filters label,
+.build-library-comparison-summary {
+    color: var(--ui-text-muted);
+    font-size: 0.8rem;
+}
+
+.build-library-filters {
+    border-bottom: 1px solid var(--library-line-soft);
+}
+
+.build-library-filters :is(input, select) {
+    border: 1px solid var(--library-line);
+    border-radius: 0;
+    color: var(--library-text);
+    background-color: #080707;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.build-library-filters input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.build-library-comparison-summary {
+    border-bottom: 1px solid var(--library-line-soft);
+}
+
+.build-library-jump {
+    border: 1px solid var(--library-line);
+    border-radius: 0;
+    color: var(--library-gold);
+    background: var(--library-control);
+    font-size: 0.8rem;
+}
+
+.build-library-jump:hover:not(:disabled) {
+    border-color: var(--library-gold);
+    background: var(--library-active);
+}
+
+.build-library-jump:disabled {
+    opacity: 0.5;
+}
+
+.build-library-theme :is(h3[tabindex], button):focus-visible {
+    outline: 2px solid var(--library-gold);
+    outline-offset: 3px;
+}
+.build-library-manage h3,
+.build-library-backup h3 {
+    color: var(--library-gold);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.build-library-backup > h3 {
+    border: 1px solid var(--library-line);
+    border-bottom: 0;
+    background: var(--library-panel);
+}

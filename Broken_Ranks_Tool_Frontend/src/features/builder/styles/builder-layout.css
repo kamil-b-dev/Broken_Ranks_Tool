@@ -1,15 +1,11 @@
+@import "@theme/features/builder/styles/builder-layout.css";
+
 .character-summary {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) minmax(8.5rem, 12rem);
     align-items: stretch;
     gap: 0.75rem;
     padding: 0.65rem;
-    border: 1px solid rgba(112, 68, 46, 0.54);
-    background:
-        linear-gradient(90deg, rgba(17, 13, 13, 0.82), rgba(7, 7, 8, 0.9)),
-        url("../../../assets/ui/panel-aged-leather-texture.webp") center / 30rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow: inset 0 1px rgba(255, 235, 210, 0.04);
 }
 
 .character-level-control,
@@ -20,67 +16,33 @@
     justify-content: center;
     gap: 0.55rem;
     padding: 0.55rem 0.75rem;
-    border: 1px solid rgba(81, 67, 58, 0.72);
-    background:
-        linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.72)),
-        url("../../../assets/ui/hammered-black-iron-texture.webp") center / 15rem;
-    background-blend-mode: normal, soft-light;
-    color: var(--ui-text-dim);
-    font-family: var(--ui-font);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 
 .character-level-control input {
     width: 2.6rem;
-    border: 0;
-    background: transparent;
-    color: #e5b75f;
-    font-family: var(--ui-font);
-    font-size: 1.15rem;
-    font-weight: 700;
     text-align: center;
-    appearance: textfield;
 }
 
 .character-level-control input::-webkit-inner-spin-button,
 .character-level-control input::-webkit-outer-spin-button {
     margin: 0;
-    appearance: none;
 }
 
 .character-level-stepper {
     display: flex;
     align-items: stretch;
-    border: 1px solid rgba(148, 103, 52, 0.72);
-    background: rgba(4, 4, 5, 0.76);
 }
 
 .character-level-stepper button {
     width: 1.75rem;
     min-height: 2rem;
-    border: 0;
-    color: #e5b75f;
-    background: rgba(116, 69, 32, 0.34);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1;
     transition:
         color 120ms ease,
         background-color 120ms ease;
 }
 
-.character-level-stepper button:hover:not(:disabled) {
-    color: #fff1c9;
-    background: rgba(151, 91, 39, 0.58);
-}
-
 .character-level-stepper button:disabled {
-    color: #51483d;
     cursor: not-allowed;
-    background: rgba(20, 18, 17, 0.6);
 }
 
 .character-stat-strip {
@@ -99,8 +61,6 @@
     gap: 0.35rem;
     padding: 0.2rem 0.35rem;
     min-height: 4rem;
-    border: 1px solid rgba(148, 103, 52, 0.72);
-    background: rgba(18, 14, 15, 0.82);
 }
 
 .character-stat-control > div {
@@ -115,7 +75,6 @@
     height: 3.5rem;
     flex: 0 0 auto;
     overflow: hidden;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
 }
 
 .character-stat-icon::before {
@@ -125,64 +84,34 @@
     width: 3.5rem;
     height: 7rem;
     content: "";
-    background-image: url("../../../assets/ui/character-stat-icons.webp");
-    background-repeat: no-repeat;
-    background-size: 400% 200%;
     transform: translate(-50%, -50%) scale(0.68);
 }
 
 .character-stat-control[data-stat="Siła"] .character-stat-icon::before {
     top: calc(50% - 0.3rem);
-    background-position: 0 0;
 }
 .character-stat-control[data-stat="Zręczność"] .character-stat-icon::before {
     top: calc(50% - 0.3rem);
-    background-position: 33.333% 0;
 }
 .character-stat-control[data-stat="Moc"] .character-stat-icon::before {
     top: calc(50% - 0.3rem);
-    background-position: 66.667% 0;
 }
 .character-stat-control[data-stat="Wiedza"] .character-stat-icon::before {
     top: calc(50% - 0.3rem);
-    background-position: 100% 0;
 }
 .character-stat-control[data-stat="PŻ"] .character-stat-icon::before {
     top: calc(50% + 0.3rem);
-    background-position: 0 100%;
 }
 .character-stat-control[data-stat="Mana"] .character-stat-icon::before {
     top: calc(50% + 0.3rem);
-    background-position: 33.333% 100%;
 }
 .character-stat-control[data-stat="Kondycja"] .character-stat-icon::before {
     top: calc(50% + 0.3rem);
-    background-position: 66.667% 100%;
 }
 
 .character-stat-control[data-stat="Inteligencja"] .character-stat-icon::before {
     height: 3.5rem;
-    background-image: url("../../../assets/ui/character-intelligence-icon.webp");
-    background-size: contain;
-    background-position: center;
     transform: translate(-50%, -50%) scale(0.68);
-}
-
-.character-stat-control span,
-.character-points-summary span,
-.character-points-summary small {
-    color: var(--ui-text-dim);
-    font-family: var(--ui-font);
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.character-stat-control strong,
-.character-points-summary strong {
-    color: var(--ui-text);
-    font-family: var(--ui-font);
-    font-size: 1rem;
 }
 
 .character-stat-actions {
@@ -196,47 +125,16 @@
     width: 1.65rem;
     height: 1.45rem;
     place-items: center;
-    border: 1px solid rgba(91, 75, 65, 0.8);
-    color: var(--ui-text-muted);
-    background:
-        linear-gradient(rgba(0, 0, 0, 0.61), rgba(0, 0, 0, 0.73)),
-        url("../../../assets/ui/hammered-black-iron-texture.webp") center / 13rem;
-    background-blend-mode: normal, soft-light;
-    font-size: 0.63rem;
-}
-
-.character-stat-actions button:hover:not(:disabled) {
-    border-color: rgba(183, 54, 75, 0.9);
-    color: #fff;
-}
-
-.character-stat-actions button:disabled {
-    opacity: 0.25;
 }
 
 .character-points-summary {
     min-width: 8.5rem;
     flex-wrap: wrap;
-    border-color: rgba(134, 85, 35, 0.62);
-}
-
-.character-points-summary strong {
-    color: #e5b75f;
-    font-size: 1.25rem;
 }
 
 .character-reset {
     flex-basis: 100%;
     padding: 0.3rem 0.5rem;
-    border: 1px solid rgba(134, 85, 35, 0.62);
-    background: rgba(0, 0, 0, 0.5);
-    color: var(--ui-text);
-    font-family: var(--ui-font);
-    font-size: 0.65rem;
-}
-
-.character-reset:hover {
-    border-color: #e5b75f;
 }
 
 .builder-workspace-grid {
@@ -251,25 +149,6 @@
 .builder-equipment-column,
 .builder-slot-editor-column {
     min-width: 0;
-}
-
-.builder-equipment-column {
-    background-image:
-        linear-gradient(155deg, rgba(22, 19, 17, 0.82), rgba(3, 4, 4, 0.94) 64%),
-        url("../../../assets/ui/panel-blackened-steel-texture.webp");
-    background-position: center;
-    background-size:
-        auto,
-        42rem 42rem;
-    background-blend-mode: normal, soft-light;
-}
-
-.builder-theme .workbench.builder-equipment-column {
-    background:
-        linear-gradient(155deg, rgba(17, 17, 17, 0.76), rgba(2, 3, 3, 0.92) 68%),
-        url("../../../assets/ui/equipment-config-backdrop-texture.webp") center top / 48rem 48rem
-            repeat;
-    background-blend-mode: normal, luminosity;
 }
 
 .builder-database-column,

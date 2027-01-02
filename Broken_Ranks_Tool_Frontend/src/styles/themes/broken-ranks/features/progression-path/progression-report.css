@@ -1,0 +1,210 @@
+/* Broken Ranks theme: visual rules for features/progression-path/progression-report.css. */
+
+.progression-progress {
+    color: var(--ui-text-muted);
+    font-size: 13px;
+}
+.progression-progress progress {
+    border: none;
+    border-radius: 0;
+    background: rgba(0, 0, 0, 0.6);
+    accent-color: var(--ui-gold);
+}
+.progression-progress progress::-webkit-progress-bar {
+    background: rgba(0, 0, 0, 0.6);
+}
+.progression-progress progress::-webkit-progress-value {
+    background: var(--ui-gold-soft);
+}
+.progression-progress progress::-moz-progress-bar {
+    background: var(--ui-gold-soft);
+}
+.progression-next-summary {
+    border: 1px solid var(--ui-line-bright);
+    border-left: 3px solid var(--ui-gold-soft);
+    background: linear-gradient(120deg, rgba(77, 52, 23, 0.3), rgba(6, 6, 6, 0.65));
+}
+.progression-next-summary h3,
+.progression-timeline-label {
+    font-size: 15px;
+}
+.progression-workspace .progression-next-title {
+    color: var(--ui-text);
+}
+.progression-next-counts dt {
+    font-size: 12px;
+    color: var(--ui-text-muted);
+}
+.progression-next-counts dd {
+    color: var(--ui-gold);
+    font-size: 16px;
+    font-weight: 700;
+}
+.progression-assumptions {
+    font-size: 13px;
+}
+.progression-report .progression-timeline > li.is-recommended {
+    border-color: var(--ui-line-bright);
+    box-shadow: inset 3px 0 var(--ui-gold-soft);
+}
+.progression-report .progression-timeline > li.is-recommended::before {
+    background: var(--ui-gold);
+}
+.progression-report .progression-timeline > li.is-completed {
+    border-color: #4c6c59;
+    background: linear-gradient(145deg, rgba(23, 34, 26, 0.9), rgba(8, 12, 9, 0.98));
+}
+.progression-report .progression-milestone-heading h3 {
+    font-size: 15px;
+}
+.progression-report button.progression-stage-toggle {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+}
+.progression-report button.progression-stage-toggle:hover {
+    background: transparent;
+    color: #ffe3a8;
+}
+.progression-level {
+    color: var(--ui-gold);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.progression-level small {
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+.progression-milestone-title > strong {
+    font-weight: 600;
+    line-height: 1.4;
+}
+.progression-counts {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+.progression-next-tag {
+    font-size: 11px;
+    color: #eacb95;
+    font-weight: 400;
+}
+.progression-chevron {
+    color: #d8bc8f;
+    font-size: 22px;
+    font-weight: 400;
+}
+.progression-workspace .progression-completed {
+    font-size: 11px;
+}
+.progression-milestone-body {
+    border-top: 1px solid var(--ui-line);
+    font-size: 13px;
+}
+.progression-report h4 {
+    color: var(--ui-gold);
+    font: 600 13px var(--ui-font);
+}
+.progression-task-groups section {
+    border: 1px solid var(--ui-line);
+    background: rgba(0, 0, 0, 0.2);
+}
+.progression-task-groups li {
+    line-height: 1.5;
+}
+.progression-stone {
+    color: var(--ui-text);
+    font-size: 12px;
+}
+.progression-instance {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+.progression-transfer-order {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+.progression-transfer-card {
+    border: 1px solid var(--ui-line);
+    background: rgba(0, 0, 0, 0.2);
+}
+.progression-transfer-card header {
+    border-bottom: 1px solid var(--ui-line);
+    background: rgba(114, 81, 32, 0.12);
+}
+.progression-transfer-card h5 {
+    color: var(--ui-gold);
+    font: 600 13px var(--ui-font);
+}
+.progression-transfer-card header span:not(.equipment-slot-icon) {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+.progression-transfer-card li {
+    line-height: 1.5;
+}
+.progression-transfer-card li + li {
+    border-top: 1px solid var(--ui-line);
+}
+.progression-transfer-stone small {
+    color: var(--ui-gold);
+    font-size: 11px;
+}
+.progression-transfer-source {
+    border-left: 1px solid var(--ui-line);
+}
+.progression-transfer-source small,
+.progression-transfer-source span {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+.progression-transfer-source strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+.progression-stone.is-changed {
+    color: #f2d69c;
+    background: #72512038;
+}
+.progression-config,
+.progression-instructions {
+    border-top: 1px solid var(--ui-line);
+}
+.progression-change-tag {
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 400;
+}
+.progression-slot-preview {
+    border: 1px solid var(--ui-line-bright);
+    background: rgba(0, 0, 0, 0.28);
+}
+.progression-slot-preview.is-before {
+    border-color: var(--ui-line);
+    color: var(--ui-text-muted);
+}
+.progression-slot-preview small {
+    font-size: 10px;
+    color: var(--ui-text-muted);
+}
+.progression-swap-arrow {
+    color: #c49b5e;
+    font-size: 22px;
+}
+.progression-spare {
+    font-size: 13px;
+}
+.progression-workspace .progression-note {
+    font-size: 12px;
+}
+@media (max-width: 600px) {
+    .progression-level {
+        font-size: 21px;
+    }
+    .progression-workspace .progression-completed {
+        font-size: 9px;
+    }
+}

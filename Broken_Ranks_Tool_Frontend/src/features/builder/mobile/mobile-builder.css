@@ -1,77 +1,10 @@
-.mobile-app:has(.mobile-builder) {
-    --mobile-border: rgba(166, 116, 55, 0.78);
-    --mobile-muted: var(--ui-text-muted);
-    --mobile-surface: #090909;
-    --mobile-gold: var(--ui-gold-bright);
-    background:
-        linear-gradient(rgba(7, 7, 7, 0.48), rgba(4, 5, 5, 0.7)),
-        url("../../../assets/mobile/builder-page-backdrop-texture.webp") center top / 68rem 68rem
-            repeat;
-    background-blend-mode: normal, luminosity;
-}
-.mobile-app .mobile-builder .mobile-page-title .mobile-eyebrow {
-    color: transparent;
-    font-family: var(--display-font);
-    font-size: 0.72rem;
-    letter-spacing: 0.15em;
-    background: url("../../../assets/mobile/brushed-bronze-texture.webp") center / 8rem;
-    background-clip: text;
-}
+@import "@theme/features/builder/mobile/mobile-builder.css";
 .mobile-app .mobile-sections {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.25rem;
     padding: 0.25rem;
-    border: 1px solid rgba(133, 77, 39, 0.72);
-    border-radius: 0.25rem;
     margin-bottom: 1.25rem;
-    background:
-        linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
-        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 34rem;
-    background-blend-mode: normal, soft-light;
-}
-.mobile-app .mobile-sections button {
-    color: var(--mobile-muted);
-    font-size: 0.875rem;
-    border-radius: 0.2rem;
-}
-.mobile-app .mobile-sections button[aria-current] {
-    border: 1px solid rgba(132, 92, 44, 0.72);
-    background-image:
-        linear-gradient(rgba(77, 8, 15, 0.38), rgba(8, 3, 4, 0.74)),
-        url("../../../assets/mobile/crimson-lacquer-texture.webp");
-    background-position: center;
-    background-size: auto, 18rem;
-    background-blend-mode: normal, soft-light;
-    color: #efc77e;
-    box-shadow:
-        inset 0 1px rgba(255, 210, 135, 0.12),
-        0 0 12px rgba(107, 22, 18, 0.25);
-}
-.mobile-app .mobile-builder .mobile-card {
-    border-color: rgba(166, 116, 55, 0.78);
-    border-radius: 0.25rem;
-    background:
-        linear-gradient(155deg, rgba(25, 24, 24, 0.98), rgba(7, 8, 8, 0.99) 62%),
-        url("../../../assets/dark-forged-metal-texture.webp") center / 28rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.42),
-        inset 0 1px rgba(255, 224, 169, 0.07);
-}
-.mobile-app .mobile-builder .mobile-card h2 {
-    color: #e4ba70;
-}
-.mobile-app .mobile-builder .mobile-field :is(input, select) {
-    border-color: rgba(124, 88, 47, 0.78);
-    border-radius: 0.2rem;
-    --select-surface-images:
-        linear-gradient(rgba(2, 2, 2, 0.58), rgba(2, 2, 2, 0.76)),
-        url("../../../assets/mobile/panel-aged-leather-texture.webp");
-    background-image: var(--select-surface-images);
-    background-position: center;
-    background-size: auto, 15rem;
-    background-blend-mode: normal, soft-light;
 }
 .mobile-app .mobile-slot-list {
     display: grid;
@@ -85,21 +18,6 @@
     width: 100%;
     text-align: left;
     padding: 0.8rem;
-    border: 1px solid rgba(116, 78, 42, 0.78);
-    border-radius: 0.2rem;
-    background:
-        linear-gradient(105deg, rgba(34, 26, 20, 0.82), rgba(5, 7, 7, 0.94) 58%),
-        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 18rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow:
-        inset 0 1px rgba(255, 225, 175, 0.045),
-        inset 0 0 16px rgba(0, 0, 0, 0.58);
-}
-.mobile-app .mobile-slot-card.is-equipped {
-    border-left: 3px solid #c38237;
-    border-top-color: rgba(195, 126, 55, 0.88);
-    border-right-color: rgba(195, 126, 55, 0.88);
-    border-bottom-color: rgba(195, 126, 55, 0.88);
 }
 .mobile-app .mobile-slot-card > .equipment-slot-icon {
     width: 2.75rem;
@@ -111,18 +29,6 @@
     min-width: 0;
     overflow-wrap: anywhere;
 }
-.mobile-app .mobile-slot-copy strong {
-    font-size: 1rem;
-    color: var(--ui-text);
-}
-.mobile-app .mobile-slot-copy > span {
-    font-size: 0.875rem;
-    color: var(--mobile-muted);
-}
-.mobile-app .mobile-slot-copy small {
-    color: var(--mobile-gold);
-    font-size: 0.75rem;
-}
 .mobile-app .mobile-bulk-actions {
     margin-block: 1rem;
     display: grid;
@@ -133,15 +39,6 @@
     text-align: left;
     min-height: 44px;
     padding: 0.65rem;
-    border: 1px solid #795b30;
-    border-radius: 0.2rem;
-    background: #201a11;
-    color: #e0c18b;
-    font-size: 0.875rem;
-}
-.mobile-app .mobile-bulk-actions button:hover {
-    border-color: #d4a254;
-    background: #322619;
 }
 .mobile-app .mobile-slot-editor {
     display: grid;
@@ -149,8 +46,6 @@
     gap: 1rem;
 }
 .mobile-app .mobile-stones h3 {
-    color: var(--mobile-muted);
-    font-size: 0.875rem;
     margin-top: 0.75rem;
 }
 .mobile-app .mobile-stones .equipment-stone-row {
@@ -160,28 +55,11 @@
 .mobile-app .mobile-stones .equipment-stone-row > .equipment-removal-action {
     justify-self: end;
 }
-.mobile-app .mobile-stones :is(span, div, select) {
-    font-family: var(--ui-font);
-    letter-spacing: normal;
-    text-transform: none;
-}
-.mobile-app .mobile-stones span {
-    font-size: 0.875rem;
-    color: var(--mobile-muted);
-}
 .mobile-app .mobile-stones div:has(> select) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
     padding: 0.5rem;
-    border-color: rgba(78, 42, 47, 0.72);
-    background:
-        linear-gradient(rgba(4, 5, 5, 0.74), rgba(0, 0, 0, 0.86)),
-        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 22rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow:
-        inset 0 1px rgba(230, 179, 106, 0.035),
-        inset 0 0 24px rgba(0, 0, 0, 0.55);
 }
 .mobile-app .mobile-stones div:has(> select) > select:first-of-type:not(:only-of-type) {
     grid-column: 1 / -1;
@@ -193,47 +71,20 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    font-size: 1rem;
-    color: var(--ui-text);
     padding: 0.5rem 0.15rem;
-    border: 1px solid rgba(124, 88, 47, 0.78);
-    border-radius: 0.2rem;
-    background-image:
-        linear-gradient(rgba(2, 2, 2, 0.58), rgba(2, 2, 2, 0.76)),
-        url("../../../assets/mobile/panel-aged-leather-texture.webp");
-    background-position: center;
-    background-size: auto, 15rem;
-    background-blend-mode: normal, soft-light;
     text-align: left;
-}
-.mobile-app .mobile-builder .mobile-primary {
-    border-color: rgba(132, 92, 44, 0.82);
-    border-radius: 0.25rem;
-    background-image:
-        linear-gradient(rgba(77, 8, 15, 0.38), rgba(8, 3, 4, 0.74)),
-        url("../../../assets/mobile/crimson-lacquer-texture.webp");
-    background-position: center;
-    background-size: auto, 18rem;
-    background-blend-mode: normal, soft-light;
-    color: #efc77e;
-    box-shadow: inset 0 1px rgba(255, 210, 135, 0.12);
 }
 .mobile-app .mobile-stones div:has(> select:only-of-type) {
     grid-template-columns: minmax(0, 1fr) 5rem;
 }
 .mobile-app .mobile-stones div:has(> select:only-of-type) > div {
     white-space: normal;
-    font-size: 0.875rem;
 }
 .mobile-app .mobile-points {
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
-    color: var(--mobile-muted);
     padding-block: 0.75rem;
-}
-.mobile-app .mobile-points strong {
-    color: var(--mobile-gold);
 }
 .mobile-app .mobile-character-stat {
     display: grid;
@@ -241,26 +92,11 @@
     gap: 0.5rem;
     align-items: center;
     padding-block: 0.75rem;
-    border-bottom: 1px solid var(--mobile-border);
 }
 .mobile-app .mobile-character-stat > span {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.25rem;
-}
-.mobile-app .mobile-character-stat small {
-    color: var(--mobile-muted);
-    font-size: 0.75rem;
-}
-.mobile-app .mobile-character-stat button {
-    border: 1px solid rgba(124, 88, 47, 0.78);
-    border-radius: 0.2rem;
-    background-image:
-        linear-gradient(rgba(2, 2, 2, 0.58), rgba(2, 2, 2, 0.76)),
-        url("../../../assets/mobile/panel-aged-leather-texture.webp");
-    background-position: center;
-    background-size: auto, 15rem;
-    background-blend-mode: normal, soft-light;
 }
 .mobile-app .mobile-stats {
     display: grid;
@@ -271,8 +107,6 @@
     gap: 1rem;
 }
 .mobile-app .mobile-stats h3 {
-    font-size: 0.875rem;
-    color: var(--mobile-gold);
     padding-block: 0.75rem;
 }
 .mobile-app :is(.mobile-stats, .mobile-item-picker) dl > div {
@@ -281,17 +115,13 @@
     justify-content: space-between;
     gap: 1rem;
     padding-block: 0.6rem;
-    border-bottom: 1px solid var(--mobile-border);
 }
 .mobile-app :is(.mobile-stats, .mobile-item-picker) dt {
     min-width: 0;
-    color: var(--mobile-muted);
-    font-size: 0.875rem;
     overflow-wrap: anywhere;
 }
 .mobile-app :is(.mobile-stats, .mobile-item-picker) dd {
     flex-shrink: 0;
-    font-weight: 600;
 }
 .mobile-app .mobile-item-picker {
     position: fixed;
@@ -303,17 +133,8 @@
     margin: auto;
     padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem
         calc(1rem + env(safe-area-inset-bottom, 0px));
-    background:
-        linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
-        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 34rem;
-    background-blend-mode: normal, soft-light;
-    color: var(--ui-text);
-    border: 1px solid rgba(166, 116, 55, 0.78);
     overflow-y: auto;
     overscroll-behavior: contain;
-}
-.mobile-app .mobile-item-picker::backdrop {
-    background: #000b;
 }
 .mobile-app .mobile-item-picker header {
     display: flex;
@@ -324,12 +145,7 @@
 .mobile-app .mobile-item-picker header button {
     min-width: 44px;
 }
-.mobile-app .mobile-item-picker h2 {
-    font-size: 1.125rem;
-    font-weight: 650;
-}
 .mobile-app .mobile-item-picker h3 {
-    font-size: 1.35rem;
     margin-block: 1rem;
 }
 .mobile-app .mobile-picker-results {
@@ -342,18 +158,6 @@
     padding: 1rem;
     width: 100%;
     text-align: left;
-    border: 1px solid rgba(127, 91, 49, 0.62);
-    border-radius: 0.2rem;
-    background-image:
-        linear-gradient(90deg, rgba(8, 5, 4, 0.69), rgba(1, 2, 2, 0.84)),
-        url("../../../assets/mobile/smoked-parchment-texture.webp");
-    background-position: center;
-    background-size: auto, 14rem;
-    background-blend-mode: normal, soft-light;
-}
-.mobile-app .mobile-picker-results span {
-    font-size: 0.875rem;
-    color: var(--mobile-muted);
 }
 .mobile-app .mobile-picker-detail .mobile-primary {
     margin-top: 1.5rem;
@@ -367,9 +171,6 @@
 }
 .mobile-app .mobile-picker-pagination button {
     padding-inline: 0.65rem;
-    border: 1px solid var(--mobile-border);
-    border-radius: 0.2rem;
-    color: var(--mobile-gold);
 }
 @media (min-width: 600px) {
     .mobile-app .mobile-slot-list {
@@ -381,54 +182,17 @@
 .mobile-app .mobile-builder .mobile-page-title {
     margin-bottom: 0.65rem;
 }
-.mobile-app .mobile-builder .mobile-page-title h1 {
-    font-size: clamp(1.35rem, 5vw, 1.75rem);
-    color: var(--ui-text);
-}
 .mobile-app .mobile-sections {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.1rem;
     padding: 0.2rem;
-    border-radius: 0;
-    border-color: #514133;
-    background: #100e0d;
     margin-bottom: 0.8rem;
 }
 .mobile-app .mobile-sections button {
-    font-size: clamp(0.71rem, 3vw, 0.9rem);
     overflow-wrap: anywhere;
-    border-radius: 0;
-}
-.mobile-app .mobile-sections button[aria-current] {
-    background: linear-gradient(#4a2a14, #20130e);
-    border: 1px solid #b78a51;
-    box-shadow: none;
-    color: #ffdfaa;
 }
 .mobile-builder-guidance {
-    color: var(--ui-text);
-    font-size: 0.875rem;
-    line-height: 1.5;
     margin: 0.6rem 0 0.75rem;
-}
-.mobile-app .mobile-slot-card {
-    border-radius: 0;
-    border-color: #514236;
-    background:
-        linear-gradient(110deg, #261b14e0, #080a0af5 75%),
-        url("../../../assets/mobile/panel-blackened-steel-texture.webp") center / 18rem;
-    background-blend-mode: normal, soft-light;
-    box-shadow: inset 0 1px #edc58e0d;
-}
-.mobile-app .mobile-slot-card.is-equipped {
-    border-color: #bd965f;
-    border-left-width: 3px;
-}
-.mobile-app .mobile-slot-card:hover {
-    border-color: #ae884d;
-}
-.mobile-app .mobile-slot-copy > span {
-    color: var(--ui-text-muted);
 }
 @media (min-width: 360px) and (max-width: 600px) {
     .mobile-app .mobile-builder .mobile-slot-list {
@@ -448,12 +212,6 @@
     .mobile-app .mobile-slot-card > span:last-child {
         display: none;
     }
-    .mobile-app .mobile-slot-copy strong {
-        font-size: 0.92rem;
-    }
-    .mobile-app .mobile-slot-copy > span {
-        font-size: 0.78rem;
-    }
 }
 @media (max-width: 350px) {
     .mobile-app .mobile-sections {
@@ -462,9 +220,6 @@
 }
 
 /* The heading is a programmatic focus target, not an interactive control. */
-.mobile-app .mobile-builder h1[tabindex="-1"]:focus {
-    outline: none;
-}
 
 .mobile-app .mobile-slot-navigation {
     display: flex;
@@ -477,40 +232,9 @@
     gap: 0.15rem;
     min-height: 44px;
     min-width: 0;
-    border: 1px solid var(--mobile-border);
-    border-radius: 0;
     padding: 0.5rem;
     text-align: left;
-    background: #0b0b0a;
     overflow-wrap: anywhere;
-}
-.mobile-app .mobile-slot-navigation small {
-    color: var(--mobile-muted);
-}
-.mobile-app .mobile-slot-navigation strong {
-    color: var(--mobile-gold);
 }
 
 /* Use the same mobile title and section hierarchy as the local library. */
-.mobile-app .mobile-builder .mobile-page-title h1 {
-    font-family: var(--display-font);
-    font-size: 1.4rem;
-    font-weight: 650;
-    letter-spacing: normal;
-    line-height: 1.5;
-    text-transform: none;
-}
-
-.mobile-app .mobile-builder .mobile-card h2 {
-    font-family: var(--display-font);
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: normal;
-    line-height: 1.5;
-    text-transform: none;
-}
-
-.mobile-app .mobile-builder .mobile-field {
-    font-family: var(--ui-font);
-    font-size: 0.8rem;
-}

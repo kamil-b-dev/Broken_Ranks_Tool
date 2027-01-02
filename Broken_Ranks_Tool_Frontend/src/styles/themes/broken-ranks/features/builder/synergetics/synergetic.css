@@ -1,0 +1,15 @@
+/* Broken Ranks theme: visual rules for features/builder/synergetics/synergetic.css. */
+.synergetic-editor {
+    font: 0.875rem var(--ui-font);
+}
+.synergetic-editor summary {
+    color: #d5ae69;
+}
+.synergetic-editor input {
+    color: var(--ui-text);
+    background: #12100e;
+    border: 1px solid var(--theme-line-soft);
+}
+.synergetic-editor button {
+    border: 1px solid var(--theme-line-soft);
+}

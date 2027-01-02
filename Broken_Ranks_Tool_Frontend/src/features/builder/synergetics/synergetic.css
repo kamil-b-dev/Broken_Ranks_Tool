@@ -1,9 +1,8 @@
+@import "@theme/features/builder/synergetics/synergetic.css";
 .synergetic-editor {
     padding: 0.75rem;
-    font: 0.875rem var(--ui-font);
 }
 .synergetic-editor summary {
-    color: #d5ae69;
     cursor: pointer;
 }
 .synergetic-stat-grid {
@@ -19,12 +18,8 @@
 .synergetic-editor input {
     width: 100%;
     padding: 0.4rem;
-    color: var(--ui-text);
-    background: #12100e;
-    border: 1px solid #665136;
 }
 .synergetic-editor button {
     padding: 0.5rem;
-    border: 1px solid #665136;
     margin-right: 0.5rem;
 }

@@ -1,0 +1,130 @@
+/* Broken Ranks theme: visual rules for features/optimizer/advisor/advisor-workshop.css. */
+
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-main-goal-card {
+    border-left: 3px solid #d5a861;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-main-goal-card
+    > label:first-child {
+    color: #efd39f;
+    font-weight: 750;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-main-goal-card select,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-strategy-card select {
+    color: var(--ui-text);
+    font-size: 0.87rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-protection-columns {
+    color: var(--ui-text-muted);
+    font-size: 0.69rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-modifier-row
+    b {
+    color: #ead2a0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-loss-control {
+    color: var(--ui-text-muted);
+    font-size: 0.68rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-protections-card
+    .advisor-loss-control
+    input {
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .advisor-panel-changes
+    .advisor-search-field
+    > span {
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ui-text-muted);
+    font-size: 0.77rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    > h5,
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    > h5 {
+    font-size: 0.91rem !important;
+    color: var(--theme-gold-pale) !important;
+    letter-spacing: 0 !important;
+    text-transform: none;
+    font-family: var(--ui-font) !important;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-copy
+    strong {
+    color: var(--ui-text);
+    font-size: 0.92rem;
+    line-height: 1.3;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-copy
+    small {
+    color: #e4c78c;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    .optimizer-variant-score
+    strong {
+    color: #e0c18c;
+    font-size: 0.75rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list {
+    color: var(--ui-text);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list li {
+    border-bottom: 1px solid #5b442e;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-action-list li::marker {
+    color: #e5b977;
+    font-weight: 700;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer) .advisor-comparison-heading {
+    color: var(--theme-gold-pale);
+    font-size: 0.83rem;
+    font-weight: 700;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span {
+    color: var(--ui-text);
+    font-size: 0.85rem;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span
+    strong {
+    color: #a7df90;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-changes-section.is-advisor
+    .optimizer-stat-change-list
+    > span.is-negative
+    strong {
+    color: #f1b08a;
+}
+:is(.optimizer-console.is-advisor, .mobile-app .mobile-optimizer)
+    .optimizer-variants-section.is-advisor
+    > .optimizer-apply-variant {
+    font-size: 0.92rem;
+    font-weight: 750;
+}

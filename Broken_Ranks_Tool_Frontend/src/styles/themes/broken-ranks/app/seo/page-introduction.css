@@ -1,0 +1,15 @@
+/* Broken Ranks theme: visual rules for app/seo/page-introduction.css. */
+.page-preview {
+    font-family: var(--ui-font);
+    line-height: 1.65;
+}
+
+.page-preview h1 {
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    line-height: 1.2;
+}
+
+.page-preview a {
+    color: var(--theme-gold-light);
+    text-decoration: underline;
+}

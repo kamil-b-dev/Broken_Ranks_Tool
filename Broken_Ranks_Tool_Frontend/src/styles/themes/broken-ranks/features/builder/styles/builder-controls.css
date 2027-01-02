@@ -1,0 +1,280 @@
+/* Broken Ranks theme: visual rules for features/builder/styles/builder-controls.css. */
+.selected-slot-editor {
+    border: 1px solid rgba(133, 77, 39, 0.72);
+    background:
+        linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 34rem;
+    background-blend-mode: normal, soft-light;
+}
+.selected-slot-editor-heading {
+    border-bottom: 1px solid rgba(133, 77, 39, 0.72);
+    background:
+        linear-gradient(90deg, rgba(20, 20, 19, 0.82), rgba(5, 6, 6, 0.9)),
+        url("@assets/ui/hammered-black-iron-texture.webp") center / 28rem;
+    background-blend-mode: normal, luminosity;
+}
+
+.selected-slot-editor-heading h3 {
+    color: #d9a45d;
+    font-family: var(--display-font);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.selected-slot-editor-content {
+    border: 0;
+    background: rgba(3, 3, 4, 0.62);
+}
+
+.gear-slot-editor-expanded {
+    border-color: rgba(166, 118, 54, 0.88);
+}
+
+.gear-slot-editor-expanded:hover {
+    border-color: rgba(218, 167, 86, 0.96);
+}
+
+.gear-slot-editor-expanded
+    .gear-slot-item-section
+    [class*="justify-center"][class*="gap-1"]
+    > span {
+    font-size: clamp(0.72rem, 1vw, 1.05rem);
+}
+
+.gear-slot-editor-expanded .gear-slot-item-section,
+.gear-slot-editor-expanded .gear-slot-orb-section,
+.gear-slot-editor-expanded .gear-slot-drif-section {
+    border: 1px solid rgba(78, 42, 47, 0.72);
+    background:
+        linear-gradient(rgba(4, 5, 5, 0.74), rgba(0, 0, 0, 0.86)),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 22rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        inset 0 1px rgba(230, 179, 106, 0.035),
+        inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+.gear-slot-editor-expanded select,
+.gear-slot-editor-expanded [class*="bg-black"] {
+    --select-surface-images:
+        linear-gradient(rgba(2, 2, 2, 0.58), rgba(2, 2, 2, 0.76)),
+        url("@assets/ui/panel-aged-leather-texture.webp");
+    background-image: var(--select-surface-images);
+    background-position: center;
+    background-size: auto, 15rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.gear-slot-editor-expanded .gear-slot-drif-section .h-1 {
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.55), var(--theme-shadow-strong)),
+        url("@assets/ui/panel-aged-leather-texture.webp") center / 12rem;
+}
+
+.gear-slot-editor-expanded .gear-slot-drif-section .h-1 > div {
+    background-image:
+        linear-gradient(90deg, rgba(69, 38, 11, 0.42), rgba(239, 190, 95, 0.2)),
+        url("@assets/ui/brushed-bronze-texture.webp") !important;
+    background-position: center;
+    background-size: auto, 12rem;
+    background-blend-mode: normal, overlay;
+}
+
+.item-database-theme,
+.builder-stats-panel {
+    background-image:
+        linear-gradient(155deg, rgba(16, 16, 16, 0.9), rgba(2, 3, 3, 0.96) 68%),
+        url("@assets/ui/panel-blackened-steel-texture.webp");
+    background-position: center;
+    background-size: auto, 38rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.builder-theme .item-database-theme {
+    background-position: center top;
+    background-size:
+        auto,
+        34rem 34rem;
+    background-repeat: no-repeat, repeat;
+    background-blend-mode: normal, luminosity;
+}
+
+.database-result-row {
+    border: 1px solid rgba(127, 91, 49, 0.62);
+    background-image:
+        linear-gradient(90deg, rgba(8, 5, 4, 0.69), rgba(1, 2, 2, 0.84)),
+        url("@assets/ui/smoked-parchment-texture.webp");
+    background-position: center;
+    background-size: auto, 14rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.item-database-theme .database-tab-button {
+    border-color: rgba(132, 92, 44, 0.72) !important;
+    background-image:
+        linear-gradient(rgba(62, 4, 13, 0.44), rgba(5, 2, 3, 0.72)),
+        url("@assets/ui/crimson-lacquer-texture.webp");
+    background-position: center;
+    background-size: auto, 18rem;
+    background-blend-mode: normal, soft-light;
+    color: #c9a56b;
+}
+
+.item-database-theme .database-tab-button[aria-pressed="true"] {
+    border-color: rgba(213, 155, 69, 0.92) !important;
+    background-image:
+        linear-gradient(rgba(77, 8, 15, 0.38), rgba(8, 3, 4, 0.74)),
+        url("@assets/ui/crimson-lacquer-texture.webp");
+    color: var(--theme-gold-highlight);
+    box-shadow:
+        inset 0 1px rgba(255, 210, 135, 0.12),
+        0 0 12px rgba(107, 22, 18, 0.25);
+}
+
+.item-database-theme .database-tab-button:hover {
+    border-color: rgba(199, 73, 76, 0.88) !important;
+    background-image:
+        linear-gradient(rgba(89, 8, 18, 0.48), rgba(8, 2, 4, 0.76)),
+        url("@assets/ui/crimson-lacquer-texture.webp");
+}
+
+.database-item-copy small {
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font);
+    font-size: 0.52rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.database-bonus-icon {
+    border: 1px solid rgba(130, 91, 48, 0.62);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9a4f45, #310b0c 48%, #050505 72%);
+    box-shadow:
+        inset 0 0 7px #000,
+        0 0 8px rgba(166, 84, 52, 0.16);
+}
+
+.database-bonus-icon::after {
+    color: #e2b666;
+    font-size: 0.7rem;
+}
+
+.database-bonus-icon-drifs {
+    border-radius: 0.25rem 50% 50%;
+    background: radial-gradient(circle at 35% 30%, #6a5a9a, #21143f 48%, #050505 72%);
+}
+
+.category-artwork.database-bonus-icon {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.database-result-row:hover {
+    border-color: rgba(201, 147, 76, 0.9) !important;
+    background-image:
+        linear-gradient(90deg, rgba(42, 19, 14, 0.66), rgba(7, 7, 7, 0.82)),
+        url("@assets/ui/smoked-parchment-texture.webp");
+}
+
+.builder-stats-panel .stat-summary-column,
+.builder-stats-panel .stat-category-card {
+    background-image:
+        linear-gradient(rgba(2, 3, 4, 0.72), rgba(1, 2, 3, 0.87)),
+        url("@assets/ui/dark-basalt-texture.webp");
+    background-position: center;
+    background-size: auto, 22rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.builder-stats-panel .stat-category-card {
+    background-size: auto, 16rem;
+    box-shadow:
+        inset 0 1px rgba(220, 185, 128, 0.035),
+        inset 0 0 25px var(--theme-shadow-strong);
+}
+
+.builder-stats-panel > div:first-child button {
+    background-image:
+        linear-gradient(rgba(62, 4, 13, 0.44), rgba(5, 2, 3, 0.72)),
+        url("@assets/ui/crimson-lacquer-texture.webp");
+    background-position: center;
+    background-size: auto, 18rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.stats-empty-state {
+    color: var(--ui-text-dim);
+    background: radial-gradient(circle at center, rgba(132, 91, 43, 0.08), transparent 10rem);
+}
+
+.stats-empty-state img {
+    opacity: 0.2;
+    filter: grayscale(0.35) sepia(0.35) drop-shadow(0 5px 12px #000);
+}
+
+.stats-empty-state strong {
+    color: #b28b51;
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.stats-empty-state p {
+    font-family: var(--ui-font);
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
+.gear-item-preview {
+    border: 1px solid rgba(126, 88, 45, 0.48);
+    background: rgba(2, 3, 3, 0.48);
+}
+
+.gear-item-preview strong {
+    color: #d7ad68;
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+}
+
+.gear-item-preview small {
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font);
+    font-size: 0.58rem;
+}
+
+.orb-socket-glyph {
+    border: 1px solid rgba(189, 126, 57, 0.68);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #dc765c, #6c1215 35%, #190506 65%, #020202 72%);
+    box-shadow:
+        inset 0 0 7px #000,
+        0 0 8px rgba(196, 73, 49, 0.2);
+}
+
+.category-artwork.orb-socket-glyph {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.drif-empty-state {
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.drif-empty-state i {
+    border: 1px solid rgba(126, 91, 53, 0.5);
+    color: #a8834f;
+    font-size: 1rem;
+    font-style: normal;
+}

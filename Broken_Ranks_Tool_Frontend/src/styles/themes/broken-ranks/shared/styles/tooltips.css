@@ -1,0 +1,57 @@
+/* Broken Ranks theme: visual rules for shared/styles/tooltips.css. */
+
+.app-tooltip {
+    border: 1px solid #a67a40;
+    border-radius: 0;
+    background:
+        linear-gradient(155deg, rgba(27, 23, 18, 0.97), rgba(4, 5, 6, 0.99) 75%),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 22rem;
+    color: var(--ui-text);
+    box-shadow:
+        0 14px 32px #000b,
+        inset 0 0 0 3px var(--theme-ink),
+        inset 0 1px #c59a5633;
+    font: 400 13px/1.65 var(--ui-font);
+    letter-spacing: normal;
+    text-transform: none;
+}
+.app-tooltip::before {
+    background: linear-gradient(90deg, transparent, #dfb66a77, transparent);
+}
+.item-database-tooltip :is(h4, span, div, p) {
+    font-family: var(--ui-font);
+}
+.item-database-tooltip .app-tooltip-header {
+    border-bottom-color: #916934;
+}
+.item-database-tooltip .app-tooltip-heading {
+    color: var(--theme-gold-bright);
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: normal;
+}
+.item-database-tooltip [data-rarity="RARE"] {
+    color: #7bb7ff;
+}
+.item-database-tooltip [data-rarity="EPIC"] {
+    color: #f7d476;
+}
+.item-database-tooltip [data-rarity="LEGENDARY"] {
+    color: #efa45d;
+}
+.item-database-tooltip [data-rarity="SET"] {
+    color: #a3d59e;
+}
+.item-database-tooltip :is(.text-stone-400, .text-stone-500, .text-stone-600) {
+    color: var(--ui-text-muted);
+}
+.item-database-tooltip :is(.text-orange-500, .text-orange-600, .builder-accent-text) {
+    color: var(--theme-gold-bright);
+}
+.item-database-tooltip [class~="text-orange-600/70"] {
+    color: #d7b17b;
+}
+.item-database-tooltip [class~="text-[10px]"] {
+    font-size: 11px;
+}

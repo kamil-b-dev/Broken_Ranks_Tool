@@ -1,18 +1,13 @@
+@import "@theme/features/help/help.css";
 .help-screenshot {
     margin: 16px 0 20px;
     min-width: 0;
-    border: 1px solid var(--help-line-soft);
-    background: #080808;
 }
 .help-screenshot > a {
     display: flex;
     justify-content: center;
     padding: 8px;
     cursor: zoom-in;
-}
-.help-screenshot > a:focus-visible {
-    outline: 2px solid var(--help-gold);
-    outline-offset: 3px;
 }
 .help-screenshot img {
     display: block;
@@ -21,32 +16,6 @@
     height: auto;
     max-height: 400px;
     object-fit: contain;
-}
-.help-page,
-.help-dialog {
-    --help-line: rgba(166, 116, 55, 0.78);
-    --help-line-soft: rgba(126, 90, 47, 0.38);
-    --help-gold: #e4ba70;
-    --help-text: var(--ui-text);
-    --help-muted: var(--ui-text-muted);
-    --help-panel:
-        linear-gradient(155deg, rgba(24, 22, 20, 0.96), rgba(5, 6, 7, 0.98) 68%),
-        url("../../assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
-    --help-control:
-        linear-gradient(rgba(6, 5, 4, 0.67), rgba(2, 3, 4, 0.88)),
-        url("../../assets/ui/panel-aged-leather-texture.webp") center / 18rem;
-    --help-active:
-        linear-gradient(rgba(87, 12, 24, 0.7), rgba(22, 5, 10, 0.92)),
-        url("../../assets/ui/crimson-lacquer-texture.webp") center / 18rem;
-    color: var(--help-text);
-}
-.help-dialog,
-.help-page {
-    font-family: var(--ui-font);
-    font-size: 14px;
-    letter-spacing: normal;
-    text-transform: none;
-    line-height: 1.65;
 }
 .help-page {
     position: relative;
@@ -62,20 +31,6 @@
     z-index: -1;
     content: "";
     pointer-events: none;
-    background:
-        radial-gradient(ellipse at 10% 0%, rgba(113, 49, 21, 0.13), transparent 55%),
-        linear-gradient(rgba(4, 5, 6, 0.94), rgba(2, 3, 4, 0.97)),
-        url("../../assets/dark-forged-metal-texture.webp") center / 32rem;
-}
-.help-page-heading,
-.help-topics,
-.help-page-article,
-.help-dialog {
-    border: 1px solid var(--help-line);
-    background: var(--help-panel);
-    box-shadow:
-        0 18px 40px #0006,
-        inset 0 1px rgba(255, 224, 169, 0.07);
 }
 .help-page-heading {
     position: relative;
@@ -95,7 +50,6 @@
     right: 16%;
     height: 1px;
     content: "";
-    background: linear-gradient(90deg, transparent, #d3a052, transparent);
 }
 .help-page-title {
     display: flex;
@@ -106,17 +60,9 @@
     width: 40px;
     height: 40px;
     padding: 8px;
-    border: 1px solid #8e6836;
-    color: var(--help-gold);
-    background: var(--help-control);
-    box-shadow: inset 0 0 0 3px #070708;
 }
 .help-page h1 {
     margin: 0;
-    color: var(--help-gold);
-    font: 700 22px/1.3 var(--ui-font);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 .help-toolbar {
     display: flex;
@@ -133,16 +79,7 @@
     gap: 8px;
     min-height: 44px;
     padding: 10px 14px;
-    border: 1px solid #99713d;
-    border-radius: 0;
-    color: #ebc991;
-    background: var(--help-control);
-    box-shadow:
-        inset 0 1px rgba(255, 224, 169, 0.06),
-        0 4px 12px #0004;
     cursor: pointer;
-    font: 600 12px/1.4 var(--ui-font);
-    text-decoration: none;
     transition:
         border-color 150ms ease,
         color 150ms ease,
@@ -153,15 +90,7 @@
     width: 8px;
     height: 8px;
     margin-right: 2px;
-    border-left: 1px solid currentColor;
-    border-bottom: 1px solid currentColor;
     transform: rotate(45deg);
-}
-.help-toolbar > button:hover,
-.help-toolbar > a:hover {
-    border-color: #dfb66a;
-    color: #fff0cf;
-    background: var(--help-active);
 }
 .help-page-layout {
     display: grid;
@@ -184,7 +113,6 @@
 .help-topic-group + .help-topic-group {
     margin-top: 6px;
     padding-top: 6px;
-    border-top: 1px solid var(--help-line);
 }
 .help-topic-group summary {
     display: flex;
@@ -193,10 +121,8 @@
     gap: 12px;
     min-height: 44px;
     padding: 10px;
-    color: var(--help-gold);
     cursor: pointer;
     list-style: none;
-    font: 600 12px/1.5 var(--ui-font);
 }
 .help-topic-group summary::-webkit-details-marker {
     display: none;
@@ -207,16 +133,10 @@
     width: 6px;
     height: 6px;
     margin-right: 2px;
-    border-right: 1px solid currentColor;
-    border-bottom: 1px solid currentColor;
     transform: rotate(-45deg);
 }
 .help-topic-group[open] summary::after {
     transform: rotate(45deg);
-}
-.help-topic-group summary:hover {
-    color: #ffe7bc;
-    background: rgba(78, 45, 18, 0.22);
 }
 .help-topics a {
     position: relative;
@@ -225,62 +145,27 @@
     gap: 10px;
     min-height: 44px;
     padding: 9px 10px;
-    border: 1px solid transparent;
-    border-bottom-color: var(--help-line-soft);
-    color: var(--ui-text-muted);
-    font-size: 13px;
-    text-decoration: none;
 }
 .help-topics a::before {
     flex: 0 0 auto;
     width: 5px;
     height: 5px;
     content: "";
-    border: 1px solid #8e6836;
     transform: rotate(45deg);
-}
-.help-topics a:last-child {
-    border-bottom-color: transparent;
-}
-.help-topics a[aria-current="page"] {
-    border-color: #b88741;
-    color: #f4d79f;
-    background: var(--help-active);
-    box-shadow:
-        inset 3px 0 #d6a558,
-        inset 0 0 18px #0005;
-}
-.help-topics a[aria-current="page"]::before {
-    background: #e4ba70;
-    border-color: #e4ba70;
-}
-.help-topics a:hover:not([aria-current]) {
-    color: #ffe7bc;
-    border-color: #72522e;
-    background: rgba(78, 45, 18, 0.22);
 }
 .help-page-article {
     position: relative;
     min-width: 0;
     padding: clamp(22px, 3vw, 36px);
-    border-radius: 0;
-}
-.help-page-article:focus,
-.help-dialog-body:focus {
-    outline: none;
 }
 .help-article h2 {
     margin: 0 0 22px;
     padding-bottom: 18px;
-    border-bottom: 3px double var(--help-line);
-    color: var(--help-gold);
-    font: 650 21px/1.45 var(--ui-font);
     overflow-wrap: anywhere;
 }
 .help-intro {
     max-width: 70ch;
     margin: 0 0 22px;
-    color: var(--help-muted);
 }
 .help-article ol {
     margin: 0 0 24px;
@@ -290,17 +175,9 @@
 .help-article li {
     margin: 0;
     padding: 12px 0 12px 8px;
-    border-bottom: 1px solid rgba(139, 102, 53, 0.2);
 }
 .help-article li:first-child {
     padding-top: 0;
-}
-.help-article li:last-child {
-    border-bottom: 0;
-}
-.help-article li::marker {
-    color: var(--help-gold);
-    font-weight: 700;
 }
 .help-table-block {
     margin-bottom: 24px;
@@ -313,64 +190,33 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
 }
-.help-table-region:focus-visible {
-    outline: 2px solid var(--help-gold);
-    outline-offset: 3px;
-}
 .help-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-    line-height: 1.5;
     text-align: center;
-    font-variant-numeric: tabular-nums;
 }
 .help-table caption {
     padding-bottom: 12px;
-    color: var(--help-gold);
-    font-size: 15px;
-    font-weight: 600;
     text-align: left;
 }
 .help-table :is(th, td) {
     padding: 10px 12px;
-    border: 1px solid var(--help-line-soft);
-}
-.help-table thead th {
-    background: var(--help-control);
-    color: var(--help-gold);
-    font-weight: 600;
 }
 .help-table-header-short {
     display: none;
 }
-.help-table tbody th {
-    color: #e8cfaa;
-    font-weight: 600;
-}
-.help-table tbody tr:nth-child(even) {
-    background: rgba(126, 90, 47, 0.09);
-}
 .help-table-note {
     margin: 10px 0 0;
-    color: var(--help-muted);
-    font-size: 12px;
-    line-height: 1.6;
 }
 .help-note {
     margin: 0 0 24px;
     padding: 14px 16px;
-    border: 1px solid rgba(157, 116, 56, 0.65);
-    border-left: 3px solid #c3924b;
-    background: linear-gradient(110deg, rgba(88, 61, 21, 0.28), rgba(8, 7, 5, 0.8));
-    color: var(--ui-text);
 }
 .help-related {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     padding-top: 20px;
-    border-top: 1px solid var(--help-line);
 }
 .help-related a {
     display: inline-flex;
@@ -380,26 +226,13 @@
     gap: 12px;
     min-height: 44px;
     padding: 10px 12px;
-    border: 1px solid #715330;
-    color: #dcb97d;
-    background: var(--help-control);
-    font-size: 12px;
-    line-height: 1.55;
-    text-decoration: none;
 }
 .help-related a::after {
     content: "";
     flex: 0 0 auto;
     width: 6px;
     height: 6px;
-    border-top: 1px solid currentColor;
-    border-right: 1px solid currentColor;
     transform: rotate(45deg);
-}
-.help-related a:hover {
-    border-color: #d3a052;
-    color: #ffdfab;
-    background: var(--help-active);
 }
 .help-dialog {
     position: fixed;
@@ -410,24 +243,14 @@
     max-height: 100dvh;
     margin: 0;
     padding: 0;
-    border-width: 0 0 0 1px;
-    border-radius: 0;
-    box-shadow:
-        -16px 0 48px #0009,
-        inset 1px 0 rgba(255, 224, 169, 0.06);
 }
 .help-dialog[open] {
     display: flex;
     flex-direction: column;
 }
-.help-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.7);
-}
 .help-dialog .help-toolbar {
     flex: 0 0 auto;
     padding: 16px 20px;
-    border-bottom: 3px double var(--help-line);
-    background: linear-gradient(90deg, rgba(48, 31, 19, 0.4), rgba(4, 5, 6, 0.75));
 }
 .help-dialog-body {
     min-height: 0;
@@ -439,9 +262,6 @@
     flex-basis: 100%;
 }
 @media (max-width: 720px) {
-    .help-table {
-        font-size: 12px;
-    }
     .help-table :is(th, td) {
         padding: 8px 4px;
     }
@@ -462,9 +282,6 @@
     .help-page-title {
         gap: 10px;
     }
-    .help-page h1 {
-        font-size: 19px;
-    }
     .help-page-heading .help-toolbar {
         width: 100%;
         gap: 8px;
@@ -476,20 +293,12 @@
         display: grid;
         gap: 8px;
         margin-bottom: 16px;
-        color: var(--help-muted);
-        font-size: 12px;
     }
     .help-topic-picker select {
         width: 100%;
         min-width: 0;
         min-height: 44px;
         padding: 10px 12px;
-        border: 1px solid #95703d;
-        border-radius: 0;
-        background: #0b0908;
-        color: #e8cfaa;
-        font: 13px var(--ui-font);
-        color-scheme: dark;
     }
     .help-page-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -498,12 +307,8 @@
     .help-page-article {
         padding: 20px 16px;
     }
-    .help-article h2 {
-        font-size: 19px;
-    }
     .help-dialog {
         width: 100%;
-        border-left: 0;
     }
     .help-dialog .help-toolbar {
         padding: max(12px, env(safe-area-inset-top)) 12px 12px;
@@ -511,7 +316,6 @@
     }
     .help-dialog .help-toolbar > :is(button, a) {
         padding-inline: 10px;
-        font-size: 11px;
     }
     .help-dialog-body {
         padding: 24px 20px max(24px, env(safe-area-inset-bottom));

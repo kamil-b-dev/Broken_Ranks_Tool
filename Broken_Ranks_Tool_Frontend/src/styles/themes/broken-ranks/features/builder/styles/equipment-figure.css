@@ -1,0 +1,176 @@
+/* Broken Ranks theme: visual rules for features/builder/styles/equipment-figure.css. */
+.equipment-figure-heading {
+    color: #b88a4b;
+    font-family: var(--display-font);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.equipment-ornament-divider {
+    background: url("@assets/bronze-ornament-divider.webp") center / 100% auto no-repeat;
+    opacity: 0.72;
+    filter: sepia(0.18) brightness(0.76) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+.equipment-figure-heading strong {
+    color: transparent;
+    font-size: 0.92rem;
+    background: url("@assets/ui/brushed-bronze-texture.webp") center / 8rem;
+    background-clip: text;
+}
+
+.equipment-figure-layout {
+    border-bottom: 1px solid rgba(145, 96, 45, 0.34);
+}
+
+.equipment-character-figure {
+    border: 1px solid rgba(151, 102, 47, 0.2);
+    background:
+        linear-gradient(rgba(2, 3, 3, 0.38), rgba(2, 3, 3, 0.6)),
+        url("@assets/ui/equipment-workbench-texture.webp") center / cover,
+        linear-gradient(rgba(151, 102, 47, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(151, 102, 47, 0.07) 1px, transparent 1px),
+        radial-gradient(ellipse at center, rgba(120, 68, 31, 0.12), transparent 65%);
+    background-size:
+        auto,
+        cover,
+        2.5rem 2.5rem,
+        2.5rem 2.5rem,
+        auto;
+    box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.82);
+}
+
+.equipment-character-figure::before,
+.equipment-character-figure::after {
+    background: linear-gradient(90deg, transparent, rgba(174, 118, 58, 0.42));
+}
+
+.equipment-figure-aura {
+    border: 1px solid rgba(173, 118, 58, 0.3);
+    border-radius: 50%;
+    box-shadow:
+        0 0 40px rgba(124, 58, 32, 0.18),
+        inset 0 0 28px rgba(196, 133, 61, 0.08);
+}
+
+.equipment-center-silhouette {
+    opacity: 0.58;
+    background: url("@assets/equipment-silhouette.webp") center / contain no-repeat;
+    filter: sepia(0.12) saturate(0.8) brightness(0.74)
+        drop-shadow(0 0 12px rgba(176, 109, 43, 0.18));
+}
+
+.equipment-ring-slot-equipped {
+    border-color: rgba(190, 130, 64, 0.82);
+    color: #c79a5e;
+    box-shadow:
+        0 0 0 3px rgba(2, 4, 4, 0.78),
+        0 0 0 4px rgba(178, 117, 54, 0.52),
+        0 0 14px rgba(152, 91, 38, 0.24),
+        inset 0 0 12px var(--theme-shadow-strong);
+}
+
+.equipment-slot-overview.equipment-slot-overview-ring {
+    border: 1px solid rgba(116, 78, 42, 0.72);
+    color: var(--ui-text-dim);
+    background:
+        linear-gradient(105deg, rgba(31, 24, 19, 0.86), rgba(4, 6, 6, 0.95) 62%),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 18rem;
+    box-shadow:
+        inset 0 1px rgba(255, 225, 175, 0.04),
+        inset 0 0 15px rgba(0, 0, 0, 0.68);
+}
+
+.equipment-slot-overview.equipment-slot-overview-ring:hover {
+    border-color: rgba(202, 137, 67, 0.9);
+}
+
+.equipment-slot-overview.equipment-slot-overview-drop-target {
+    border-color: rgba(238, 179, 79, 0.98);
+    background:
+        linear-gradient(105deg, rgba(94, 53, 17, 0.84), rgba(12, 7, 3, 0.96) 66%),
+        url("@assets/ui/brushed-bronze-texture.webp") center / 18rem;
+    box-shadow:
+        inset 0 0 20px rgba(194, 117, 37, 0.28),
+        0 0 16px rgba(230, 151, 53, 0.42);
+}
+
+.equipment-slot-overview-ring.equipment-slot-overview-active {
+    border-color: rgba(235, 61, 48, 0.96);
+    background:
+        linear-gradient(105deg, rgba(83, 24, 18, 0.8), rgba(12, 5, 6, 0.94) 66%),
+        url("@assets/ui/panel-oxblood-texture.webp") center / 18rem;
+    box-shadow:
+        inset 0 0 18px rgba(126, 27, 19, 0.24),
+        0 0 12px rgba(204, 45, 32, 0.26);
+}
+
+.equipment-slot-overview-ring .equipment-slot-icon {
+    border: 1px solid rgba(115, 82, 48, 0.7);
+    border-radius: 50%;
+    opacity: 0.48;
+    background-color: rgba(3, 5, 5, 0.94);
+    box-shadow:
+        0 0 0 3px rgba(2, 4, 4, 0.82),
+        0 0 0 4px rgba(120, 79, 40, 0.28),
+        inset 0 0 14px rgba(0, 0, 0, 0.8);
+    filter: grayscale(0.35) brightness(0.76);
+}
+
+.equipment-slot-overview-ring.equipment-ring-slot-equipped .equipment-slot-icon {
+    opacity: 1;
+    border-color: rgba(197, 135, 67, 0.86);
+    box-shadow:
+        0 0 0 3px rgba(2, 4, 4, 0.82),
+        0 0 0 4px rgba(183, 119, 54, 0.58),
+        0 0 15px rgba(157, 92, 36, 0.28),
+        inset 0 0 14px rgba(0, 0, 0, 0.7);
+    filter: none;
+}
+
+.equipment-slot-overview-ring.equipment-slot-overview-active .equipment-slot-icon {
+    opacity: 1;
+    border-color: rgba(235, 61, 48, 0.98);
+    box-shadow:
+        0 0 0 3px rgba(29, 3, 3, 0.9),
+        0 0 0 4px rgba(225, 48, 36, 0.78),
+        0 0 20px rgba(210, 42, 30, 0.62),
+        inset 0 0 16px rgba(118, 18, 14, 0.54);
+}
+
+.equipment-slot-overview.equipment-slot-overview-ring .equipment-slot-overview-content {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.equipment-slot-overview-ring .equipment-slot-overview-label {
+    font-size: 0.54rem;
+}
+
+.equipment-slot-overview-ring .equipment-slot-overview-item {
+    font-size: 0.64rem;
+}
+
+.equipment-slot-overview-ring .equipment-slot-drif {
+    font-size: 0.66rem;
+    line-height: 1.2;
+}
+
+.equipment-slot-overview-ring .equipment-slot-drif i {
+    font-size: 0.56rem;
+}
+
+.equipment-slot-overview-ring .equipment-slot-drif small {
+    font-size: 0.58rem;
+}
+
+.equipment-level-actions {
+    font-family: var(--ui-font);
+}
+.equipment-level-warning {
+    color: #e4bc78;
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+}

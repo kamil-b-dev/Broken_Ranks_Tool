@@ -1,9 +1,6 @@
+@import "@theme/features/builds/library-backup/library-backup.css";
 .library-backup {
     padding: 1rem;
-    border: 1px solid #655239;
-    background: #13120fea;
-    color: var(--ui-text);
-    font-family: var(--ui-font);
 }
 .library-backup-actions {
     display: flex;
@@ -12,20 +9,14 @@
 }
 .library-backup > p {
     margin: 0 0 0.75rem;
-    line-height: 1.5;
 }
 .library-backup button,
 .library-backup select {
     min-height: 2.75rem;
     padding: 0.5rem 0.8rem;
-    border: 1px solid #92764e;
-    background: #211c15;
-    color: var(--ui-text);
-    font: inherit;
     cursor: pointer;
 }
 .library-backup button:disabled {
-    opacity: 0.5;
     cursor: default;
 }
 .library-backup-row {
@@ -41,10 +32,6 @@
 .library-backup select {
     width: 100%;
     min-width: 0;
-}
-.library-backup :is(button, select):focus-visible {
-    outline: 2px solid #f3cd85;
-    outline-offset: 3px;
 }
 @media (max-width: 600px) {
     .library-backup-row {

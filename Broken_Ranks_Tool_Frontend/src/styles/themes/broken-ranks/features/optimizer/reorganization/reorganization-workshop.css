@@ -1,0 +1,191 @@
+/* Broken Ranks theme: visual rules for features/optimizer/reorganization/reorganization-workshop.css. */
+
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-tasks
+    button {
+    line-height: 1.3;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-tasks
+    button[aria-pressed="true"] {
+    border-left: 3px solid #e4b574;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-task-description {
+    font-size: 0.78rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-stone {
+    border-left: 3px solid var(--theme-line-strong);
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-stone
+    > label:first-of-type {
+    font-weight: 650;
+    color: #edd2a0;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-goals
+    :is(select, input[type="number"]) {
+    font-size: 0.83rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-add {
+    color: #e6c58d;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-add:disabled {
+    color: var(--ui-text-muted);
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-preflight {
+    border-left: 2px solid #ba8747;
+    line-height: 1.4;
+    font-size: 0.82rem;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer) .reorganization-completed {
+    border-left: 2px solid #77ae5c;
+    color: #b6d59b;
+}
+.optimizer-console.is-reorganization .reorganization-constraints {
+    border: 1px solid var(--theme-line-dark);
+    background: #100e0b;
+}
+.optimizer-console.is-reorganization .reorganization-advanced-open {
+    border: 0;
+}
+.optimizer-console.is-reorganization .reorganization-advanced-open > label {
+    line-height: 1.4;
+}
+.optimizer-console.is-reorganization .reorganization-protections :is(th, td) {
+    font-size: 0.74rem;
+}
+.optimizer-console.is-reorganization .reorganization-protection-values {
+    color: var(--ui-text-muted);
+    line-height: 1.45;
+    font-size: 0.69rem;
+}
+.reorganization-space-metrics > div {
+    background: #1d1710;
+    border: 1px solid #775436;
+}
+.reorganization-space-metrics dt {
+    font-size: 0.73rem;
+    color: var(--ui-text);
+}
+.reorganization-space-metrics dd {
+    color: #f0d19a;
+    font-size: 1.13rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+.reorganization-reservation-summary {
+    color: #ead2a0;
+}
+.reorganization-report-warning {
+    border-left: 3px solid #d5a861;
+    background: #2b1d0e;
+    color: #f1d0a1;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+.reorganization-report .reorganization-operation {
+    background: #12100e;
+    border: 1px solid #674b30;
+}
+.reorganization-report .reorganization-operation::marker {
+    color: #e4b574;
+    font-weight: 750;
+    font-size: 0.88rem;
+}
+.reorganization-report .reorganization-operation.is-temporary {
+    border-left: 3px solid #d5a861;
+}
+.reorganization-operation-heading > strong {
+    color: #efcf97;
+    font-size: 0.86rem;
+    font-weight: 750;
+}
+.reorganization-operation-heading > span {
+    color: var(--ui-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+.reorganization-route {
+    line-height: 1.4;
+}
+.reorganization-route-from {
+    color: var(--ui-text-muted);
+    font-size: 0.81rem;
+}
+.reorganization-route-arrow {
+    color: #d4a76a;
+    font-size: 1rem;
+}
+.reorganization-route-to {
+    color: var(--ui-text);
+    font-size: 0.87rem;
+    font-weight: 700;
+}
+.reorganization-operation-location {
+    color: var(--ui-text-muted);
+    font-size: 0.76rem;
+}
+.reorganization-destination-list li {
+    border: 1px solid #674b30;
+}
+.reorganization-destination-list li > strong {
+    color: var(--theme-gold-pale);
+}
+.reorganization-comparison li {
+    border-bottom: 1px solid #674b30;
+    color: var(--ui-text);
+    font-size: 0.85rem;
+}
+.reorganization-comparison .reorganization-route {
+    font-variant-numeric: tabular-nums;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-undo
+    .optimizer-apply-variant {
+    background: #21180f;
+    border: 1px solid #a47743;
+    color: #ecd0a0;
+    box-shadow: none;
+    font-weight: 650;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-undo
+    .optimizer-apply-variant:disabled {
+    opacity: 0.6;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-report-heading
+    > .reorganization-undo {
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+:is(.optimizer-console.is-reorganization, .mobile-app .mobile-optimizer)
+    .reorganization-report-heading
+    .reorganization-undo
+    .optimizer-apply-variant {
+    font-size: 0.73rem;
+}
+@media (min-width: 1024px) {
+    .optimizer-console.is-reorganization .reorganization-tasks button {
+        line-height: 1.2;
+    }
+    .optimizer-console.is-reorganization .reorganization-preflight {
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-constraints .reorganization-checkbox {
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-protections tbody :is(th, td) {
+        line-height: 1.25;
+    }
+    .optimizer-console.is-reorganization .reorganization-protections thead th {
+        line-height: 1.2;
+    }
+    .optimizer-console.is-reorganization .reorganization-protection-values {
+        line-height: 1.2;
+    }
+}

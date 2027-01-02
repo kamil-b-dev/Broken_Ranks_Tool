@@ -1,0 +1,74 @@
+/* Broken Ranks theme: visual rules for features/builder/styles/item-picker.css. */
+
+dialog.mobile-item-picker {
+    color: var(--ui-text);
+    background:
+        linear-gradient(rgba(3, 5, 5, 0.87), rgba(3, 5, 5, 0.94)),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 34rem;
+    background-blend-mode: normal, soft-light;
+    border: 1px solid #a47743;
+    border-radius: 0;
+    font: 0.9rem/1.45 var(--ui-font);
+}
+dialog.mobile-item-picker::backdrop {
+    background: #000c;
+}
+.mobile-item-picker header {
+    border-bottom: 1px solid #74532e;
+}
+.mobile-item-picker h2,
+.mobile-item-picker h3 {
+    font-family: var(--display-font);
+    color: #eed3a1;
+    font-size: 1.15rem;
+}
+.mobile-item-picker :is(button, input, select) {
+    border: 1px solid #74532e;
+    border-radius: 0;
+    background-color: #11100e;
+    color: var(--ui-text);
+}
+.mobile-item-picker :is(button, input, select):focus-visible {
+    outline: 2px solid #dfb46b;
+    outline-offset: -2px;
+}
+.mobile-item-picker button:hover:not(:disabled) {
+    border-color: #dfb46b;
+}
+.mobile-item-picker button:disabled {
+    opacity: 0.5;
+}
+.mobile-item-picker .mobile-field {
+    color: #c3ad8b;
+}
+.mobile-item-picker .mobile-muted {
+    color: var(--ui-text-muted);
+}
+.mobile-item-picker .mobile-picker-results button {
+    border-radius: 0;
+    background:
+        linear-gradient(90deg, #1a1510b3, #020303d9),
+        url("@assets/ui/hammered-black-iron-texture.webp") center / 18rem;
+}
+.mobile-item-picker .mobile-picker-results span,
+.mobile-item-picker .picker-current {
+    color: var(--ui-text-muted);
+    font-size: 0.82rem;
+}
+.mobile-item-picker .mobile-picker-detail dl > div {
+    border-bottom: 1px solid #443724;
+}
+.mobile-item-picker .mobile-picker-detail .mobile-primary {
+    border: 1px solid #bc9159;
+    background:
+        linear-gradient(135deg, #3b2111b3, #0d0a07db),
+        url("@assets/ui/hammered-black-iron-texture.webp") center / 15rem;
+    color: #f0d7a6;
+    border-radius: 0;
+    font-weight: 650;
+}
+.mobile-app
+    .mobile-item-picker
+    :is(.mobile-picker-results button, .mobile-picker-pagination button, button, input, select) {
+    border-radius: 0;
+}

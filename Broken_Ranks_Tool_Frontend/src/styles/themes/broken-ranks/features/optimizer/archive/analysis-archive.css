@@ -1,0 +1,152 @@
+/* Broken Ranks theme: visual rules for features/optimizer/archive/analysis-archive.css. */
+.analysis-archive {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.analysis-archive-count {
+    border: 1px solid rgba(124, 83, 39, 0.55);
+    color: var(--ui-text-muted);
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+.analysis-archive-action {
+    border: 1px solid rgba(128, 86, 42, 0.75);
+    color: #cdb48c;
+    font-family: inherit;
+    font-size: 0.7rem;
+    background: rgba(5, 5, 5, 0.8);
+}
+
+.analysis-archive-action:hover:not(:disabled) {
+    border-color: #c79a55;
+    background-color: rgba(60, 39, 18, 0.6);
+}
+
+.analysis-archive-save {
+    border-color: rgba(197, 48, 62, 0.85);
+    color: var(--ui-text);
+    background: linear-gradient(180deg, rgba(93, 10, 20, 0.85), rgba(26, 4, 8, 0.95));
+}
+
+.analysis-archive-save:hover:not(:disabled) {
+    border-color: #d65060;
+}
+
+.analysis-archive-delete {
+    color: #d19a91;
+}
+
+.analysis-archive-action:disabled {
+    opacity: 0.45;
+}
+
+.analysis-archive-action:focus-visible,
+.analysis-archive-select:focus-visible,
+.analysis-archive-input > summary:focus-visible {
+    outline: 2px solid var(--theme-gold-bright);
+    outline-offset: 3px;
+}
+
+.analysis-archive-record {
+    border: 1px solid rgba(103, 71, 40, 0.74);
+    background: rgba(3, 4, 4, 0.75);
+}
+
+.analysis-archive-select {
+    border-bottom: 1px solid rgba(103, 71, 40, 0.5);
+    font-family: inherit;
+}
+
+.analysis-archive-select strong {
+    color: #dbc297;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.analysis-archive-select time {
+    color: var(--ui-text-muted);
+    font-size: 0.7rem;
+}
+
+.analysis-archive-select:hover,
+.analysis-archive-select[aria-pressed="true"] {
+    background: linear-gradient(90deg, rgba(102, 58, 20, 0.4), rgba(31, 17, 9, 0.35));
+    box-shadow: inset 2px 0 #d3a45b;
+}
+
+.analysis-archive-preview {
+    border: 1px solid rgba(103, 71, 40, 0.74);
+}
+
+.analysis-archive-preview > h3 {
+    border-bottom: 1px solid rgba(103, 71, 40, 0.6);
+    color: #d8b573;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.analysis-archive-input > summary {
+    color: #cfa45e;
+}
+
+.analysis-archive-empty {
+    color: var(--ui-text-muted);
+}
+
+.analysis-archive-error {
+    border: 1px solid rgba(167, 75, 57, 0.7);
+    color: #e0b0a1;
+    background: rgba(57, 15, 13, 0.4);
+}
+
+.analysis-archive :is(button, select, .analysis-archive-record) {
+    border-radius: 0;
+}
+
+.analysis-archive-filters {
+    color: var(--ui-text-muted);
+}
+
+.analysis-archive-filters select {
+    border: 1px solid rgba(128, 86, 42, 0.75);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 1rem;
+    background: #080707;
+}
+
+.analysis-archive-hint {
+    color: var(--ui-text-muted);
+    line-height: 1.5;
+}
+.analysis-archive-preview-label {
+    color: var(--theme-gold-bright);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.analysis-archive-preview-heading {
+    border-bottom: 1px solid rgba(103, 71, 40, 0.6);
+}
+
+.analysis-archive-preview-heading h3 {
+    color: #d8b573;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.analysis-archive-filters select:focus-visible {
+    outline: 2px solid var(--theme-gold-bright);
+    outline-offset: 3px;
+}
+
+.analysis-archive-preview-heading h3:focus-visible {
+    outline: 2px solid var(--theme-gold-bright);
+    outline-offset: 3px;
+}

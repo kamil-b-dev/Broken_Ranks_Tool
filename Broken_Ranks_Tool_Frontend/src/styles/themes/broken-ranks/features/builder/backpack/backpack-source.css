@@ -1,0 +1,45 @@
+/* Broken Ranks theme: visual rules for features/builder/backpack/backpack-source.css. */
+
+.builder-resource-switch button,
+.backpack-source-panel button,
+.backpack-equipment-select select {
+    border: 1px solid var(--ui-line-bright);
+    background: var(--ui-ink);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 0.78rem;
+}
+.builder-resource-switch button[aria-pressed="true"],
+.backpack-source-panel button[aria-pressed="true"] {
+    color: var(--ui-gold);
+    border-color: var(--ui-gold);
+}
+.backpack-source-panel {
+    border: 1px solid var(--ui-line-bright);
+    background: rgba(4, 4, 5, 0.8);
+    font-family: var(--ui-font);
+}
+.backpack-source-search,
+.backpack-source-action label,
+.backpack-equipment-select {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 0.78rem;
+}
+.backpack-source-panel :is(input, select) {
+    border: 1px solid var(--ui-line-bright);
+    background: var(--ui-ink);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+.backpack-source-action button:disabled {
+    opacity: 0.4;
+}
+.backpack-source-panel :is(button, input, select):focus-visible,
+.builder-resource-switch button:focus-visible {
+    outline: 2px solid var(--ui-gold);
+    outline-offset: 2px;
+}
+.backpack-item-choices .equipment-slot-overview:disabled {
+    opacity: 0.5;
+}

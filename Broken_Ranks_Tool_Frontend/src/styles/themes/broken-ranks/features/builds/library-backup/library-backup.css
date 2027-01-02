@@ -1,0 +1,24 @@
+/* Broken Ranks theme: visual rules for features/builds/library-backup/library-backup.css. */
+.library-backup {
+    border: 1px solid #655239;
+    background: #13120fea;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+.library-backup > p {
+    line-height: 1.5;
+}
+.library-backup button,
+.library-backup select {
+    border: 1px solid #92764e;
+    background: #211c15;
+    color: var(--ui-text);
+    font: inherit;
+}
+.library-backup button:disabled {
+    opacity: 0.5;
+}
+.library-backup :is(button, select):focus-visible {
+    outline: 2px solid var(--theme-gold-light);
+    outline-offset: 3px;
+}

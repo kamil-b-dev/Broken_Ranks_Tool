@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { configDefaults } from "vitest/config";
 import { env } from "node:process";
+import { fileURLToPath } from "node:url";
+import { resolveUiTheme } from "./scripts/ui-theme.mjs";
 import { mutationPlugin } from "./scripts/mutation-cases.mjs";
 import { seoPagesPlugin } from "./scripts/seo-pages.mjs";
 
@@ -17,7 +19,7 @@ const domainTests = [
     "src/features/builder/gear-slot/gearSlotPresentation.test.js",
     "src/features/builder/item-database/itemDatabaseDomain.test.js",
     "src/features/builder/item-database/itemDatabasePresentation.test.js",
-    "src/features/builder/maximizeStoneLevels.test.js",
+    "src/test/uiTheme.test.js",
     "src/features/builder/stats-panel/statsPanelDomain.test.js",
     "src/features/builds/comparison/*.test.js",
     "src/features/builds/buildCompatibility.test.js",
@@ -43,6 +45,12 @@ const domainTests = [
 export default defineConfig(({ mode }) => {
     const settings = loadEnv(mode, process.cwd(), "VITE_");
     return {
+        resolve: {
+            alias: {
+                "@theme": resolveUiTheme(settings.VITE_UI_THEME || undefined),
+                "@assets": fileURLToPath(new URL("./src/assets/", import.meta.url)),
+            },
+        },
         plugins: [
             react(),
             seoPagesPlugin({

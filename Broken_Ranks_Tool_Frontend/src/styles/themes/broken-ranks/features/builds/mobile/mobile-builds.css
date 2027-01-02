@@ -1,0 +1,166 @@
+/* Broken Ranks theme: visual rules for features/builds/mobile/mobile-builds.css. */
+
+.mobile-app .build-library-theme {
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+.mobile-app .build-library-theme :is(h2, h3, strong, small, span, label, button, time) {
+    font-family: var(--ui-font);
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.5;
+}
+.mobile-app
+    .build-library-theme
+    :is(.build-library-heading, .build-library-list-panel, .build-comparison-panel) {
+    border: 1px solid var(--mobile-border);
+    border-radius: 0;
+    background: var(--mobile-material-panel);
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        0 18px 40px var(--theme-shadow-soft),
+        inset 0 1px var(--theme-highlight-inset);
+}
+.mobile-app .build-library-theme .build-library-heading h2 {
+    font-size: 1.75rem;
+    font-weight: 650;
+}
+.mobile-app .build-library-theme .build-library-panel-heading h3 {
+    color: var(--mobile-gold);
+    font-size: 1.125rem;
+}
+.mobile-app .build-library-theme .build-library-save-form > label {
+    color: var(--mobile-muted);
+    font-size: 0.875rem;
+}
+.mobile-app .build-library-theme .build-library-save-form :is(input, select) {
+    border: 1px solid rgba(124, 88, 47, 0.78);
+    border-radius: 0;
+    color: var(--ui-text);
+    font-size: 1rem;
+    background: var(--mobile-material-control);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app
+    .build-library-theme
+    :is(.saved-build-card, .build-comparison-hero, .build-comparison-difference-strip) {
+    border-color: rgba(116, 78, 42, 0.78);
+    border-radius: 0;
+    background: var(--mobile-material-inset);
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        inset 0 1px var(--theme-highlight-soft),
+        inset 0 0 16px var(--theme-shadow-medium);
+}
+.mobile-app .build-library-theme .saved-build-card.is-selected {
+    border-color: #c38237;
+    box-shadow:
+        inset 3px 0 #c38237,
+        inset 0 1px var(--theme-highlight-soft);
+}
+.mobile-app .build-library-theme .saved-build-compare {
+    color: var(--mobile-muted);
+    font-size: 0.75rem;
+}
+.mobile-app .build-library-theme .saved-build-copy strong {
+    font-size: 1rem;
+}
+.mobile-app
+    .build-library-theme
+    :is(.saved-build-copy small, .saved-build-copy span, .build-comparison-hero small) {
+    color: var(--mobile-muted);
+    font-size: 0.875rem;
+}
+.mobile-app .build-library-theme .saved-build-actions button {
+    font-size: 0.75rem;
+}
+.mobile-app
+    .build-library-theme
+    :is(
+        .saved-build-actions button,
+        .build-library-panel-heading button,
+        .build-comparison-toolbar button
+    ) {
+    border: 1px solid rgba(124, 88, 47, 0.78);
+    border-radius: 0;
+    color: var(--mobile-muted);
+    font-size: 0.875rem;
+    background: var(--mobile-material-control);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .build-library-theme .saved-build-actions .is-danger {
+    color: #efa6a6;
+}
+.mobile-app
+    .build-library-theme
+    :is(
+        .build-library-save-form button,
+        .saved-build-actions .is-primary,
+        .build-comparison-toolbar button[aria-selected="true"]
+    ) {
+    border: 1px solid rgba(166, 116, 55, 0.9);
+    border-radius: 0;
+    color: var(--theme-gold-highlight);
+    font-size: 0.875rem;
+    background: var(--mobile-material-active);
+    background-blend-mode: normal, soft-light;
+    box-shadow: inset 0 1px rgba(255, 210, 135, 0.12);
+}
+.mobile-app .build-library-theme :is(.build-library-empty, .build-comparison-empty) {
+    border: 1px solid rgba(116, 78, 42, 0.78);
+    border-radius: 0;
+    background: var(--mobile-material-inset);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .build-library-theme :is(.build-library-empty, .build-comparison-empty) strong {
+    font-size: 1rem;
+    color: var(--mobile-muted);
+}
+.mobile-app .build-library-theme .build-comparison-toolbar {
+    background: var(--mobile-material-picker);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app
+    .build-library-theme
+    :is(
+        .build-comparison-stat-section > header,
+        .build-drif-analysis-heading,
+        .build-drif-result-heading
+    ) {
+    background: var(--mobile-material-result);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .build-library-theme :is(input, select):focus-visible {
+    outline: 2px solid var(--mobile-gold);
+    outline-offset: 3px;
+}
+.mobile-app .build-library-theme .build-library-comparison-summary {
+    background: var(--library-panel);
+    box-shadow: 0 2px 6px #0008;
+}
+.mobile-app .build-library-theme .build-library-jump {
+    border-radius: 0;
+}
+.mobile-app .build-library-theme .build-library-save-form input {
+    border-bottom: 1px solid rgba(124, 88, 47, 0.78);
+}
+.mobile-app .build-library-theme .build-library-save-form select {
+    border-bottom: 1px solid rgba(124, 88, 47, 0.78);
+}
+.mobile-app .build-library-theme .build-library-heading h2 {
+    font-size: 1.4rem;
+}
+.mobile-app .build-library-theme .build-library-heading p {
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+@container (min-width: 18rem) {
+    .mobile-app
+        .build-library-theme
+        .saved-build-card
+        .saved-build-actions:not([data-confirming])
+        button {
+        font-size: 0.75rem;
+    }
+}

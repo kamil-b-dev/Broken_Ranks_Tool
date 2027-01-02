@@ -1,0 +1,19 @@
+/* Broken Ranks theme: visual rules for shared/styles/interface-preferences.css. */
+.interface-preferences {
+    font-family: var(--ui-font);
+}
+.interface-preferences .optimizer-label-setting {
+    color: var(--ui-text-muted);
+    font: 12px var(--ui-font);
+}
+.interface-preferences .optimizer-label-setting select {
+    border: 1px solid var(--ui-line-bright);
+    background: var(--ui-ink);
+    color: var(--ui-text);
+    font: inherit;
+    color-scheme: dark;
+}
+.interface-preferences select:focus-visible {
+    outline: 2px solid var(--ui-gold-soft);
+    outline-offset: 2px;
+}

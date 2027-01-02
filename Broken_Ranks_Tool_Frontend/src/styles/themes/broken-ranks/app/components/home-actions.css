@@ -1,0 +1,124 @@
+/* Broken Ranks theme: visual rules for app/components/home-actions.css. */
+
+.home-dashboard,
+.home-welcome {
+    font-family: var(--ui-font);
+}
+.home-workflows h3,
+.home-recent h3 {
+    color: var(--ui-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.home-task {
+    border: 1px solid #554638;
+    border-radius: 0;
+    color: var(--ui-text);
+    background:
+        linear-gradient(110deg, #261c15e8, #0d0e0df5 70%),
+        url("@assets/dark-forged-metal-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+}
+.home-task:hover:not(:has(button:disabled)) {
+    border-color: #b89860;
+    background-color: #38281b;
+}
+.home-task-primary {
+    border-color: #d3a764;
+    background:
+        linear-gradient(110deg, #543719aa, #17120ddc),
+        url("@assets/dark-forged-metal-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        inset 3px 0 #d3a764,
+        inset 0 1px #e6bc7944;
+}
+.home-task-primary:hover:not(:has(button:disabled)) {
+    border-color: #f3cf96;
+    background-color: #513b21;
+}
+.home-task-icon,
+.home-library-icon {
+    border-radius: 0;
+    background: #261b12;
+    border: 1px solid #816039;
+    box-shadow: inset 0 0 8px #0008;
+    color: #f0c683;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+.home-task-copy .home-task-button,
+.mobile-app .home-task-copy .home-task-button {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: inherit;
+}
+.home-task-button:focus-visible {
+    outline: none;
+}
+.home-task-copy > span {
+    color: var(--ui-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+.home-task-arrow {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #e6bc79;
+}
+.home-task:has(button:disabled),
+.home-recent button:disabled {
+    opacity: 0.55;
+}
+.home-task:has(button:focus-visible),
+.home-recent button:focus-visible {
+    outline: 2px solid var(--theme-gold-light);
+    outline-offset: 3px;
+}
+.home-recent {
+    background:
+        linear-gradient(135deg, #211915ee, #0c0d0df5),
+        url("@assets/dark-forged-metal-texture.webp") center / 24rem;
+    background-blend-mode: normal, soft-light;
+    border: 1px solid #554638;
+    border-radius: 0;
+    color: var(--ui-text);
+}
+.home-recent-heading p {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+}
+.home-build-count {
+    border-radius: 0;
+    color: #f0c683;
+    background: #261c15;
+    border: 1px solid #6f5233;
+    font-size: 0.85rem;
+}
+.home-recent li {
+    border-top: 1px solid #4a3d2b;
+}
+.home-recent time {
+    font-size: 0.8rem;
+    color: var(--ui-text-muted);
+}
+.home-recent button {
+    border: 1px solid #756044;
+    border-radius: 0;
+    color: #f4dbb1;
+    background: linear-gradient(110deg, #352518, #1a1510);
+    font-size: 0.88rem;
+}
+.home-empty {
+    line-height: 1.5;
+}
+.home-empty p:first-child {
+    color: var(--ui-text);
+    font-weight: 600;
+}
+.home-empty p + p {
+    color: var(--ui-text-muted);
+    font-size: 0.875rem;
+}

@@ -1,0 +1,8 @@
+/* Broken Ranks theme: visual rules for shared/ui/calculation-cooldown.css. */
+.calculation-cooldown {
+    color: var(--ui-text, #ebd3bc);
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}

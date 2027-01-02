@@ -1,0 +1,26 @@
+/* Broken Ranks theme: visual rules for features/equipment/equipment-history-controls.css. */
+.equipment-history-actions {
+    font-family: var(--ui-font);
+}
+
+.equipment-history-actions button {
+    border: 1px solid var(--ui-line-bright);
+    border-radius: 0;
+    background: rgba(4, 4, 5, 0.8);
+    color: var(--ui-text-muted);
+    font: inherit;
+}
+
+.equipment-history-actions button:hover:not(:disabled) {
+    border-color: var(--ui-gold);
+    color: var(--ui-gold);
+}
+
+.equipment-history-actions button:disabled {
+    opacity: 0.45;
+}
+
+.equipment-history-actions button:focus-visible {
+    outline: 2px solid var(--theme-gold-light);
+    outline-offset: 3px;
+}

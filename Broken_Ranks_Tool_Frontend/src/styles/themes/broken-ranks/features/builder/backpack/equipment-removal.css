@@ -1,0 +1,29 @@
+/* Broken Ranks theme: visual rules for features/builder/backpack/equipment-removal.css. */
+
+.equipment-removal-action {
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+}
+.equipment-level-actions button,
+.equipment-removal-action button {
+    border: 1px solid var(--ui-line-bright);
+    color: var(--ui-gold);
+    background: rgba(0, 0, 0, 0.5);
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.equipment-level-actions button:disabled,
+.equipment-removal-action button:disabled {
+    opacity: 0.4;
+}
+.equipment-level-actions button:hover:not(:disabled),
+.equipment-removal-action button:hover:not(:disabled) {
+    border-color: var(--ui-gold);
+}
+.equipment-level-actions button:focus-visible,
+.equipment-removal-action button:focus-visible {
+    outline: 2px solid var(--ui-gold);
+    outline-offset: 2px;
+}

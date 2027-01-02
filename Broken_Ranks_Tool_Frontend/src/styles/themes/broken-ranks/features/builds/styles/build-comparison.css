@@ -1,0 +1,405 @@
+/* Broken Ranks theme: visual rules for features/builds/styles/build-comparison.css. */
+
+.build-comparison-hero {
+    border: 1px solid rgba(113, 75, 42, 0.72);
+    background: rgba(4, 4, 5, 0.74);
+}
+
+.build-comparison-hero > span {
+    color: #a7753d;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.build-comparison-hero strong {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 1.08rem;
+}
+
+.build-comparison-hero small {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+}
+
+.build-comparison-hero.tone-2 {
+    border-color: rgba(109, 74, 125, 0.78);
+}
+
+.build-comparison-hero.tone-3 {
+    border-color: rgba(67, 109, 109, 0.78);
+}
+
+.build-comparison-difference-strip {
+    border: 1px solid rgba(82, 61, 43, 0.52);
+    background: rgba(2, 3, 3, 0.46);
+}
+
+.build-comparison-difference-strip > span {
+    border-right: 1px solid rgba(82, 61, 43, 0.52);
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.build-comparison-difference-strip > span:last-child {
+    border-right: 0;
+}
+
+.build-comparison-difference-strip strong {
+    color: #c59450;
+    font-family: var(--ui-font);
+    font-size: 1.08rem;
+}
+
+.build-comparison-toolbar {
+    border-bottom: 1px solid rgba(104, 73, 43, 0.62);
+}
+
+.build-comparison-toolbar button {
+    border: 1px solid transparent;
+    border-bottom: 0;
+    color: var(--ui-text-dim);
+    font-family: var(--ui-font);
+    font-size: 0.87rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.build-comparison-toolbar button[aria-selected="true"] {
+    border-color: rgba(128, 85, 43, 0.72);
+    color: #d0a15e;
+    background: rgba(55, 30, 12, 0.42);
+}
+
+.build-comparison-row {
+    border-bottom: 1px solid rgba(78, 58, 40, 0.54);
+}
+
+.build-comparison-row > * {
+    border-right: 1px solid rgba(69, 52, 39, 0.5);
+}
+
+.build-comparison-row > *:last-child {
+    border-right: 0;
+}
+
+.build-comparison-row > div {
+    background: rgba(2, 3, 3, 0.34);
+}
+
+.build-comparison-row > div.is-different {
+    background: rgba(66, 37, 16, 0.22);
+}
+
+.build-comparison-row > div.build-comparison-stat-value.is-stat-best {
+    background: linear-gradient(110deg, #253b26, #101c13);
+    box-shadow: inset 3px 0 #83b76e;
+}
+
+.build-comparison-row > div.build-comparison-stat-value.is-stat-worst {
+    background: linear-gradient(110deg, #402322, #211213);
+    box-shadow: inset 3px 0 #c97069;
+}
+
+.build-comparison-row > .is-stat-best strong {
+    color: #b6df9e;
+}
+
+.build-comparison-row > .is-stat-worst strong {
+    color: #f0aaa2;
+}
+
+.build-comparison-rank-legend {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+}
+
+.build-comparison-rank-legend > span::before {
+    border: 1px solid;
+}
+
+.build-comparison-rank-legend > .is-stat-best::before {
+    border-color: #83b76e;
+    background: #253b26;
+}
+
+.build-comparison-rank-legend > .is-stat-worst::before {
+    border-color: #c97069;
+    background: #402322;
+}
+
+.build-comparison-row strong {
+    color: var(--ui-text-muted);
+    font-size: 0.9rem;
+}
+
+.build-comparison-row small {
+    color: var(--ui-text-dim);
+    font-size: 0.72rem;
+}
+
+.build-comparison-label {
+    color: #a47a49;
+    font-family: var(--ui-font);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.build-comparison-header {
+    border-top: 1px solid rgba(78, 58, 40, 0.54);
+    background: #090807;
+    box-shadow: 0 0.35rem 0.45rem var(--theme-shadow-strong);
+}
+
+.build-comparison-header > * {
+    background: #090807;
+    color: var(--ui-text-dim);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.build-comparison-no-data {
+    color: var(--ui-text-dim);
+    font-size: 0.96rem;
+}
+
+.build-comparison-hint {
+    color: var(--ui-text-dim);
+    font-size: 0.81rem;
+}
+
+.build-comparison-stat-section > header,
+.build-drif-analysis-heading,
+.build-drif-result-heading {
+    border-bottom: 1px solid rgba(107, 72, 40, 0.64);
+    background: linear-gradient(90deg, rgba(50, 29, 13, 0.52), rgba(5, 5, 5, 0.82));
+}
+
+.build-comparison-stat-section > header strong,
+.build-drif-analysis-heading strong,
+.build-drif-result-heading strong {
+    color: #c99b5d;
+    font-family: var(--ui-font);
+    font-size: 0.915rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.build-comparison-stat-section > header small,
+.build-drif-analysis-heading small,
+.build-drif-result-heading small {
+    color: var(--ui-text-dim);
+    font-size: 0.735rem;
+}
+
+.build-comparison-stat-section > header em,
+.build-drif-analysis-heading > em {
+    border: 1px solid rgba(134, 89, 44, 0.72);
+    border-radius: 50%;
+    color: #b98c53;
+    font-size: 0.81rem;
+    font-style: normal;
+}
+
+.build-drif-profile,
+.build-drif-common,
+.build-drif-unique {
+    border: 1px solid rgba(82, 61, 43, 0.58);
+    background: rgba(2, 3, 3, 0.48);
+}
+
+.build-drif-profile-grid,
+.build-drif-profile-row {
+    font-variant-numeric: tabular-nums;
+}
+
+.build-drif-profile-title {
+    color: var(--ui-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.build-drif-profile-build-heading,
+.build-drif-profile-cell {
+    border-left: 1px solid rgba(104, 76, 46, 0.58);
+}
+
+.build-drif-profile-build-heading {
+    background: rgba(42, 27, 15, 0.28);
+}
+
+.build-drif-profile-build-title strong {
+    color: var(--ui-text);
+    font-size: 0.9rem;
+}
+
+.build-drif-profile-build-title small {
+    color: var(--ui-text-dim);
+    font-size: 0.72rem;
+}
+
+.build-drif-profile-metric-labels {
+    color: var(--ui-text-dim);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.build-drif-profile-row {
+    border-top: 1px solid rgba(76, 57, 41, 0.52);
+}
+
+.build-drif-profile-label strong {
+    color: var(--ui-text);
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.build-drif-profile-cell {
+    background: rgba(5, 5, 6, 0.38);
+}
+
+.build-drif-profile-metrics > strong {
+    color: var(--ui-text);
+    font-size: 1.05rem;
+    line-height: 1.1;
+}
+
+.build-drif-profile-average {
+    color: var(--ui-text-muted);
+    font-size: 0.8rem;
+}
+
+.build-drif-profile-sizes > span {
+    border: 1px solid rgba(88, 73, 60, 0.52);
+    color: var(--ui-text-dim);
+    font-size: 0.7rem;
+    line-height: 1.15;
+}
+
+.build-drif-profile-sizes > span.has-value {
+    border-color: rgba(171, 116, 52, 0.75);
+    background: rgba(92, 57, 23, 0.28);
+    color: var(--theme-gold-bright);
+}
+
+.build-drif-profile-sizes small {
+    font-size: inherit;
+    font-weight: 500;
+}
+
+.build-drif-profile-sizes b {
+    font-size: inherit;
+    font-weight: 700;
+}
+
+@container drif-profile (max-width: 52rem) {
+    .build-drif-profile-average-prefix {
+        font-size: inherit;
+    }
+}
+
+@container drif-profile (max-width: 36rem) {
+    .build-drif-profile-title {
+        border-bottom: 1px solid rgba(76, 57, 41, 0.52);
+    }
+
+    .build-drif-profile-title + .build-drif-profile-build-heading,
+    .build-drif-profile-label + .build-drif-profile-cell {
+        border-left: 0;
+    }
+
+    .build-drif-profile-label {
+        background: rgba(42, 27, 15, 0.28);
+    }
+}
+
+.build-drif-common > .build-drif-analysis-heading strong,
+.build-drif-unique > .build-drif-analysis-heading strong {
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+}
+
+.build-drif-size-breakdown {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.build-drif-empty {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+}
+
+.build-drif-result-heading {
+    border: 1px solid rgba(107, 72, 40, 0.64);
+}
+
+.build-comparison-drif-sources {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.build-comparison-compact-panel {
+    border: 1px solid rgba(82, 61, 43, 0.58);
+}
+
+.build-comparison-table.is-compact .build-comparison-label {
+    font-size: 0.75rem;
+    line-height: 1.16;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.build-comparison-table.is-compact .build-comparison-row strong {
+    font-size: 0.8rem;
+    line-height: 1.18;
+}
+
+.build-comparison-table.is-compact .build-comparison-header {
+    box-shadow: none;
+}
+
+.build-comparison-table.is-compact .build-comparison-header > * {
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header strong {
+    font-size: 0.7rem;
+    letter-spacing: 0.035em;
+}
+
+.build-comparison-table.is-compact .build-comparison-stat-section > header em {
+    font-size: 0.68rem;
+}
+
+.build-comparison-table.is-compact .build-comparison-drif-sources {
+    font-size: 0.66rem;
+    line-height: 1.15;
+}
+
+.build-comparison-table.is-compact .build-comparison-drif-sources:focus {
+    outline: 1px solid var(--ui-text-dim);
+}
+
+@container comparison-category (max-width: 15rem) {
+    .build-comparison-table.is-compact .build-comparison-label {
+        border-right: 0;
+    }
+}
+.build-comparison-category-empty {
+    color: var(--ui-text-dim);
+    font-size: 0.75rem;
+}

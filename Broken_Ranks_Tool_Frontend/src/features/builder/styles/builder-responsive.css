@@ -1,3 +1,5 @@
+@import "@theme/features/builder/styles/builder-responsive.css";
+
 @media (max-width: 1500px) {
     .gear-slot-editor-expanded {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -97,7 +99,6 @@
     .main-switch a {
         min-height: 3rem;
         padding-inline: 0.6rem;
-        letter-spacing: 0.08em;
     }
 
     .header-actions {
@@ -109,7 +110,6 @@
     .header-action {
         min-height: 2.75rem;
         padding-inline: 0.45rem;
-        letter-spacing: 0.07em;
     }
 
     .build-file-notice {
@@ -235,22 +235,10 @@
     min-width: 0;
     scroll-margin-top: 1rem;
 }
-.builder-stats-region:focus-visible {
-    outline: 2px solid #d5ae69;
-}
-.builder-workbench-guidance {
-    color: #c3ad8b;
-    font: 0.8rem/1.45 var(--ui-font);
-}
 .builder-bulk-tools {
     display: grid;
     gap: 0.65rem;
-    border-top: 1px solid #74532e;
     padding-top: 0.75rem;
-}
-.builder-bulk-tools h3 {
-    color: #d7bc90;
-    font: 600 0.8rem var(--ui-font);
 }
 .builder-workspace-grid .equipment-character-figure {
     min-height: 0;
@@ -267,12 +255,6 @@
 .builder-workspace-grid .equipment-slot-overview-ring .equipment-slot-icon {
     width: 2.8rem;
     height: 2.8rem;
-}
-.builder-workspace-grid .equipment-slot-overview-ring .equipment-slot-overview-label {
-    font-size: 0.64rem;
-}
-.builder-workspace-grid .equipment-slot-overview-ring .equipment-slot-overview-item {
-    font-size: 0.73rem;
 }
 .builder-workspace-grid .builder-slot-editor-column .selected-slot-editor-content {
     min-height: 0;
@@ -325,7 +307,4 @@
     justify-content: flex-start;
     gap: 0.5rem;
     max-width: 100%;
-}
-.builder-workspace-grid .equipment-slot-overview-empty {
-    color: var(--ui-text-muted);
 }

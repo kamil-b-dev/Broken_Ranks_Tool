@@ -1,0 +1,378 @@
+/* Broken Ranks theme: visual rules for features/optimizer/mobile/mobile-optimizer.css. */
+
+.mobile-app .mobile-optimizer {
+    --optimizer-ui-font: var(--ui-font);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(label, span, small, strong, b, p, li, dt, dd, summary, button, h3, h4, h5) {
+    font-family: var(--ui-font) !important;
+    font-size: 0.875rem;
+    letter-spacing: normal !important;
+    text-transform: none;
+    line-height: 1.5;
+}
+.mobile-app .mobile-optimizer :is(h3, h4, h5) {
+    font-size: 1rem !important;
+    color: var(--mobile-gold) !important;
+}
+.mobile-app .mobile-optimizer :is(input:not([type="checkbox"]), select) {
+    font-size: 1rem;
+    border-color: #71604d;
+    color: var(--ui-text);
+}
+.mobile-app .mobile-optimizer :is(input, select):focus-visible {
+    outline: 2px solid var(--mobile-gold);
+    outline-offset: 2px;
+}
+.mobile-app .mobile-optimizer input[type="checkbox"] {
+    accent-color: #bc8541;
+}
+.mobile-app .mobile-optimizer-sections button {
+    border: 1px solid var(--mobile-border);
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer-sections button[aria-current] {
+    color: #ffe5b5;
+    background: #433020;
+    border-color: #ae804a;
+}
+.mobile-app .mobile-optimizer-actions {
+    background: #151211;
+}
+.mobile-app .mobile-optimizer-actions > button:not(.mobile-primary) {
+    border: 1px solid var(--mobile-border);
+    border-radius: 0.5rem;
+    color: var(--mobile-gold);
+}
+.mobile-app .mobile-optimizer-actions [role="status"] {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer-actions [role="status"] button {
+    color: var(--mobile-gold);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .advisor-goals-panel,
+        .optimizer-lock-column,
+        .optimizer-lock-list,
+        .optimizer-priority-list
+    ) {
+    background: none;
+}
+.mobile-app
+    .mobile-optimizer
+    :is(.advisor-goal-card, .optimizer-priority-card, .optimizer-lock-card) {
+    border-radius: 0.6rem;
+    border-color: var(--mobile-border);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .advisor-loss-control,
+        .advisor-search-field > span,
+        .advisor-change-options label,
+        .advisor-goal-card > label
+    ) {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-add-goal {
+    border: 1px solid #ae804a;
+    border-radius: 0.5rem;
+    color: var(--mobile-gold);
+}
+.mobile-app .mobile-optimizer :is(.optimizer-toolbar-button, .optimizer-toolbar-clear) {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer .optimizer-priority-compact-meta {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer .optimizer-priority-option > span {
+    color: var(--mobile-muted);
+    font-size: 0.875rem !important;
+}
+.mobile-app .mobile-optimizer .optimizer-priority-potential > div {
+    font-size: 0.875rem;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.mobile-app .mobile-optimizer .optimizer-priority-weight input[type="range"] {
+    border: 0;
+    background: transparent !important;
+}
+.mobile-app .mobile-optimizer input[type="range"]::-webkit-slider-runnable-track {
+    background: #71604d;
+}
+.mobile-app .mobile-optimizer input[type="range"]::-webkit-slider-thumb {
+    border: 2px solid #e6bc79;
+    border-radius: 50%;
+    background: #6e4a21;
+    box-shadow: none;
+}
+.mobile-app .mobile-optimizer input[type="range"]::-moz-range-track {
+    background: #71604d;
+}
+.mobile-app .mobile-optimizer input[type="range"]::-moz-range-progress {
+    background: #e6bc79;
+}
+.mobile-app .mobile-optimizer input[type="range"]::-moz-range-thumb {
+    border: 2px solid #e6bc79;
+    border-radius: 50%;
+    background: #6e4a21;
+    box-shadow: none;
+}
+.mobile-app .mobile-optimizer .optimizer-priority-quantity span {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer-options summary {
+    color: var(--mobile-gold);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(.optimizer-change-item > small, .optimizer-change-placement > span) {
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer-report .optimizer-report-section {
+    border: 1px solid var(--mobile-border);
+    border-radius: 0.6rem;
+    background: var(--mobile-surface);
+}
+.mobile-app
+    .mobile-optimizer-report
+    :is(
+        .optimizer-status-applied,
+        .optimizer-status-metrics dt,
+        .optimizer-goal-row small,
+        .optimizer-variant-copy small,
+        .optimizer-variant-score small
+    ) {
+    color: var(--mobile-muted);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .optimizer-variant-copy strong,
+        .optimizer-variant-score strong,
+        .optimizer-goal-row strong,
+        .optimizer-goal-row > div > span
+    ) {
+    font-size: 0.875rem;
+}
+.mobile-app .mobile-bonus-picker {
+    border: 1px solid var(--mobile-border);
+    background: #181614;
+    color: var(--ui-text);
+}
+.mobile-app .mobile-bonus-picker::backdrop {
+    background: #000b;
+}
+.mobile-app .mobile-bonus-results button {
+    border: 1px solid var(--mobile-border);
+    background: #25211d;
+}
+.mobile-app .mobile-optimizer h1[tabindex="-1"]:focus {
+    outline: none;
+}
+.mobile-app .mobile-optimizer-sections {
+    border: 1px solid rgba(133, 77, 39, 0.72);
+    border-radius: 0.25rem;
+    background: var(--mobile-material-picker);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .mobile-optimizer-sections button {
+    border-color: transparent;
+    border-radius: 0.2rem;
+}
+.mobile-app .mobile-optimizer-actions {
+    background: none;
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .advisor-goal-card,
+        .optimizer-priority-card,
+        .optimizer-lock-card,
+        .optimizer-report-section,
+        .mobile-card
+    ) {
+    border: 1px solid var(--mobile-border);
+    border-radius: 0.25rem;
+    background: var(--mobile-material-panel);
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        0 18px 40px var(--theme-shadow-soft),
+        inset 0 1px var(--theme-highlight-inset);
+}
+.mobile-app
+    .mobile-optimizer
+    :is(.optimizer-lock-card, .optimizer-goal-row, .optimizer-variant-card) {
+    border-color: rgba(116, 78, 42, 0.78);
+    border-radius: 0.2rem;
+    background: var(--mobile-material-inset);
+    background-blend-mode: normal, soft-light;
+    box-shadow:
+        inset 0 1px var(--theme-highlight-soft),
+        inset 0 0 16px var(--theme-shadow-medium);
+}
+.mobile-app .mobile-optimizer :is(.optimizer-priority-option, .optimizer-change-row) {
+    background: var(--mobile-material-inset);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .mobile-optimizer :is(input:not([type="checkbox"]):not([type="range"]), select),
+.mobile-app .mobile-bonus-picker :is(input, select) {
+    --select-surface-images:
+        linear-gradient(rgba(2, 2, 2, 0.58), rgba(2, 2, 2, 0.76)),
+        url("@assets/mobile/panel-aged-leather-texture.webp");
+    border-color: rgba(124, 88, 47, 0.78);
+    border-radius: 0.2rem;
+    background: var(--mobile-material-control);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .optimizer-toolbar-button,
+        .optimizer-toolbar-clear,
+        .mobile-add-goal,
+        .optimizer-priority-toggle
+    ),
+.mobile-app .mobile-optimizer-actions > button:not(.mobile-primary) {
+    border: 1px solid rgba(124, 88, 47, 0.78);
+    border-radius: 0.2rem;
+    background: var(--mobile-material-control);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app
+    .mobile-optimizer
+    :is(.mobile-primary, .optimizer-apply-variant, .optimizer-variant-card.is-active),
+.mobile-app .mobile-optimizer-sections button[aria-current],
+.mobile-app .mobile-optimizer .optimizer-priority-toggle[aria-pressed="true"] {
+    border-color: rgba(166, 116, 55, 0.9);
+    border-radius: 0.2rem;
+    color: var(--theme-gold-highlight);
+    background: var(--mobile-material-active) !important;
+    background-blend-mode: normal, soft-light;
+    box-shadow: inset 0 1px rgba(255, 210, 135, 0.12);
+}
+.mobile-app .mobile-optimizer .optimizer-priority-toggle[aria-pressed="true"],
+.mobile-app .mobile-optimizer .optimizer-toolbar-button[aria-pressed="true"] {
+    border-color: var(--theme-gold-bright) !important;
+    color: var(--theme-gold-highlight);
+}
+.mobile-app .mobile-optimizer .optimizer-priority-percentage > div > div {
+    border-color: rgba(124, 88, 47, 0.78);
+}
+.mobile-app .mobile-optimizer .optimizer-priority-weight > div > span:nth-child(2) {
+    color: var(--mobile-gold);
+}
+.mobile-app .mobile-optimizer :is(.optimizer-priority-card-expanded, .optimizer-lock-card-locked) {
+    border-color: #c38237;
+}
+.mobile-app .mobile-bonus-picker {
+    border-color: var(--mobile-border);
+    background: var(--mobile-material-picker);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .mobile-bonus-results button {
+    border-color: rgba(127, 91, 49, 0.62);
+    border-radius: 0.2rem;
+    background: var(--mobile-material-result);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .mobile-optimizer .mobile-page-title h1 {
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    color: var(--ui-text);
+}
+.mobile-app .mobile-optimizer-sections {
+    background: #171512;
+    border-radius: 0;
+    border-color: #514133;
+}
+.mobile-app .mobile-optimizer-sections button[aria-current] {
+    background: linear-gradient(#4a2a14, #20130e);
+    border-color: #b78a51;
+    color: #ffdfaa;
+    box-shadow: none;
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile {
+    border: 1px solid var(--mobile-border);
+    background: var(--mobile-material-panel);
+    background-blend-mode: normal, soft-light;
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile .optimizer-overview-title {
+    border: 0;
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile .optimizer-overview-title strong {
+    color: var(--mobile-gold);
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dl {
+    border-top: 1px solid var(--mobile-border);
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dl > div {
+    border: 0;
+    border-right: 1px solid var(--mobile-border);
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dl > div:last-child {
+    border-right: 0;
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dt,
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dd small {
+    font-size: 0.75rem !important;
+    color: var(--mobile-muted);
+}
+.mobile-app .mobile-optimizer .optimizer-overview-mobile dd {
+    color: #f3d9aa;
+    line-height: 1.25;
+}
+.mobile-app .mobile-optimizer-sections .mobile-optimizer-step {
+    color: var(--mobile-gold);
+    font-weight: 700;
+}
+.mobile-app .mobile-optimizer-actions {
+    border-top: 1px solid #947044;
+    background: linear-gradient(90deg, #211912, #12100e);
+    box-shadow: 0 -5px 16px #0008;
+}
+.mobile-app .mobile-optimizer-actions .optimizer-action-hint {
+    color: var(--mobile-muted);
+    font-size: 0.78rem;
+}
+.mobile-app .mobile-optimizer:has(:is(input, select):focus) .mobile-optimizer-actions {
+    box-shadow: none;
+}
+.mobile-app
+    .mobile-optimizer
+    :is(
+        .mobile-card,
+        .simple-profile-header,
+        .simple-profile-field,
+        .simple-profile-toggle,
+        .advisor-goal-card,
+        .optimizer-priority-card,
+        .optimizer-lock-card,
+        .optimizer-report-section,
+        .optimizer-goal-row,
+        .optimizer-variant-card,
+        .mobile-primary,
+        .optimizer-apply-variant,
+        .optimizer-toolbar-button,
+        .optimizer-toolbar-clear,
+        .mobile-add-goal,
+        .optimizer-priority-toggle,
+        input:not([type="range"]),
+        select
+    ),
+.mobile-app .mobile-optimizer-sections button,
+.mobile-app .mobile-optimizer-sections,
+.mobile-app .mobile-optimizer-actions > button:not(.mobile-primary),
+.mobile-app .mobile-bonus-results button {
+    border-radius: 0;
+}
+.mobile-app .mobile-optimizer .mobile-optimizer-actions.is-result {
+    box-shadow: none;
+}
+.mobile-app .mobile-optimizer :is(input:not([type="checkbox"]):not([type="range"]), select),
+.mobile-app .mobile-bonus-picker :is(input, select) {
+    border-radius: 0;
+}

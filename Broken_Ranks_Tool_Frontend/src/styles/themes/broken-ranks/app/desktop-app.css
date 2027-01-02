@@ -1,0 +1,222 @@
+/* Broken Ranks theme: visual rules for app/desktop-app.css. */
+
+.app-shell::before {
+    opacity: 0;
+    background:
+        radial-gradient(ellipse at 18% 8%, rgba(145, 18, 43, 0.29), transparent 34rem),
+        radial-gradient(ellipse at 88% 72%, rgba(91, 12, 30, 0.18), transparent 38rem),
+        linear-gradient(112deg, transparent 0 43%, rgba(191, 50, 70, 0.035) 44%, transparent 45%),
+        repeating-linear-gradient(0deg, rgba(255, 190, 197, 0.014) 0 1px, transparent 1px 6px),
+        linear-gradient(145deg, #170b0f 0%, #090809 48%, #11080b 100%);
+    background-size:
+        auto,
+        auto,
+        42rem 42rem,
+        auto,
+        auto;
+}
+
+.app-shell-builder::before {
+    background:
+        linear-gradient(rgba(7, 7, 7, 0.48), rgba(4, 5, 5, 0.7)),
+        url("@assets/ui/builder-page-backdrop-texture.webp") center top / 68rem 68rem repeat;
+    background-blend-mode: normal, luminosity;
+}
+
+.app-shell-builder::before,
+.app-shell-optimizer::after {
+    opacity: 1;
+}
+
+.app-shell-builder::after,
+.app-shell-optimizer::before {
+    opacity: 0;
+}
+
+.app-masthead {
+    border: 1px solid var(--ui-line);
+    border-top-color: var(--ui-line-bright);
+    background:
+        linear-gradient(90deg, rgba(20, 17, 16, 0.96), rgba(10, 10, 11, 0.86)),
+        linear-gradient(135deg, rgba(127, 30, 30, 0.15), transparent 45%),
+        url("@assets/dark-forged-metal-texture.webp");
+    background-size:
+        auto,
+        auto,
+        32rem 32rem;
+    background-blend-mode: normal, normal, soft-light;
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.38),
+        inset 0 1px rgba(255, 245, 220, 0.06),
+        inset 0 0 34px rgba(109, 49, 30, 0.08);
+}
+
+.app-masthead::before {
+    border-top: 1px solid var(--ui-gold-soft);
+    border-left: 1px solid var(--ui-gold-soft);
+}
+
+.app-masthead::after {
+    border-right: 1px solid var(--ui-gold-soft);
+    border-bottom: 1px solid var(--ui-gold-soft);
+}
+
+.brand-crest {
+    border: 1px solid var(--ui-line-bright);
+    color: #f0c978;
+    font-family: var(--ui-font);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: linear-gradient(145deg, rgba(127, 35, 35, 0.55), rgba(18, 14, 13, 0.95));
+    box-shadow:
+        inset 0 0 0 3px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(172, 53, 48, 0.24);
+    clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+    line-height: 1;
+}
+
+.brand-crest img {
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
+}
+
+.brand-lockup h1,
+.workbench-heading h2 {
+    color: var(--ui-text);
+    font-family: var(--display-font);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.brand-lockup h1 {
+    font-size: clamp(1rem, 1.35vw, 1.4rem);
+    letter-spacing: 0.1em;
+    line-height: 1.1;
+}
+
+.header-action {
+    border: 1px solid rgba(104, 99, 91, 0.58);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, rgba(35, 31, 29, 0.76), rgba(5, 5, 6, 0.92));
+    box-shadow:
+        inset 0 1px rgba(255, 255, 255, 0.035),
+        0 5px 14px rgba(0, 0, 0, 0.2);
+}
+
+.header-action svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+}
+
+.header-action-label {
+    line-height: 1.15;
+}
+
+.header-action-label small {
+    color: var(--ui-text-dim);
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+    text-transform: none;
+}
+
+.main-switch-icon {
+    opacity: 0.68;
+}
+
+.main-switch-label {
+    line-height: 1.35;
+}
+
+.main-switch-label small {
+    color: var(--ui-text-dim);
+    font-size: 0.48rem;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+}
+
+.main-switch-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    stroke-width: 1.35;
+}
+
+.main-switch a:hover .main-switch-icon,
+.main-switch a[aria-current="page"] .main-switch-icon {
+    opacity: 1;
+    filter: drop-shadow(0 0 0.28rem rgba(216, 162, 83, 0.3));
+}
+
+.header-action:hover {
+    border-color: rgba(184, 177, 163, 0.78);
+    color: var(--ui-text);
+    background: rgba(53, 47, 43, 0.5);
+}
+
+.header-action:disabled,
+.main-switch a[aria-disabled="true"] {
+    opacity: 0.42;
+}
+
+.header-action:disabled:hover,
+.main-switch a[aria-disabled="true"]:hover {
+    border-color: inherit;
+    color: inherit;
+    background: inherit;
+}
+
+.header-action-primary {
+    border-color: rgba(165, 104, 35, 0.7);
+    color: var(--ui-gold);
+    box-shadow:
+        inset 0 0 0 1px rgba(226, 165, 67, 0.12),
+        inset 0 1px rgba(255, 236, 191, 0.08),
+        0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+.header-action-primary:hover {
+    border-color: #d89c3a;
+    color: #f5c66e;
+    background: rgba(113, 65, 17, 0.25);
+}
+
+.main-switch {
+    border: 1px solid rgba(102, 91, 80, 0.56);
+    background: linear-gradient(180deg, rgba(18, 16, 17, 0.96), rgba(3, 3, 4, 0.96));
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.32),
+        inset 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 0 18px var(--theme-shadow-medium);
+}
+
+body:has(.app-shell)::before {
+    opacity: 0.32;
+    background-image:
+        linear-gradient(115deg, transparent 0 47%, rgba(255, 255, 255, 0.018) 48%, transparent 49%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.013) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(90deg, rgba(118, 79, 43, 0.018) 0 1px, transparent 1px 7px);
+}
+
+.app-shell-optimizer::after {
+    opacity: 1;
+    background:
+        linear-gradient(rgba(211, 160, 82, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(211, 160, 82, 0.018) 1px, transparent 1px),
+        linear-gradient(rgba(5, 5, 6, 0.5), rgba(3, 4, 4, 0.72)),
+        url("@assets/ui/builder-page-backdrop-texture.webp") center top / 68rem 68rem repeat;
+    background-size:
+        3.5rem 3.5rem,
+        3.5rem 3.5rem,
+        auto,
+        68rem 68rem;
+    background-blend-mode: normal, normal, normal, luminosity;
+}

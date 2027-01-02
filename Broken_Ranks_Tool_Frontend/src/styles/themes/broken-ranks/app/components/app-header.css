@@ -1,0 +1,48 @@
+/* Broken Ranks theme: visual rules for app/components/app-header.css. */
+
+.app-shell .app-masthead .main-switch a {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+}
+
+.app-shell .app-masthead .main-switch a:not([aria-current]):not([aria-disabled="true"]) {
+    color: var(--ui-text-muted);
+}
+
+.app-shell .app-masthead .main-switch-instructions {
+    border-bottom: 2px solid transparent;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.app-shell .main-switch-instructions:hover {
+    background: rgba(28, 25, 23, 0.5);
+}
+
+.app-shell .main-switch-instructions:focus-visible {
+    outline: 2px solid var(--theme-gold-bright);
+    outline-offset: -3px;
+}
+
+.app-shell .main-switch-instructions > span[aria-hidden] {
+    color: #d6bd94;
+    opacity: 0.68;
+}
+
+.app-shell .main-switch-instructions:hover > span[aria-hidden] {
+    opacity: 1;
+}
+
+.app-shell .main-switch-instructions .help-link-label {
+    line-height: 1.35;
+}
+
+.app-shell .app-masthead .header-action {
+    letter-spacing: 0.07em;
+}
+
+@media (max-width: 1599px) {
+    .app-shell .app-masthead .brand-lockup h1 {
+        clip-path: inset(50%);
+    }
+}

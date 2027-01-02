@@ -1,3 +1,4 @@
+@import "@theme/features/builder/backpack/equipment-removal.css";
 .equipment-removal-actions {
     display: flex;
     flex-wrap: wrap;
@@ -8,35 +9,16 @@
     display: flex;
     gap: 0.25rem;
     min-width: 0;
-    font-family: var(--ui-font);
-    font-size: 0.75rem;
 }
 .equipment-level-actions button,
 .equipment-removal-action button {
     min-height: 36px;
     padding: 0.4rem 0.55rem;
-    border: 1px solid var(--ui-line-bright);
-    color: var(--ui-gold);
-    background: rgba(0, 0, 0, 0.5);
-    font-family: var(--ui-font);
-    font-size: 0.75rem;
-    font-weight: 400;
-    line-height: 1.5;
     cursor: pointer;
 }
 .equipment-level-actions button:disabled,
 .equipment-removal-action button:disabled {
-    opacity: 0.4;
     cursor: default;
-}
-.equipment-level-actions button:hover:not(:disabled),
-.equipment-removal-action button:hover:not(:disabled) {
-    border-color: var(--ui-gold);
-}
-.equipment-level-actions button:focus-visible,
-.equipment-removal-action button:focus-visible {
-    outline: 2px solid var(--ui-gold);
-    outline-offset: 2px;
 }
 .equipment-removal-undo {
     flex-shrink: 0;

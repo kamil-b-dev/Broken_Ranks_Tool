@@ -1,10 +1,7 @@
+@import "@theme/features/optimizer/styles/optimizer-report.css";
+
 .optimizer-info-column {
     overflow: hidden;
-    border-left: 0 !important;
-    background:
-        linear-gradient(150deg, rgba(16, 15, 14, 0.95), rgba(3, 4, 4, 0.99) 65%),
-        url("../../../assets/ui/panel-blackened-steel-texture.webp") center / 28rem;
-    background-blend-mode: normal, soft-light;
 }
 
 .optimizer-report-views {
@@ -20,36 +17,12 @@
     flex: 0 0 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0.75rem 0.75rem 0;
-    border: 1px solid rgba(122, 82, 40, 0.7);
 }
 
 .optimizer-report-view-switch button {
     min-height: 2.5rem;
     padding: 0.5rem;
-    color: var(--ui-text-muted);
-    font-family: var(--ui-font);
-    font-size: 0.72rem;
-    background: rgba(4, 4, 5, 0.76);
     cursor: pointer;
-}
-
-.optimizer-report-view-switch button + button {
-    border-left: 1px solid rgba(94, 62, 31, 0.64);
-}
-
-.optimizer-report-view-switch button[aria-pressed="true"] {
-    color: #e0b66a;
-    background: linear-gradient(180deg, rgba(86, 52, 19, 0.72), rgba(21, 12, 6, 0.94));
-    box-shadow: inset 0 -2px #b9833e;
-}
-
-.optimizer-report-view-switch button:hover {
-    color: #edc57d;
-}
-
-.optimizer-report-view-switch button:focus-visible {
-    outline: 2px solid #e4ba70;
-    outline-offset: -3px;
 }
 
 .optimizer-report-view {
@@ -91,36 +64,17 @@
 .optimizer-full-report {
     flex: 0 0 auto;
     padding: 0.62rem;
-    border: 1px solid rgba(103, 71, 40, 0.74) !important;
-    border-radius: 0 !important;
-    background:
-        linear-gradient(105deg, rgba(22, 16, 13, 0.76), rgba(3, 4, 4, 0.92)),
-        url("../../../assets/ui/smoked-parchment-texture.webp") center / 24rem !important;
-    background-blend-mode: normal, soft-light;
-    box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.5) !important;
 }
 
 .optimizer-report-section > h5,
 .optimizer-full-report > summary {
     margin-bottom: 0.5rem;
-    color: #cfa45e !important;
-    font-family: var(--display-font) !important;
-    font-size: 0.62rem !important;
-    font-weight: 700;
-    letter-spacing: 0.1em !important;
-    text-transform: uppercase;
 }
 
 .optimizer-status-message {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #87c963;
-    font-family: var(--ui-font);
-    font-size: 0.88rem;
-    font-weight: 700;
-    line-height: 1.5;
-    letter-spacing: normal;
 }
 
 .optimizer-status-message > span {
@@ -129,58 +83,34 @@
     height: 1.35rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid currentColor;
-    border-radius: 50%;
     flex-shrink: 0;
-}
-
-.is-warning .optimizer-status-message {
-    color: #d3a044;
 }
 
 .optimizer-status-warnings {
     margin-top: 0.5rem;
     padding-left: 0.7rem;
-    border-left: 2px solid rgba(186, 128, 43, 0.72);
-    color: #c89b58;
-    font-family: var(--ui-font);
-    font-size: 0.8rem;
-    line-height: 1.6;
 }
 
 .optimizer-status-applied {
     margin-top: 0.4rem;
-    color: var(--ui-text-muted);
-    font-family: var(--ui-font);
-    font-size: 0.8rem;
-    line-height: 1.5;
 }
 
 .optimizer-status-details {
     margin-top: 0.8rem;
-    font-family: var(--ui-font);
-    font-size: 0.8rem;
-    color: var(--ui-text-muted);
 }
 
 .optimizer-status-details > summary {
     cursor: pointer;
-    color: #cfa45e;
 }
 
 .optimizer-status-scope {
     margin-top: 0.6rem;
-    line-height: 1.5;
 }
 
 .optimizer-backpack-targets {
     margin-top: 0.6rem;
-    font-family: var(--ui-font);
-    font-size: 0.7rem;
-    color: var(--ui-text-muted);
 }
 .optimizer-backpack-targets summary {
-    color: var(--ui-gold);
     cursor: pointer;
 }
 .optimizer-backpack-targets table {
@@ -190,21 +120,17 @@
 }
 .optimizer-backpack-targets :is(th, td) {
     padding: 0.35rem;
-    border-bottom: 1px solid var(--ui-line);
     text-align: left;
     overflow-wrap: anywhere;
-    font-weight: 400;
 }
 .optimizer-backpack-targets td {
     text-align: center;
-    color: var(--ui-text);
 }
 
 .optimizer-status-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-top: 0.6rem;
-    border-top: 1px solid rgba(93, 65, 39, 0.58);
 }
 
 .optimizer-status-metrics > div {
@@ -213,11 +139,6 @@
     flex-direction: column;
     align-items: center;
     padding: 0.55rem 0.25rem 0;
-    border-right: 1px solid rgba(93, 65, 39, 0.5);
-}
-
-.optimizer-status-metrics > div:last-child {
-    border-right: 0;
 }
 
 .optimizer-result-metrics {
@@ -229,18 +150,11 @@
 }
 
 .optimizer-status-metrics dd {
-    color: var(--ui-text);
-    font-family: var(--ui-font);
-    font-size: 0.82rem;
-    font-weight: 700;
     text-align: center;
 }
 
 .optimizer-status-metrics dt {
     margin-top: 0.12rem;
-    color: var(--ui-text-dim);
-    font-family: var(--ui-font);
-    font-size: 0.68rem;
     text-align: center;
 }
 
@@ -250,14 +164,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    color: #9c79c0;
-    font-family: var(--ui-font);
-    font-size: 0.64rem;
     text-align: center;
-}
-
-.optimizer-goals-list {
-    border-top: 1px solid rgba(91, 65, 41, 0.54);
 }
 
 .optimizer-goal-row {
@@ -266,7 +173,6 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.4rem 0.2rem;
-    border-bottom: 1px solid rgba(82, 61, 43, 0.5);
 }
 
 .optimizer-goal-row > div {
@@ -278,23 +184,14 @@
 .optimizer-goal-row strong,
 .optimizer-goal-row > div > span {
     overflow: hidden;
-    color: var(--ui-text-muted);
-    font-size: 0.58rem;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.optimizer-goal-row small {
-    color: var(--ui-text-dim);
-    font-size: 0.46rem;
-    text-transform: uppercase;
 }
 
 .optimizer-goal-status {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #71bd5d;
 }
 
 .optimizer-goal-status i {
@@ -303,10 +200,6 @@
     height: 1.1rem;
     align-items: center;
     justify-content: center;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    font-size: 0.55rem;
-    font-style: normal;
 }
 
 .optimizer-goal-status > span {
@@ -317,14 +210,9 @@
     clip: rect(0 0 0 0);
 }
 
-.optimizer-goal-row.is-partial .optimizer-goal-status {
-    color: #c89742;
-}
-
 /* One set of column labels for the whole result, including on narrow screens. */
 .optimizer-goals-section .optimizer-goals-list[role="table"] {
     container: optimizer-goals / inline-size;
-    border-top: 0;
 }
 
 .optimizer-goals-section
@@ -336,14 +224,6 @@
     align-items: center;
     gap: 0.12rem 0.3rem;
     padding: 0.3rem 0.35rem;
-}
-
-.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goals-table-head {
-    color: var(--ui-text-muted);
-    font-size: 0.65rem;
-    font-weight: 600;
-    line-height: 1.15;
-    border-bottom: 1px solid var(--ui-line);
 }
 
 .optimizer-goals-head-name {
@@ -367,31 +247,7 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
-}
-
-.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-name strong {
-    font-size: 0.78rem;
-    line-height: 1.15;
-}
-
-.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-row small {
-    font-size: 0.6rem;
-    line-height: 1.15;
-}
-
-.optimizer-goals-section .optimizer-goals-list[role="table"] .optimizer-goal-value > span {
-    font-size: 0.95rem;
-    line-height: 1.15;
-}
-
-.optimizer-goals-section
-    .optimizer-goals-list[role="table"]
-    :is(.optimizer-goal-target, .optimizer-goal-count)
-    > span {
-    font-size: 0.76rem;
-    line-height: 1.15;
 }
 
 @container optimizer-goals (min-width: 22rem) {

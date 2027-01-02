@@ -1,0 +1,65 @@
+/* Broken Ranks theme: visual rules for features/builder/stats-panel/stats-panel.css. */
+.stats-result-tabs {
+    border: 1px solid rgba(113, 79, 40, 0.6);
+    background: var(--theme-shadow-medium);
+}
+.stat-rows {
+    font-family: var(--ui-font);
+}
+.stat-result-row {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+}
+.mobile-stats .stat-result-row {
+    border-color: #44403c;
+}
+.stat-columns-heading {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+.stat-columns-heading > :not(:first-child),
+.stat-drif-count,
+.stat-drif-multiplier {
+    font-variant-numeric: tabular-nums;
+}
+.stat-drif-count,
+.stat-drif-multiplier {
+    color: var(--ui-text);
+    font-size: 12px;
+}
+.stat-value {
+    font-variant-numeric: tabular-nums;
+}
+.stat-cap {
+    color: var(--ui-text-muted);
+    font: 400 11px/1.5 var(--ui-font);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.stats-result-tabs button {
+    border: 1px solid rgba(104, 74, 40, 0.52);
+    background-image:
+        linear-gradient(rgba(12, 12, 12, 0.7), rgba(2, 2, 2, 0.88)),
+        url("@assets/ui/panel-blackened-steel-texture.webp");
+    background-position: center;
+    background-size: auto, 14rem;
+    color: #a78a60;
+    font-family: var(--ui-font);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.stats-result-tabs button[aria-selected="true"] {
+    border-color: rgba(210, 150, 67, 0.9);
+    background-image:
+        linear-gradient(rgba(72, 7, 14, 0.4), rgba(5, 2, 3, 0.78)),
+        url("@assets/ui/crimson-lacquer-texture.webp");
+    color: var(--theme-gold-highlight);
+    box-shadow: inset 0 -2px rgba(146, 24, 22, 0.72);
+}

@@ -1,0 +1,101 @@
+/* Broken Ranks theme: visual rules for features/optimizer/reorganization/reorganization.css. */
+.reorganization-goals {
+    border: 0;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+.reorganization-tasks button,
+.reorganization-add {
+    border: 1px solid var(--ui-line);
+    background: linear-gradient(180deg, rgba(45, 33, 21, 0.65), rgba(10, 9, 9, 0.9));
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--ui-font);
+}
+.reorganization-tasks button[aria-pressed="true"] {
+    border-color: var(--ui-gold);
+    color: var(--ui-text);
+    background: linear-gradient(180deg, rgba(97, 65, 26, 0.65), rgba(28, 19, 11, 0.9));
+    box-shadow: inset 0 -2px var(--ui-gold-soft);
+}
+.reorganization-stone {
+    border: 1px solid var(--ui-line);
+    background: rgba(7, 7, 8, 0.48);
+}
+.reorganization-stone-heading {
+    color: var(--ui-gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.reorganization-remove {
+    border: 1px solid var(--ui-line);
+    color: var(--ui-text-muted);
+    background: transparent;
+}
+.reorganization-goals label {
+    font-size: 0.8rem;
+}
+.reorganization-goals select,
+.reorganization-goals input[type="number"] {
+    border: 1px solid var(--ui-line-bright);
+    border-radius: 0;
+    background: var(--ui-ink);
+    color: var(--ui-text);
+    font: inherit;
+}
+.reorganization-goals :disabled {
+    opacity: 0.55;
+}
+.reorganization-advanced {
+    border-top: 1px solid var(--ui-line);
+}
+.reorganization-advanced summary {
+    font-size: 0.8rem;
+    color: var(--ui-gold);
+}
+.reorganization-protections :is(th, td) {
+    border-bottom: 1px solid var(--ui-line);
+    font-weight: 400;
+    font-size: 0.8rem;
+}
+.reorganization-protections thead th {
+    color: var(--ui-text-muted);
+    font-weight: 600;
+}
+.reorganization-empty,
+.reorganization-completed {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+}
+.optimizer-report-section.reorganization-report,
+.optimizer-report-section.reorganization-report h5,
+.is-reorganization .optimizer-column-heading h3 {
+    font-family: var(--ui-font);
+}
+.reorganization-report {
+    font-size: 0.8rem;
+}
+.optimizer-report-section.reorganization-report h5 {
+    font-family: var(--ui-font) !important;
+    font-size: 0.85rem !important;
+    letter-spacing: normal !important;
+    text-transform: none;
+    line-height: 1.4;
+}
+.reorganization-item-space,
+.reorganization-protection-values {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+}
+.reorganization-preflight {
+    color: var(--ui-gold);
+    font-size: 0.8rem;
+}
+.reorganization-undo {
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+}
+.reorganization-undo p {
+    color: var(--ui-text-muted);
+}

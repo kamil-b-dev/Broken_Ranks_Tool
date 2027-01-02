@@ -1,3 +1,4 @@
+@import "@theme/features/progression-path/progression-report.css";
 .progression-report-heading,
 .progression-plan-navigation {
     display: flex;
@@ -10,25 +11,10 @@
     display: grid;
     gap: 6px;
     min-width: min(100%, 150px);
-    color: var(--ui-text-muted);
-    font-size: 13px;
 }
 .progression-progress progress {
     width: 100%;
     height: 6px;
-    border: none;
-    border-radius: 0;
-    background: rgba(0, 0, 0, 0.6);
-    accent-color: var(--ui-gold);
-}
-.progression-progress progress::-webkit-progress-bar {
-    background: rgba(0, 0, 0, 0.6);
-}
-.progression-progress progress::-webkit-progress-value {
-    background: var(--ui-gold-soft);
-}
-.progression-progress progress::-moz-progress-bar {
-    background: var(--ui-gold-soft);
 }
 .progression-plan-navigation {
     justify-content: start;
@@ -49,17 +35,9 @@
     gap: 16px;
     padding: 16px;
     margin: 16px 0;
-    border: 1px solid var(--ui-line-bright);
-    border-left: 3px solid var(--ui-gold-soft);
-    background: linear-gradient(120deg, rgba(77, 52, 23, 0.3), rgba(6, 6, 6, 0.65));
-}
-.progression-next-summary h3,
-.progression-timeline-label {
-    font-size: 15px;
 }
 .progression-workspace .progression-next-title {
     margin: 6px 0 12px;
-    color: var(--ui-text);
     overflow-wrap: anywhere;
 }
 .progression-next-counts {
@@ -73,39 +51,20 @@
     align-items: baseline;
     gap: 6px;
 }
-.progression-next-counts dt {
-    font-size: 12px;
-    color: var(--ui-text-muted);
-}
 .progression-next-counts dd {
     margin: 0;
-    color: var(--ui-gold);
-    font-size: 16px;
-    font-weight: 700;
 }
 .progression-workspace .progression-timeline-label {
     margin-top: 24px;
 }
 .progression-assumptions {
     margin-bottom: 12px;
-    font-size: 13px;
 }
 .progression-report .progression-timeline {
     gap: 10px;
 }
 .progression-report .progression-timeline > li {
     padding: 0;
-}
-.progression-report .progression-timeline > li.is-recommended {
-    border-color: var(--ui-line-bright);
-    box-shadow: inset 3px 0 var(--ui-gold-soft);
-}
-.progression-report .progression-timeline > li.is-recommended::before {
-    background: var(--ui-gold);
-}
-.progression-report .progression-timeline > li.is-completed {
-    border-color: #4c6c59;
-    background: linear-gradient(145deg, rgba(23, 34, 26, 0.9), rgba(8, 12, 9, 0.98));
 }
 .progression-milestone-heading {
     display: grid;
@@ -117,7 +76,6 @@
 .progression-report .progression-milestone-heading h3 {
     margin: 0;
     min-width: 0;
-    font-size: 15px;
 }
 .progression-report button.progression-stage-toggle {
     display: flex;
@@ -125,28 +83,13 @@
     gap: 16px;
     width: 100%;
     padding: 0;
-    border: 0;
-    border-radius: 0;
     text-align: left;
-    background: transparent;
-    font: inherit;
-}
-.progression-report button.progression-stage-toggle:hover {
-    background: transparent;
-    color: #ffe3a8;
 }
 .progression-level {
     flex: 0 0 54px;
-    color: var(--ui-gold);
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.2;
 }
 .progression-level small {
     display: block;
-    color: var(--ui-text-muted);
-    font-size: 10px;
-    font-weight: 400;
 }
 .progression-milestone-title {
     display: grid;
@@ -160,26 +103,11 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
-    font-weight: 600;
-    line-height: 1.4;
 }
 .progression-counts {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 14px;
-    color: var(--ui-text-muted);
-    font-size: 11px;
-    font-weight: 400;
-}
-.progression-next-tag {
-    font-size: 11px;
-    color: #eacb95;
-    font-weight: 400;
-}
-.progression-chevron {
-    color: #d8bc8f;
-    font-size: 22px;
-    font-weight: 400;
 }
 .progression-workspace .progression-completed {
     display: flex;
@@ -187,12 +115,9 @@
     min-height: 44px;
     gap: 8px;
     cursor: pointer;
-    font-size: 11px;
 }
 .progression-milestone-body {
-    border-top: 1px solid var(--ui-line);
     padding: 18px;
-    font-size: 13px;
 }
 .progression-task-groups {
     display: grid;
@@ -202,14 +127,10 @@
 }
 .progression-report h4 {
     margin: 0 0 10px;
-    color: var(--ui-gold);
-    font: 600 13px var(--ui-font);
 }
 .progression-task-groups section {
     min-width: 0;
     padding: 12px;
-    border: 1px solid var(--ui-line);
-    background: rgba(0, 0, 0, 0.2);
 }
 .progression-task-groups ul {
     display: grid;
@@ -219,7 +140,6 @@
     list-style: none;
 }
 .progression-task-groups li {
-    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 .progression-stone {
@@ -227,8 +147,6 @@
     align-items: center;
     gap: 6px;
     vertical-align: middle;
-    color: var(--ui-text);
-    font-size: 12px;
     max-width: 100%;
     overflow-wrap: anywhere;
 }
@@ -240,16 +158,12 @@
 .progression-instance {
     display: block;
     margin-top: 4px;
-    color: var(--ui-text-muted);
-    font-size: 11px;
 }
 .progression-transfers {
     margin-bottom: 16px;
 }
 .progression-transfer-order {
     margin: 0 0 12px;
-    color: var(--ui-text-muted);
-    font-size: 12px;
 }
 .progression-transfer-grid {
     display: grid;
@@ -259,16 +173,12 @@
 }
 .progression-transfer-card {
     min-width: 0;
-    border: 1px solid var(--ui-line);
-    background: rgba(0, 0, 0, 0.2);
 }
 .progression-transfer-card header {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 12px;
-    border-bottom: 1px solid var(--ui-line);
-    background: rgba(114, 81, 32, 0.12);
 }
 .progression-transfer-card .equipment-slot-icon {
     flex: 0 0 32px;
@@ -277,13 +187,7 @@
 }
 .progression-transfer-card h5 {
     margin: 0 0 3px;
-    color: var(--ui-gold);
-    font: 600 13px var(--ui-font);
     overflow-wrap: anywhere;
-}
-.progression-transfer-card header span:not(.equipment-slot-icon) {
-    color: var(--ui-text-muted);
-    font-size: 11px;
 }
 .progression-transfer-card ul {
     margin: 0;
@@ -295,11 +199,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
     padding: 12px;
-    line-height: 1.5;
     overflow-wrap: anywhere;
-}
-.progression-transfer-card li + li {
-    border-top: 1px solid var(--ui-line);
 }
 .progression-transfer-stone,
 .progression-transfer-source {
@@ -308,31 +208,11 @@
     gap: 4px;
     min-width: 0;
 }
-.progression-transfer-stone small {
-    color: var(--ui-gold);
-    font-size: 11px;
-}
 .progression-transfer-source {
-    border-left: 1px solid var(--ui-line);
     padding-left: 12px;
 }
-.progression-transfer-source small,
-.progression-transfer-source span {
-    color: var(--ui-text-muted);
-    font-size: 11px;
-}
-.progression-transfer-source strong {
-    font-size: 12px;
-    font-weight: 500;
-}
 .progression-stone.is-changed {
-    color: #f2d69c;
-    background: #72512038;
     padding: 3px 5px;
-}
-.progression-config,
-.progression-instructions {
-    border-top: 1px solid var(--ui-line);
 }
 .progression-config-slots {
     display: grid;
@@ -347,9 +227,6 @@
 }
 .progression-change-tag {
     margin-left: 10px;
-    color: var(--ui-text-muted);
-    font-size: 10px;
-    font-weight: 400;
 }
 .progression-slot-preview {
     display: flex;
@@ -357,13 +234,7 @@
     gap: 12px;
     min-width: 0;
     height: 100%;
-    border: 1px solid var(--ui-line-bright);
     padding: 12px;
-    background: rgba(0, 0, 0, 0.28);
-}
-.progression-slot-preview.is-before {
-    border-color: var(--ui-line);
-    color: var(--ui-text-muted);
 }
 .progression-slot-preview > div {
     display: grid;
@@ -371,10 +242,6 @@
     min-width: 0;
     flex: 1;
     overflow-wrap: anywhere;
-}
-.progression-slot-preview small {
-    font-size: 10px;
-    color: var(--ui-text-muted);
 }
 .progression-slot-preview .equipment-slot-icon {
     flex: 0 0 36px;
@@ -386,18 +253,8 @@
     flex-wrap: wrap;
     gap: 6px 12px;
 }
-.progression-swap-arrow {
-    color: #c49b5e;
-    font-size: 22px;
-}
 .progression-export {
     margin-top: 16px;
-}
-.progression-spare {
-    font-size: 13px;
-}
-.progression-workspace .progression-note {
-    font-size: 12px;
 }
 @media (max-width: 600px) {
     .progression-next-summary {
@@ -417,13 +274,11 @@
     }
     .progression-level {
         flex-basis: 42px;
-        font-size: 21px;
     }
     .progression-workspace .progression-completed {
         flex-direction: column;
         justify-content: center;
         gap: 4px;
-        font-size: 9px;
     }
     .progression-milestone-body {
         padding: 12px;

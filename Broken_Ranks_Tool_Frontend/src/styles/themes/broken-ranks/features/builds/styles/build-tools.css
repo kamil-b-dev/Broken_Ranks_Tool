@@ -1,0 +1,29 @@
+/* Broken Ranks theme: visual rules for features/builds/styles/build-tools.css. */
+.build-record-tools,
+.shared-build-preview {
+    font-family: var(--ui-font);
+}
+.build-record-tools summary {
+    color: #d5ae69;
+}
+.build-record-tools textarea,
+.build-record-tools input,
+.build-record-tools select {
+    color: var(--ui-text);
+    background: #12100e;
+    border: 1px solid var(--theme-line-soft);
+    border-radius: 0;
+    font: inherit;
+}
+.build-record-tools .build-record-actions > button {
+    font-size: 0.875rem;
+    line-height: 1.2;
+}
+.build-record-tools button,
+.shared-build-preview button {
+    border: 1px solid var(--theme-line-soft);
+    border-radius: 0;
+}
+.build-record-tools button:disabled {
+    opacity: 0.5;
+}

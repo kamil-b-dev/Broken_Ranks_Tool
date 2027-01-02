@@ -1,0 +1,31 @@
+/* Broken Ranks theme: visual rules for features/progression-path/progression-shopping.css. */
+.progression-shopping {
+    font-family: var(--ui-font);
+    border: 1px solid var(--ui-line);
+    border-radius: 0;
+}
+.progression-shopping > summary {
+    font-weight: 600;
+}
+.progression-shopping-controls :is(select, button) {
+    border: 1px solid var(--ui-line);
+    background: #1c1917;
+    color: var(--ui-text);
+    border-radius: 0;
+}
+.progression-shopping p {
+    color: var(--ui-text-muted);
+    font-size: 0.8rem;
+}
+.progression-shopping h3 {
+    font-size: 0.95rem;
+}
+.progression-shopping li {
+    border-top: 1px solid #44403c;
+}
+.progression-shopping li label {
+    font-size: 0.85rem;
+}
+.progression-shopping small {
+    color: var(--ui-text-muted);
+}

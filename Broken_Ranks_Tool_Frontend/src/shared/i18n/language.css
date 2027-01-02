@@ -1,3 +1,4 @@
+@import "@theme/shared/i18n/language.css";
 .language-switcher {
     display: inline-flex;
     align-items: center;
@@ -5,26 +6,9 @@
     justify-self: end;
     flex-shrink: 0;
     padding: 3px;
-    border: 1px solid #635239;
-    background: #100e0c;
-    font-family: var(--ui-font);
 }
 .language-switcher button {
     min-width: 36px;
     min-height: 36px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ui-text-muted);
-    font-size: 12px;
-    font-weight: 700;
     cursor: pointer;
-}
-.language-switcher button[aria-pressed="true"] {
-    border-color: #8d6730;
-    background: #322719;
-    color: #f2d69c;
-}
-.language-switcher button:focus-visible {
-    outline: 2px solid #e9c887;
-    outline-offset: 2px;
 }

@@ -1,0 +1,77 @@
+/* Broken Ranks theme: visual rules for features/builds/styles/build-comparison-responsive.css. */
+
+.build-comparison-panel.workbench {
+    background:
+        linear-gradient(155deg, rgba(18, 17, 17, 0.94), rgba(4, 5, 6, 0.97) 68%),
+        url("@assets/ui/panel-blackened-steel-texture.webp") center / 32rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.build-comparison-panel .build-comparison-hero,
+.build-comparison-panel .build-comparison-difference-strip {
+    background:
+        linear-gradient(115deg, rgba(24, 18, 14, 0.9), rgba(3, 4, 4, 0.96)),
+        url("@assets/ui/panel-aged-leather-texture.webp") center / 22rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.build-comparison-panel .build-comparison-toolbar,
+.build-comparison-panel .build-comparison-header {
+    background:
+        linear-gradient(180deg, rgba(20, 19, 19, 0.94), rgba(4, 5, 5, 0.98)),
+        url("@assets/ui/hammered-black-iron-texture.webp") center / 20rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.build-comparison-panel .build-comparison-header > * {
+    background: rgba(7, 7, 7, 0.84);
+}
+
+.build-comparison-panel .build-comparison-stat-section > header,
+.build-comparison-panel .build-drif-analysis-heading,
+.build-comparison-panel .build-drif-result-heading {
+    background:
+        linear-gradient(90deg, rgba(43, 26, 14, 0.9), rgba(5, 5, 5, 0.96)),
+        url("@assets/ui/smoked-parchment-texture.webp") center / 24rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.build-comparison-panel .build-comparison-toolbar button[aria-selected="true"] {
+    border-color: rgba(191, 132, 56, 0.86);
+    background:
+        linear-gradient(180deg, rgba(91, 58, 22, 0.72), rgba(24, 14, 7, 0.94)),
+        url("@assets/ui/brushed-bronze-texture.webp") center / 10rem;
+    background-blend-mode: normal, multiply;
+    box-shadow: inset 0 1px rgba(255, 225, 159, 0.13);
+}
+
+.build-comparison-panel .build-comparison-row > div.is-different {
+    background:
+        linear-gradient(90deg, rgba(62, 20, 19, 0.74), rgba(19, 8, 8, 0.9)),
+        url("@assets/ui/panel-oxblood-texture.webp") center / 18rem;
+    background-blend-mode: normal, soft-light;
+}
+
+.build-comparison-panel .build-library-empty,
+.build-comparison-panel .build-comparison-empty {
+    background:
+        radial-gradient(circle at center, rgba(26, 21, 18, 0.72), rgba(3, 4, 5, 0.94) 72%),
+        url("@assets/ui/dark-basalt-texture.webp") center / 28rem;
+    background-blend-mode: normal, soft-light;
+}
+
+@media (max-width: 620px) {
+    .build-library-save-form input,
+    .build-library-save-form select {
+        border-right: 1px solid rgba(126, 87, 44, 0.7);
+        border-bottom: 0;
+    }
+
+    .build-comparison-difference-strip > span:nth-child(2) {
+        border-right: 0;
+    }
+
+    .build-comparison-difference-strip > span:nth-child(-n + 2) {
+        border-bottom: 1px solid rgba(82, 61, 43, 0.52);
+    }
+}
