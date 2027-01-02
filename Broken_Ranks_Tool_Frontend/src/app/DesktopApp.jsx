@@ -70,9 +70,12 @@ export default function DesktopApp() {
             <EquipmentCalculationNotice />
             <BuildStorageNotice library={buildLibrary} />
             {mainView === "optimizer" && <EquipmentHistoryControls />}
-            {mainView !== "home" && (
-                <WorkspaceState loading={equipment.loading} error={equipment.initialDataError} />
-            )}
+            <WorkspaceState
+                loading={mainView !== "home" && equipment.loading}
+                error={equipment.initialDataError}
+                onRetry={equipment.retryCatalog}
+                id={mainView === "home" ? null : "workspace-content"}
+            />
             <Suspense fallback={<WorkspaceState loading />}>
                 {mainView === "home" && (
                     <HomeWorkspace

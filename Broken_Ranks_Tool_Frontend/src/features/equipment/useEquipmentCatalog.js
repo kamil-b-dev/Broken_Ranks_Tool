@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { registerReadonlyCatalog } from "../../shared/domain/equipment/catalogLookup";
 import { fetchInitialEquipmentData } from "../../shared/api/equipmentApi";
 
@@ -16,6 +16,12 @@ export const useEquipmentCatalog = ({ deferHome = false } = {}) => {
     const [gameRules, setGameRules] = useState(null);
     const [loading, setLoading] = useState(true);
     const [initialDataError, setInitialDataError] = useState(null);
+    const [attempt, setAttempt] = useState(0);
+    const retryCatalog = useCallback(() => {
+        setInitialDataError(null);
+        setLoading(true);
+        setAttempt((previous) => previous + 1);
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -71,7 +77,7 @@ export const useEquipmentCatalog = ({ deferHome = false } = {}) => {
             window.removeEventListener(CATALOG_DEMAND_EVENT, demand);
             window.removeEventListener("popstate", route);
         };
-    }, [deferHome]);
+    }, [deferHome, attempt]);
 
     return {
         data,
@@ -81,5 +87,6 @@ export const useEquipmentCatalog = ({ deferHome = false } = {}) => {
         gameRules,
         loading,
         initialDataError,
+        retryCatalog,
     };
 };

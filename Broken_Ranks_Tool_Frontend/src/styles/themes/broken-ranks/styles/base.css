@@ -156,7 +156,7 @@ input:focus-visible {
     text-transform: uppercase;
 }
 
-.workspace-state p:last-child {
+.workspace-state p:not(.section-kicker) {
     font-size: 0.8rem;
     line-height: 1.6;
 }
@@ -175,6 +175,15 @@ input:focus-visible {
 .workspace-state-error > span {
     border-color: #a94c50;
     color: #e69a98;
+}
+
+.workspace-state-retry {
+    color: var(--ui-text);
+    background: var(--ui-surface);
+}
+
+.workspace-state-retry:hover {
+    background: var(--ui-surface-raised);
 }
 [data-modifier-category="offensive"] {
     color: var(--modifier-offensive-color) !important;

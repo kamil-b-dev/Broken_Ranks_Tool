@@ -56,6 +56,7 @@ export const EquipmentProvider = ({ children }) => {
         gameRules,
         loading,
         initialDataError,
+        retryCatalog,
     } = useEquipmentCatalog({ deferHome: true });
     const modifierNames = useOptimizerLabels(gameRules, data.drifs);
 
@@ -314,7 +315,7 @@ export const EquipmentProvider = ({ children }) => {
             orbCategories,
             drifCategories,
             gameRules,
-            loading: loading || !draftRestored,
+            loading: loading || (!draftRestored && !initialDataError),
             initialDataError,
             draftRestored,
             requestData,
@@ -389,8 +390,9 @@ export const EquipmentProvider = ({ children }) => {
             orbCategories,
             drifCategories,
             gameRules,
-            loading: loading || !draftRestored,
+            loading: loading || (!draftRestored && !initialDataError),
             initialDataError,
+            retryCatalog,
         }),
         [
             data,
@@ -400,6 +402,7 @@ export const EquipmentProvider = ({ children }) => {
             gameRules,
             loading,
             initialDataError,
+            retryCatalog,
             draftRestored,
         ]
     );

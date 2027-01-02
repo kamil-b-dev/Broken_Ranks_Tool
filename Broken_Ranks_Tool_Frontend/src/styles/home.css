@@ -67,6 +67,12 @@
     z-index: -1;
 }
 
+/* Keep recovery controls above the home artwork's isolated stacking context. */
+.app-shell-home > .workspace-state {
+    position: relative;
+    z-index: 2;
+}
+
 .home-intro {
     width: min(58rem, 78%);
     padding: clamp(2.25rem, 5vw, 6rem);

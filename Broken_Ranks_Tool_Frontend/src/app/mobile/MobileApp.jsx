@@ -154,6 +154,13 @@ export default function MobileApp() {
                 <EquipmentCalculationNotice />
                 <BuildStorageNotice library={library} />
                 {["builder", "optimizer"].includes(activeView) && <EquipmentHistoryControls />}
+                {activeView === "home" && equipment.initialDataError && (
+                    <WorkspaceState
+                        error={equipment.initialDataError}
+                        onRetry={equipment.retryCatalog}
+                        id={null}
+                    />
+                )}
                 <Suspense fallback={<WorkspaceState loading />}>
                     {activeView === "home" ? (
                         <HomeWorkspace
@@ -175,6 +182,7 @@ export default function MobileApp() {
                             <WorkspaceState
                                 loading={equipment.loading}
                                 error={equipment.initialDataError}
+                                onRetry={equipment.retryCatalog}
                             />
                         </main>
                     ) : activeView === "builder" ? (

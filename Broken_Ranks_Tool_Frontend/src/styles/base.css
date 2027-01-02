@@ -111,9 +111,16 @@ textarea {
     margin: 0;
 }
 
-.workspace-state p:last-child {
+.workspace-state p:not(.section-kicker) {
     max-width: 36rem;
     margin: 0.55rem 0 0;
+}
+
+.workspace-state-retry {
+    margin-top: 0.8rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid currentColor;
+    cursor: pointer;
 }
 
 .workspace-state-spinner {
