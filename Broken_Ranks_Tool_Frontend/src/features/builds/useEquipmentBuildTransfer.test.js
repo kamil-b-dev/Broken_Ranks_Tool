@@ -29,7 +29,10 @@ const setup = () => {
         markEquipmentChanged: vi.fn(),
         onBuildImported: vi.fn(),
     };
-    return { ...renderHook(() => useEquipmentBuildTransfer(props)), props };
+    return {
+        ...renderHook((current) => useEquipmentBuildTransfer(current), { initialProps: props }),
+        props,
+    };
 };
 it("ignores a snapshot superseded by a file before its lazy importer becomes ready", async () => {
     const file = {
@@ -98,4 +101,53 @@ it("suppresses an older parse failure after a successful replacement", async () 
     reject(new Error("old"));
     expect(await old).toBe(false);
     expect(props.setRequestData).toHaveBeenCalledTimes(1);
+});
+
+it.each(["requestData", "characterConfig", "lockedSlots", "lockedDrifs", "backpack"])(
+    "preserves edits to %s made while a file is being read",
+    async (field) => {
+        let finish;
+        parseBuildFile.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    finish = resolve;
+                })
+        );
+        const { result, props, rerender } = setup();
+        const pending = result.current.loadBuildFromFile({});
+        await waitFor(() => expect(parseBuildFile).toHaveBeenCalled());
+        const changed =
+            field === "lockedSlots" || field === "backpack" ? ["changed"] : { changed: true };
+        rerender({ ...props, [field]: changed });
+        finish(imported("old"));
+        await expect(pending).rejects.toThrow("Ekwipunek zmienił się podczas wczytywania");
+        expect(props.setRequestData).not.toHaveBeenCalled();
+        expect(props.onBuildImported).not.toHaveBeenCalled();
+    }
+);
+
+it("does not apply a saved snapshot if the equipment changed while it was loading", async () => {
+    const { result, props, rerender } = setup();
+    const pending = result.current.loadBuildSnapshot({ payload: {} });
+    rerender({ ...props, requestData: { slots: { helmet: { itemId: 1 } } } });
+    await expect(pending).rejects.toThrow("Ekwipunek zmienił się podczas wczytywania");
+    expect(parseBuildPayload).not.toHaveBeenCalled();
+    expect(props.setRequestData).not.toHaveBeenCalled();
+});
+
+it("does not cancel an import for a statistics-only update", async () => {
+    let finish;
+    parseBuildFile.mockImplementationOnce(
+        () =>
+            new Promise((resolve) => {
+                finish = resolve;
+            })
+    );
+    const { result, props, rerender } = setup();
+    const pending = result.current.loadBuildFromFile({});
+    await waitFor(() => expect(parseBuildFile).toHaveBeenCalled());
+    rerender({ ...props, stats: { damage: 10 } });
+    finish(imported("new"));
+    await pending;
+    expect(props.setRequestData).toHaveBeenCalledExactlyOnceWith(imported("new").requestData);
 });
